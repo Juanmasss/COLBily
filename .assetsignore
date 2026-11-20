@@ -1,0 +1,22 @@
+# Lo que NO se publica en Cloudflare (misma forma de escribir que .gitignore).
+# Todo lo demás de esta carpeta sale publicado tal cual.
+
+# git y configuración
+.git
+.github
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+
+# documentación y herramientas: viven en GitHub, no en la página
+README.md
+docs/
+herramientas/
+*.py
+
+# copias para subir a mano (Pages / Worker de un solo archivo): no hacen falta aquí
+cloudflare/
+
+# las piezas de la base (la app solo ofrece los tres SQL completos de sql/)
+sql/fuente/

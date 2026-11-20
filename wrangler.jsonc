@@ -1,0 +1,11 @@
+// COLBily en Cloudflare Workers, conectado al repositorio de GitHub.
+// Se publican como archivos estáticos los de esta carpeta, MENOS lo que dice .assetsignore.
+// Los encabezados de seguridad salen de _headers (lo escribe herramientas/empacar.py).
+{
+  "name": "colbily",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}

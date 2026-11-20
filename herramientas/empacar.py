@@ -102,10 +102,12 @@ def armar(csp):
         shutil.copy(f'{APP}/{a}', f'{SITIO}/{a}')
     H = encabezados(csp)
     # Cloudflare Pages: los encabezados de seguridad para todo, y caché larga para vendor/ (tienen versión y SRI)
-    open(f'{SITIO}/_headers', 'w', encoding='utf-8').write(
-        '/*\n' + ''.join(f'  {k}: {v}\n' for k, v in H.items()) +
-        '/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n'
-        '/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n')
+    hdr = ('/*\n' + ''.join(f'  {k}: {v}\n' for k, v in H.items()) +
+           '/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n'
+           '/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n')
+    open(f'{SITIO}/_headers', 'w', encoding='utf-8').write(hdr)
+    # el mismo, en la raíz: lo usa el Worker conectado a GitHub (wrangler.jsonc + .assetsignore)
+    open(f'{APP}/_headers', 'w', encoding='utf-8').write(hdr)
     TIPOS = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
              '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
              '.sql': 'text/plain; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon',

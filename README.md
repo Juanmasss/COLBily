@@ -301,11 +301,26 @@ Para actualizarla: *Create deployment* y vuelves a arrastrar la carpeta.
 SQL) con los encabezados de seguridad. Pesa ~1,7 MB (≈ 650 KB comprimido), dentro del
 límite del plan gratis.
 
-**C · Conectada al repositorio de GitHub (Cloudflare Pages)**
+**C · Conectada al repositorio de GitHub (recomendada)**
 
-**Workers & Pages** › **Create** › **Pages** › **Connect to Git** › escoge el repositorio
-`COLBily`. *Build command*: vacío. *Build output directory*: `cloudflare/sitio`. Cada
-`git push` publica solo.
+Cada `git push` publica sola, y solo sube lo que la página necesita.
+
+1. **Workers & Pages** › **Create** › pestaña **Workers** › **Import a repository** › conecta
+   GitHub y escoge el repositorio `COLBily`.
+2. Deja todo como viene: *Build command* vacío y *Deploy command* `npx wrangler deploy`.
+   Toca **Deploy**.
+3. Queda en `https://colbily.<tu-subdominio>.workers.dev`. Para usar tu dominio (ej. colbily.com):
+   en el Worker › **Settings › Domains & Routes › Add › Custom domain**.
+
+Lo que lo hace funcionar está en la raíz del repositorio:
+
+| Archivo | Qué hace |
+|---|---|
+| `wrangler.jsonc` | Le dice a Cloudflare que publique esta carpeta como página estática. |
+| `.assetsignore` | Lo que **no** se publica (como un `.gitignore`): `README.md`, `docs/`, `herramientas/`, `cloudflare/`, `sql/fuente/`, `.git`… Se publican `index.html`, `excel.js`, `emojis.json`, `vendor/`, `icons/`, el manifiesto y los tres SQL de `sql/`. |
+| `_headers` | Los encabezados de seguridad (lo escribe `empacar.py`). |
+
+> Recuerda: si cambias `index.html`, corre `python herramientas/empacar.py` **antes** del `git push`.
 
 **D · Cualquier otro servidor** (Nginx, Apache, Netlify, GitHub Pages, tu hosting…)
 
