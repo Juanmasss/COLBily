@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
+     scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-1XMWizrjE2V7Gqtk50B25si6XuS8CZuzndj5TnkKSNQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
 <meta name="apple-mobile-web-app-title" content="COLBily" id="meta-titulo">
@@ -16,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vendor/supabase-2.119.0.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O"></script>
 <style id="css">
 :root{
   /* la paleta COLBily; Ajustes la cambia (todo sale de estas variables) */
@@ -404,8 +408,17 @@ footer{text-align:center;color:var(--faint);font-size:10px;font-family:var(--f-m
 .nav-card .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lab-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .lab-row label{margin-bottom:6px;}
-.lnk{background:none;border:none;padding:0 0 6px;color:var(--acc-text);cursor:pointer;
-  font-family:var(--f-m);font-size:10px;letter-spacing:calc(.04em*var(--lsk));}
+.lnk{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;margin:0 0 6px;
+  background:var(--ctl-bg);border:var(--bw) solid var(--ctl-bd);border-radius:var(--r-pill);box-shadow:var(--ctl-sh);
+  color:var(--acc-text);padding:6px 14px;cursor:pointer;font-family:var(--f-b);font-size:12.5px;font-weight:600;
+  line-height:1.2;white-space:nowrap;text-decoration:none;text-transform:none;letter-spacing:normal;
+  -webkit-tap-highlight-color:transparent;transition:transform var(--t1) var(--ez),box-shadow var(--t1) var(--ez),border-color var(--t1) var(--ez);}
+.lnk:active{transform:var(--press);filter:var(--act-f);}
+.lnk:focus-visible{outline:2px solid var(--acc-text);outline-offset:2px;}
+@media (hover:hover){.lnk:hover{border-color:var(--on-bd);}}
+.lnk.sm{min-height:28px;padding:4px 11px;font-size:11.5px;margin:0;}
+/* dentro de una frase: sigue siendo botón, pero del alto del texto */
+.lnk.inl{min-height:0;padding:2px 10px;margin:2px 1px;font-size:inherit;vertical-align:baseline;white-space:normal;}
 
 /* ---------- movimientos ---------- */
 h2 .cuenta-h{font-family:var(--f-m);font-size:10px;letter-spacing:calc(.04em*var(--lsk));
@@ -501,6 +514,24 @@ select option,select optgroup{background:var(--sheet);color:var(--text);}
 .cq-n{align-items:center;}
 .cq-otra{width:74px;padding:8px 10px;font-size:14px;border-radius:var(--r-pill);}
 input.calc{color:var(--acc-text);border-style:dashed;}
+/* ---------- dividir un movimiento en varias categorías ---------- */
+.div-caja{background:var(--well-bg);border:var(--bw) solid var(--well-bd);box-shadow:var(--well-sh);
+  border-radius:calc(14px*var(--rk));padding:11px 12px 12px;margin:0 0 4px;}
+.div-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:13px;color:var(--text);}
+.div-fila{display:grid;grid-template-columns:minmax(0,1fr) 116px 40px;gap:7px;padding:9px 0;border-top:var(--sw) solid var(--sep);}
+.div-fila .div-nota{grid-column:1 / -1;}
+.div-fila select,.div-fila input{padding:11px 12px;font-size:15px;}
+.div-fila select{padding-right:30px;}
+.div-x{border:var(--bw) solid var(--ctl-bd);background:var(--ctl-bg);box-shadow:var(--ctl-sh);color:var(--muted);
+  border-radius:calc(12px*var(--rk));cursor:pointer;font-size:14px;}
+.div-x:disabled{opacity:.3;cursor:default;box-shadow:none;}
+.div-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.div-pie .lnk{margin:0;}
+.div-tot{margin:0;font-size:12.5px;color:var(--muted2);}
+.div-tot b{color:var(--text);font-family:var(--f-m);}
+.div-det .dd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;text-align:left;}
+.div-det .dd b{white-space:nowrap;font-family:var(--f-m);}
+.div-det small{display:block;color:var(--muted);font-size:11.5px;}
 .cq-caja{background:var(--well-bg);border:var(--bw) solid var(--well-bd);box-shadow:var(--well-sh);border-radius:calc(13px*var(--rk));padding:4px 13px;
   font-size:12.5px;color:var(--muted2);}
 .cq-caja .dl{padding:8px 0;font-size:12.5px;}
@@ -559,7 +590,7 @@ input.calc{color:var(--acc-text);border-style:dashed;}
 /* ---------- cobros: listas y grupos ---------- */
 .cl-tabs{margin:0 0 12px;}
 .pgrupo{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.pgrupo .lnk{padding:0;font-size:10px;letter-spacing:calc(.04em*var(--lsk));text-transform:none;}
+.pgrupo .lnk{margin:0;}
 .cl-btn{font-size:13px;padding:12px 8px;}
 .prog.pago b{color:var(--down);}
 .cob-viejo #btn-nuevo-grupo,.cob-viejo #cl-editar,.cob-viejo [data-cl-nueva],.cob-viejo [data-gedit]{display:none;}
@@ -959,8 +990,8 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
 }
 [data-estilo="neumorphism"] .lienzo::before{display:none;}
 [data-estilo="neumorphism"] :is(.hbar,.bbar){box-shadow:inset 2px 2px 4px var(--neu-d),inset -2px -2px 4px var(--neu-l);}
-[data-estilo="neumorphism"] :is(.chip,.mes-nav button,.cnt button,.cta.ghost,.card,.topbar .atras,.engrane){transition:box-shadow .2s ease,transform .2s ease;}
-[data-estilo="neumorphism"] :is(.seg button,.chip,.cta.ghost,.mes-nav button,.cnt button,.topbar .atras,.engrane,.per .mas,.card.tap):active{box-shadow:var(--well-sh);}
+[data-estilo="neumorphism"] :is(.chip,.lnk,.mes-nav button,.cnt button,.cta.ghost,.card,.topbar .atras,.engrane){transition:box-shadow .2s ease,transform .2s ease;}
+[data-estilo="neumorphism"] :is(.seg button,.chip,.lnk,.cta.ghost,.mes-nav button,.cnt button,.topbar .atras,.engrane,.per .mas,.card.tap):active{box-shadow:var(--well-sh);}
 [data-estilo="neumorphism"] :is(.seg button,.chip).on{font-weight:700;}
 
 /* ───────── 04 · FLAT CLASSIC · plano, sólido y directo ───────── */
@@ -1122,9 +1153,9 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
 [data-estilo="neo-brutalism"] .card.total .lab{color:var(--on-acc);}
 [data-estilo="neo-brutalism"] .card.total::after{display:none;}
 [data-estilo="neo-brutalism"] .card.total{padding-top:15px;}
-[data-estilo="neo-brutalism"] .chip{box-shadow:2px 2px 0 var(--duro);}
+[data-estilo="neo-brutalism"] :is(.chip,.lnk){box-shadow:2px 2px 0 var(--duro);}
 [data-estilo="neo-brutalism"] :is(.seg button,.chip).on{font-weight:700;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--duro);}
-[data-estilo="neo-brutalism"] :is(.seg button,.chip,.cta.ghost,.mes-nav button,.cnt button,.per .mas):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--duro);}
+[data-estilo="neo-brutalism"] :is(.seg button,.chip,.lnk,.cta.ghost,.mes-nav button,.cnt button,.per .mas):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--duro);}
 [data-estilo="neo-brutalism"] .nico{background:rgb(var(--c));border-color:var(--ink);}
 [data-estilo="neo-brutalism"] .tick.on{border-color:var(--ink);box-shadow:2px 2px 0 var(--duro);}
 [data-estilo="neo-brutalism"] .sheet{border-bottom-width:0;}
@@ -1159,7 +1190,7 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
 [data-estilo="skeuomorphism"] .cta:not(.ghost){text-shadow:var(--grabado);}
 [data-estilo="skeuomorphism"] :is(h2,.card .val,.hero .saludo,.topbar h1){text-shadow:0 1px 0 var(--brillo-2);}
 [data-estilo="skeuomorphism"] :is(.seg button,.chip).on{font-weight:700;}
-[data-estilo="skeuomorphism"] :is(.seg button,.chip,.cta.ghost,.mes-nav button,.cnt button):active{box-shadow:inset 0 2px 6px var(--sombra);}
+[data-estilo="skeuomorphism"] :is(.seg button,.chip,.lnk,.cta.ghost,.mes-nav button,.cnt button):active{box-shadow:inset 0 2px 6px var(--sombra);}
 [data-estilo="skeuomorphism"] :is(.hbar,.bbar){box-shadow:inset 0 1px 3px var(--sombra);}
 
 /* ───────── 11 · CLAYMORPHISM · arcilla: volumen blando y acolchado ───────── */
@@ -1188,8 +1219,8 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
 [data-estilo="claymorphism"] .lienzo::before{inset:0;width:auto;height:auto;transform:none;filter:blur(46px);
   background:radial-gradient(34% 26% at 10% 6%,rgba(var(--a1-rgb),calc(var(--orb-a)*.7)),transparent 70%),
     radial-gradient(36% 26% at 96% 42%,rgba(var(--a2-rgb),calc(var(--orb-a)*.6)),transparent 70%);}
-[data-estilo="claymorphism"] :is(.chip,.seg button,.mes-nav button,.cnt button,.cta.ghost){transition:transform .22s var(--ez-btn),box-shadow .2s ease;}
-[data-estilo="claymorphism"] :is(.chip,.seg button,.mes-nav button,.cnt button,.cta.ghost):active{transform:scale(.95);}
+[data-estilo="claymorphism"] :is(.chip,.lnk,.seg button,.mes-nav button,.cnt button,.cta.ghost){transition:transform .22s var(--ez-btn),box-shadow .2s ease;}
+[data-estilo="claymorphism"] :is(.chip,.lnk,.seg button,.mes-nav button,.cnt button,.cta.ghost):active{transform:scale(.95);}
 [data-estilo="claymorphism"] .nico{border-color:transparent;background:rgba(var(--c),.2);}
 [data-estilo="claymorphism"] .card .val{font-weight:800;}
 
@@ -1600,6 +1631,31 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
 .ini-sql .row{margin:0;}
 .ini-acc{display:grid;gap:10px;margin-top:6px;}
 .ini a.lnk-a{color:var(--acc-text);font-weight:600;}
+.ini-det{margin:14px 0 0;border:var(--bw) solid var(--line);border-radius:calc(13px*var(--rk));padding:0 13px;background:var(--fill);}
+.ini-det summary{cursor:pointer;padding:12px 0;font-family:var(--f-b);font-size:13.5px;font-weight:600;letter-spacing:normal;
+  text-transform:none;color:var(--acc-text);list-style-position:inside;}
+.ini-det[open] summary{border-bottom:var(--sw) solid var(--sep);margin-bottom:10px;}
+.ini-det .ini-pasos{margin-top:4px;}
+.ini-code{font-family:var(--f-m);font-size:12px;white-space:pre-wrap;word-break:break-all;background:var(--well-bg);border:var(--bw) solid var(--well-bd);
+  border-radius:calc(10px*var(--rk));padding:10px 12px;margin:6px 0 12px;color:var(--text);user-select:all;-webkit-user-select:all;}
+.ini-chk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-family:var(--f-b);font-size:13.5px;letter-spacing:normal;
+  text-transform:none;color:var(--text);cursor:pointer;}
+.ini-chk input{width:20px;height:20px;flex-shrink:0;margin:1px 0 0;padding:0;accent-color:var(--c1);box-shadow:none;}
+.ini-chk small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;}
+.ini-fuerza{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 0;}
+.ini-fuerza i{height:4px;border-radius:4px;background:var(--fill2);transition:background var(--t1) var(--ez);}
+.ini-fuerza[data-n="1"] i:nth-child(-n+1){background:var(--down);}
+.ini-fuerza[data-n="2"] i:nth-child(-n+2){background:var(--warn);}
+.ini-fuerza[data-n="3"] i:nth-child(-n+3){background:var(--up);}
+.ini-fuerza[data-n="4"] i{background:var(--up);}
+.ini-cod{font-family:var(--f-m);letter-spacing:.08em;text-transform:uppercase;}
+.ini-otp{font-family:var(--f-m);font-size:26px;letter-spacing:.35em;text-align:center;padding:14px 10px;}
+.ini-qr{display:flex;justify-content:center;margin:4px 0 12px;}
+.ini-qr img{width:190px;height:190px;background:#fff;border-radius:calc(14px*var(--rk));padding:10px;box-sizing:content-box;border:var(--bw) solid var(--line);}
+.ini-clave-totp{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+.ini-clave-totp code{font-family:var(--f-m);font-size:13px;color:var(--text);word-break:break-all;text-align:center;}
+.ini-pie{text-align:center;margin-top:16px;}
+.ini-pie b{font-family:var(--f-m);font-weight:500;font-size:11px;}
 /* el tutorial: todo oscuro menos lo que hay que tocar */
 #tour{position:fixed;inset:0;z-index:110;pointer-events:none;}
 .tour-m{position:fixed;background:rgba(2,8,7,.76);pointer-events:auto;}
@@ -1664,7 +1720,7 @@ try{
   </header>
 
   <div class="saldos" id="saldos"><p class="vacio" style="grid-column:1/-1">Cargando…</p></div>
-  <div class="lnk-fila"><button class="lnk" data-ir="ctas">＋ cuentas y tarjetas ›</button></div>
+  <div class="lnk-fila"><button class="lnk" data-ir="ctas">＋ Cuentas y tarjetas ›</button></div>
 
   <!-- 1. SECCIONES: cada una es una página aparte -->
   <h2>Secciones</h2>
@@ -1746,11 +1802,12 @@ try{
     <div id="i-cuotas"></div>
   </div>
   <div class="field" id="wrap-cat">
-    <div class="lab-row"><label>Categoría</label><button class="lnk" data-ir="cats">editar categorías ›</button></div>
+    <div class="lab-row"><label>Categoría</label><button class="lnk sm" data-ir="cats">✎ Editar categorías</button></div>
     <div class="chips" id="chips-cat"></div>
+    <div id="div-a"></div>
   </div>
   <div class="row">
-    <div><label for="i-monto">Monto</label><input id="i-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="50.000"></div>
+    <div><label for="i-monto" id="lab-monto">Monto</label><input id="i-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="50.000"></div>
     <div><label for="i-fecha">Fecha</label><input id="i-fecha" type="date"></div>
   </div>
   <div class="res-sum" id="pago-tc-atajos" style="margin:-4px 0 12px;display:none"></div>
@@ -1770,7 +1827,7 @@ try{
 
       <div id="aj-cuentas"></div>
       <p class="hint-s">Las cuentas vienen con lo que el dashboard muestra hoy. El día de corte de cada
-        tarjeta se cambia en <button class="lnk" data-ir="ctas" style="padding:0">Cuentas y tarjetas</button>.</p>
+        tarjeta se cambia en <button class="lnk inl" data-ir="ctas">Cuentas y tarjetas ›</button>.</p>
       <button class="cta" id="btn-ajustes">Cuadrar</button>
       <p class="msg" id="msg-ajustes"></p>
     </div>
@@ -2125,7 +2182,10 @@ try{
   <h2>Tu base de datos</h2>
   <div class="card">
     <p class="hint-s" style="margin:0 0 12px" id="ap-base">Tus datos están en tu propio proyecto de Supabase.</p>
+    <p class="hint-s" style="margin:0 0 12px" id="ap-sesion"></p>
     <div class="ini-acc" style="margin:0">
+      <button class="cta ghost" type="button" id="ap-salir">🔒 Cerrar sesión</button>
+      <button class="cta ghost" type="button" id="ap-salir-todo">Cerrar sesión en todos mis aparatos</button>
       <button class="cta ghost" type="button" id="ap-tutorial">🧭 Ver el tutorial otra vez</button>
       <button class="cta ghost danger-txt" type="button" id="ap-desconectar">Desconectar esta base de este aparato</button>
     </div>
@@ -2304,7 +2364,7 @@ try{
     <h3 id="wb-tit">Mi billetera</h3>
     <p class="sub" id="wb-sub"></p>
     <div class="bol-tot"><span class="l">Total</span><span class="v" id="wb-saldo">$0</span></div>
-    <div class="lab-row"><label>Bolsillos</label><button class="lnk" type="button" id="wb-pasar">⇄ Pasar plata</button></div>
+    <div class="lab-row"><label>Bolsillos</label><button class="lnk sm" type="button" id="wb-pasar">⇄ Pasar plata</button></div>
     <div id="wb-bols"></div>
     <button class="cta ghost" type="button" id="wb-nuevo-bol" style="margin-top:10px">+ Nuevo bolsillo</button>
     <div id="wb-pap"></div>
@@ -2351,7 +2411,7 @@ try{
     <label>Va para</label>
     <div class="seg" id="bp-hacia"></div>
     <div class="field"><div class="lab-row"><label for="bp-monto">¿Cuánto?</label>
-      <button class="lnk" type="button" id="bp-todo">Todo</button></div>
+      <button class="lnk sm" type="button" id="bp-todo">Todo</button></div>
       <input id="bp-monto" type="number" inputmode="decimal" placeholder="0"></div>
     <p class="hint-s" id="bp-hint"></p>
     <p class="msg" id="bp-msg"></p>
@@ -2417,13 +2477,14 @@ try{
     <div class="field" id="me-wrap-cat">
       <label>Categoría</label>
       <div class="chips" id="me-cats"></div>
+      <div id="div-e"></div>
     </div>
     <div class="field" id="me-wrap-cuotas" style="display:none">
       <label>¿A cuántas cuotas?</label>
       <div id="me-cuotas"></div>
     </div>
     <div class="row">
-      <div><label for="me-monto">Monto</label><input id="me-monto" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div><label for="me-monto" id="me-lab-monto">Monto</label><input id="me-monto" type="number" inputmode="decimal" min="0" step="1"></div>
       <div><label for="me-fecha">Fecha</label><input id="me-fecha" type="date"></div>
     </div>
     <div class="field"><label for="me-nota">Resumen corto — ¿qué fue?</label><input id="me-nota" type="text"></div>
@@ -2472,7 +2533,7 @@ try{
 <div class="modal" id="modal-emoji" style="z-index:60">
   <div class="sheet emoji-sheet">
     <div class="lab-row" style="margin-bottom:10px"><h3 style="margin:0">Escoge un ícono</h3>
-      <button class="lnk" data-cerrar style="padding:0;font-size:12px">Cerrar</button></div>
+      <button class="lnk sm" data-cerrar>✕ Cerrar</button></div>
     <input id="em-buscar" type="search" autocomplete="off" placeholder="Buscar: perro, moto, plata, casa…">
     <div class="em-tabs" id="em-tabs"></div>
     <div class="em-grid" id="em-grid"><p class="vacio">Cargando…</p></div>
@@ -2567,8 +2628,32 @@ try{
    la primera vez (pantalla "Conecta tu base de datos"). La URL y la llave pública
    quedan solo en este aparato (localStorage "colbily.conexion"). */
 const README_URL='https://github.com/Juanmasss/COLBily#readme';   // la guía de instalación
-const CONX=(()=>{ try{ const c=JSON.parse(localStorage.getItem('colbily.conexion')||'null'); return c&&c.url&&c.key?c:null; }catch(e){ return null; } })();
-const sb=CONX?supabase.createClient(CONX.url,CONX.key):null;
+/* huellas (SRI) de los archivos que se cargan después: si alguien los cambia, el navegador no los corre.
+   Las pone herramientas/empacar.py */
+const SRI={chart:'sha384-0+6ZYu3AM3hgqRE1lYaxL1PtBdEJvG2zA4tAtlRtyA+NJQ/lLiFtXAE5vhlAgWQI',excel:'sha384-RwGzbFOJCd+RrxI9DJj0d+Oaqhn16VM2NJzO9KcizYVISqLApPqrrggceaI2rMJO'};
+/* ---------- la conexión con la base de este aparato ----------
+   Solo se guardan la URL del proyecto y la llave PÚBLICA (anon/publishable), que por sí sola ya no
+   abre nada: la base exige la sesión del dueño con 2 pasos. Una llave secreta nunca se acepta. */
+const llaveSecreta=k=>{
+  k=String(k||'').trim();
+  if(/^sb_secret_/i.test(k)) return 'secret';
+  try{ const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if(p.role&&p.role!=='anon') return p.role; }catch(e){}
+  return '';
+};
+const CONX=(()=>{ try{
+  const c=JSON.parse(localStorage.getItem('colbily.conexion')||'null');
+  if(!c||!c.url||!c.key) return null;
+  if(llaveSecreta(c.key)||!/^https:\/\/[^\s/]+$/.test(c.url)){ localStorage.removeItem('colbily.conexion'); return null; }
+  return c; }catch(e){ return null; } })();
+/* la sesión: en este aparato (recordar) o solo mientras la pestaña esté abierta */
+const RECORDAR=()=>{ try{ return localStorage.getItem('colbily.recordar')!=='0'; }catch(e){ return true; } };
+const ALMACEN={
+  getItem(k){ try{ return sessionStorage.getItem(k) ?? localStorage.getItem(k); }catch(e){ return null; } },
+  setItem(k,v){ try{ const [a,b]=RECORDAR()?[localStorage,sessionStorage]:[sessionStorage,localStorage]; a.setItem(k,v); b.removeItem(k); }catch(e){} },
+  removeItem(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
+};
+const sb=CONX?supabase.createClient(CONX.url,CONX.key,{auth:{storage:ALMACEN,storageKey:'colbily.sesion',
+  persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('es-CO');
 /* $1,2M / $850k para los ejes y lugares apretados */
 const moneyK=n=>{const a=Math.abs(n), s=n<0?'-$':'$';
@@ -2590,6 +2675,12 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
    El indicador (aro, cursor, bloques…) lo pone el estilo con CSS; aquí solo se
    marca qué está esperando. Siempre es una espera de verdad: se quita cuando
    llega la respuesta (o el error). */
+/* el error de la base, para mostrarlo: los avisos de COLBily ya vienen en español; lo técnico no se muestra */
+function textoError(e){
+  const m=String((e&&e.message)||'');
+  return m && /^[A-ZÁÉÍÓÚÑ¿¡"]/.test(m) && !/PGRST|violates|policy|permission|relation|function|column|JWT|syntax/i.test(m)
+    ? m : 'Inténtalo de nuevo.';
+}
 function ocupado(b,on){
   if(!b) return;
   b.disabled=!!on; b.classList.toggle(b.matches('.cta,.btn-mas')?'busy':'busy-s',!!on);
@@ -3080,8 +3171,10 @@ const icoRaw=n=>(CATS.find(c=>c.nombre===n)||{}).icono||'•';
 const icoCat=n=>esc(icoRaw(n));
 const entraPlata=x=>x.tipo==='ingreso'||x.tipo==='traslado';
 function nombreMov(x){
+  const np=partesDe(x).length;
   return x.tipo==='pago_tc' ? 'Pago a la tarjeta'
        : x.tipo==='traslado' ? `Traslado ${ctaNom(x.cuenta_origen)} → ${ctaNom(x.cuenta)}`
+       : np>1 ? `${x.categoria||'Varias'} y ${np-1} más`
        : (x.categoria||'Sin categoría');
 }
 function filaMov(x){
@@ -3097,7 +3190,11 @@ function filaMov(x){
   const donde = x.tipo==='pago_tc' ? `${ctaNom(x.cuenta)} · desde ${ctaNom(x.cuenta_origen)}${bn(x.bolsillo_origen)}`
               : x.tipo==='traslado' ? '' : ctaNom(x.cuenta)+bn(x.bolsillo);
   const marca = x.historico ? ' · 📄 extracto' : '';
-  const sub = [f, x.nota?nombre:'', donde].filter(Boolean).join(' · ')+marca;
+  const np=partesDe(x).length;
+  /* dividido: "➗ 3 categorías"; y si se buscó una categoría, cuánto le toca a esa */
+  const cat = np>1 ? `➗ ${np} categorías` : nombre;
+  const enCat = x.monto_cat!=null ? `${money(Number(x.monto_cat))} en la categoría buscada` : '';
+  const sub = [f, x.nota?cat:(np>1?`➗ ${np} categorías`:''), donde, enCat].filter(Boolean).join(' · ')+marca;
   const ico = x.tipo==='pago_tc'?'💳':(x.tipo==='traslado'?'🔁':icoCat(x.categoria));
   return `<div class="mov" data-ver="${esc(x.id)}">
     <span class="ico">${ico}</span>
@@ -3454,22 +3551,32 @@ function cargarExcelJs(){
   if(window.ExcelFinanzas) return Promise.resolve();
   if(!_xjs) _xjs=new Promise((ok,ko)=>{
     const s=document.createElement('script');
-    s.src='excel.js?v=1';
+    s.src='excel.js?v=2'; s.integrity=SRI.excel;
     s.onload=()=>window.ExcelFinanzas?ok():ko(new Error('excel.js'));
     s.onerror=()=>{ _xjs=null; s.remove(); ko(new Error('No cargó excel.js')); };
     document.head.appendChild(s);
   });
   return _xjs;
 }
-/* el movimiento como va en el Excel: nombres en vez de códigos */
+/* el movimiento como va en el Excel: nombres en vez de códigos. Devuelve una lista:
+   con detalles, un movimiento dividido sale en una fila por categoría (y la primera cuenta como movimiento). */
 function planoExcel(x){
   const bn=id=>{ const b=id&&bol(id); return b?b.nombre:''; };
   const dos=x.tipo==='traslado'||x.tipo==='pago_tc';
-  return {fecha:x.fecha,tipo:x.tipo,monto:Number(x.monto)||0,cuenta:ctaNom(x.cuenta),
+  const b={fecha:x.fecha,tipo:x.tipo,monto:Number(x.monto)||0,cuenta:ctaNom(x.cuenta),
     desde:dos?(x.cuenta_origen?ctaNom(x.cuenta_origen):'Otra cuenta'):'',
     bolsillo:[bn(x.bolsillo_origen),bn(x.bolsillo)].filter(Boolean).join(' → '),
     categoria:x.categoria,nota:x.nota||'',extracto:!!x.historico,cuotas:Number(x.cuotas)||null,
     cuadre:x.categoria==='Ajuste de cuadre',creado:x.created_at};
+  const ps=partesDe(x);
+  if(!XL.det || ps.length<2 || !(x.tipo==='gasto'||x.tipo==='ingreso')) return [b];
+  const L=ps.map(p=>({categoria:p.categoria,monto:Number(p.monto)||0,nota:p.nota||''}));
+  /* si las partes no sumaran el total (no debería pasar), la diferencia va en la categoría del movimiento */
+  const dif=Math.round((b.monto-L.reduce((a,l)=>a+l.monto,0))*100)/100;
+  if(dif) L.push({categoria:x.categoria,monto:dif,nota:''});
+  return L.map((l,i)=>({...b,categoria:l.categoria,monto:l.monto,cuadre:false,
+    nota:[x.nota,l.nota].filter(Boolean).join(' · '),notaMov:x.nota||'',
+    parte:`${i+1} de ${L.length}`,uno:i===0?1:0,np:L.length,total:b.monto}));
 }
 function nombreExcel(todos){
   let per='todas las fechas';
@@ -3504,7 +3611,7 @@ async function descargarExcel(todos){
       desde:d, hasta:h, hoy:hoyISO(),
       generado:new Date().toLocaleString('es-CO',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}),
       color:legible(pal.c[4],'#FFFFFF',4.5,'#1F2328'), up:'#047857', down:'#E11D48', serie:SERIES.claro,
-      cuentas:CTAS.map(k=>k.nombre), filas:filas.map(planoExcel), plata});
+      cuentas:CTAS.map(k=>k.nombre), filas:filas.flatMap(planoExcel), plata});
     XL.nombre=nombreExcel(todos);
     if(esIOSApp()){
       /* en la app del iPhone la descarga tiene que salir de un toque: se ofrece el botón */
@@ -3539,6 +3646,7 @@ async function entregarExcel(toque){
 
 /* ---------- anotar: tipo, cuenta o tarjeta, destino y categoría ---------- */
 let tipo='gasto', kind='cta', selCta=null, selTc=null, destino=null, categoria=null;
+let DIVA=null, DIVE=null;          // el divisor de Anotar y el de Editar (crearDivision)
 function segClase(n){ return 'seg'+(n===1?' uno':(n===2?' dos':(n===4?' cuatro':''))); }
 function segBotones(cont,ops,sel,attr){
   cont.className=segClase(ops.length);
@@ -3621,6 +3729,7 @@ function pintarChips(){
   if(!lista.some(c=>c.nombre===categoria)) categoria=lista[0]?lista[0].nombre:null;
   cont.innerHTML=lista.map(c=>
     `<button class="chip ${c.nombre===categoria?'on':''}" data-cat="${esc(c.nombre)}">${esc(c.icono)} ${esc(c.nombre)}</button>`).join('');
+  if(DIVA) DIVA.repintar();
 }
 document.getElementById('chips-cat').addEventListener('click',e=>{
   const b=e.target.closest('.chip'); if(!b) return;
@@ -3736,10 +3845,10 @@ function pintarCobros(){
   const ord=(a,b)=>(a.orden||0)-(b.orden||0)||a.nombre.localeCompare(b.nombre);
   G.forEach(g=>{
     const ps=(por[g.id]||[]).sort(ord);
-    html+=`<p class="pgrupo"><span>${esc(g.nombre)}</span><button class="lnk" data-gedit="${g.id}">✎ editar grupo</button></p>`;
+    html+=`<p class="pgrupo"><span>${esc(g.nombre)}</span><button class="lnk sm" data-gedit="${g.id}">✎ Editar grupo</button></p>`;
     const algunos=PERSONAS.some(p=>p.grupo_id===g.id&&!p.baja_mes);
     html+= ps.length ? ps.map(fila).join('')
-      : `<p class="hint-s" style="margin:6px 0 2px">${algunos?'Nadie de este grupo en este mes.':'Nadie en este grupo. Toca “editar grupo” para meter a alguien.'}</p>`;
+      : `<p class="hint-s" style="margin:6px 0 2px">${algunos?'Nadie de este grupo en este mes.':'Nadie en este grupo. Toca “✎ Editar grupo” para meter a alguien.'}</p>`;
   });
   if(por._) html+='<p class="pgrupo"><span>Sin grupo</span></p>'+por._.sort(ord).map(fila).join('');
   if(!lista.length && !G.length) html=`<p class="vacio">${T.vacio}</p>`;
@@ -4159,6 +4268,121 @@ function crearCuotas(el,getMonto){
     }
   };
 }
+/* ================= DIVIDIR UN MOVIMIENTO EN VARIAS CATEGORÍAS =================
+   Un gasto o un ingreso se reparte en partes, cada una con su categoría, su monto y
+   (si quiere) qué fue. El monto del movimiento es la suma de las partes: el campo Monto
+   queda calculado. En la base: movimiento_partes + la función guardar_partes. */
+/* las partes de un movimiento, en orden (vienen de buscar_movimientos o de la tabla) */
+function partesDe(x){
+  const l=(x&&(x.partes||x.movimiento_partes))||[];
+  return l.slice().sort((a,b)=>(a.orden??0)-(b.orden??0));
+}
+function crearDivision(o){
+  /* o: {cont, chips, monto, lab, tipo:()=>'gasto'|'ingreso', cat:()=>categoría elegida, cambio(), quitada(categoría)} */
+  const D={on:false,partes:[]};
+  const r2=n=>Math.round((Number(n)||0)*100)/100;
+  const cats=()=>catsAct().filter(c=>c.tipo===o.tipo()&&c.nombre!=='Ajuste de cuadre');
+  const suma=()=>r2(D.partes.reduce((a,p)=>a+r2(p.monto),0));
+  function opciones(sel){
+    const l=cats().map(c=>[c.nombre,c.icono]);
+    if(sel&&!l.some(x=>x[0]===sel)) l.unshift([sel,icoRaw(sel)+' 🗑']);   // en la papelera: se respeta
+    return `<option value="">Categoría…</option>`+
+      l.map(([n,i])=>`<option value="${esc(n)}"${n===sel?' selected':''}>${esc(i)} ${esc(n)}</option>`).join('');
+  }
+  function pintar(){
+    if(!D.on){
+      /* un cuadre de saldo no se divide */
+      o.cont.innerHTML=o.permitido&&!o.permitido()?'':`<button type="button" class="lnk div-on">➗ Dividir en varias categorías</button>`;
+      o.chips.style.display=''; o.monto.readOnly=false; o.monto.classList.remove('calc');
+      if(o.lab) o.lab.textContent='Monto';
+      return;
+    }
+    o.chips.style.display='none';
+    const n=D.partes.length;
+    o.cont.innerHTML=`<div class="div-caja">
+      <div class="div-cab"><b>Dividido en ${n} partes</b><button type="button" class="lnk sm div-off">Quitar división</button></div>
+      ${D.partes.map((p,i)=>`<div class="div-fila" data-i="${i}">
+        <select class="div-cat" aria-label="Categoría de la parte ${i+1}">${opciones(p.categoria)}</select>
+        <input class="div-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="Monto"
+          value="${p.monto===''||p.monto==null?'':esc(String(p.monto))}" aria-label="Monto de la parte ${i+1}">
+        <button type="button" class="div-x" aria-label="Quitar la parte ${i+1}"${n<=2?' disabled':''}>✕</button>
+        <input class="div-nota" type="text" maxlength="60" placeholder="¿Qué fue? (opcional, ej. Claro)"
+          value="${esc(p.nota||'')}" aria-label="Qué fue la parte ${i+1}">
+      </div>`).join('')}
+      <div class="div-pie"><button type="button" class="lnk div-mas"${n>=20?' disabled':''}>＋ Agregar parte</button>
+        <p class="div-tot">Total: <b>${money(suma())}</b></p></div></div>`;
+    sincronizar();
+  }
+  /* el monto del movimiento = la suma de las partes */
+  function sincronizar(){
+    o.monto.readOnly=true; o.monto.classList.add('calc');
+    if(o.lab) o.lab.textContent='Monto (suma de las partes)';
+    const s=suma(); o.monto.value=s?String(s):'';
+    const t=o.cont.querySelector('.div-tot b'); if(t) t.textContent=money(s);
+    if(o.cambio) o.cambio();
+  }
+  function activar(){
+    const cat=o.cat(), m=Number(o.monto.value)||'';
+    D.on=true; D.partes=[{categoria:cat||'',monto:m,nota:''},{categoria:'',monto:'',nota:''}];
+    pintar();
+    const sel=o.cont.querySelectorAll('.div-cat')[1]; if(sel) sel.focus();
+  }
+  function quitar(){
+    const mayor=D.partes.slice().sort((a,b)=>r2(b.monto)-r2(a.monto))[0];
+    D.on=false; D.partes=[]; pintar();
+    if(o.quitada) o.quitada(mayor&&mayor.categoria);
+    if(o.cambio) o.cambio();
+  }
+  o.cont.addEventListener('click',e=>{
+    if(e.target.closest('.div-on')) return activar();
+    if(e.target.closest('.div-off')) return quitar();
+    if(e.target.closest('.div-mas')){
+      if(D.partes.length>=20) return;
+      D.partes.push({categoria:'',monto:'',nota:''}); pintar();
+      const l=o.cont.querySelectorAll('.div-cat'); if(l.length) l[l.length-1].focus(); return;
+    }
+    const x=e.target.closest('.div-x');
+    if(x&&D.partes.length>2){ D.partes.splice(+x.closest('.div-fila').dataset.i,1); pintar(); }
+  });
+  o.cont.addEventListener('input',e=>{
+    const f=e.target.closest('.div-fila'); if(!f) return;
+    const p=D.partes[+f.dataset.i]; if(!p) return;
+    if(e.target.matches('.div-monto')){ p.monto=e.target.value; sincronizar(); }
+    else if(e.target.matches('.div-nota')) p.nota=e.target.value;
+  });
+  o.cont.addEventListener('change',e=>{
+    const f=e.target.closest('.div-fila');
+    if(f&&e.target.matches('.div-cat')) D.partes[+f.dataset.i].categoria=e.target.value;
+  });
+  pintar();
+  return {
+    get on(){ return D.on; },
+    /* abrir con las partes que ya tiene (editar) */
+    set(partes){
+      D.on=!!(partes&&partes.length);
+      D.partes=D.on?partes.map(p=>({categoria:p.categoria||'',monto:Number(p.monto)||'',nota:p.nota||''})):[];
+      pintar();
+    },
+    reset(){ D.on=false; D.partes=[]; pintar(); },
+    /* cambió el tipo o llegaron las categorías: las que ya no son de este tipo se vacían */
+    repintar(){
+      if(D.on){ const ok=new Set(cats().map(c=>c.nombre));
+        D.partes.forEach(p=>{ if(p.categoria&&!ok.has(p.categoria)&&!CATS.some(c=>c.nombre===p.categoria&&c.tipo===o.tipo())) p.categoria=''; }); }
+      pintar();
+    },
+    /* lo que se guarda: {ok, partes, mayor (la categoría del movimiento), total} o {ok:false, err} */
+    datos(){
+      if(!D.on) return {ok:true,partes:null};
+      const ps=D.partes.map(p=>({categoria:p.categoria,monto:r2(p.monto),nota:(p.nota||'').trim()||null}));
+      if(ps.length<2) return {ok:false,err:'Para dividir hacen falta al menos 2 partes'};
+      const i=ps.findIndex(p=>!p.categoria); if(i>=0) return {ok:false,err:`Escoge la categoría de la parte ${i+1}`};
+      const j=ps.findIndex(p=>!(p.monto>0)); if(j>=0) return {ok:false,err:`Escribe el monto de la parte ${j+1}`};
+      const mayor=ps.slice().sort((a,b)=>b.monto-a.monto)[0].categoria;   // igual que en la base: la más grande (y la primera si empatan)
+      return {ok:true,partes:ps,mayor,total:suma()};
+    }
+  };
+}
+
 /* para el detalle: las filas de la compra a cuotas */
 function filasCuotas(x){
   const n=Number(x.cuotas)||1, P=Number(x.monto);
@@ -4181,14 +4405,18 @@ document.getElementById('btn-guardar').addEventListener('click',async()=>{
   const fecha=document.getElementById('i-fecha').value;
   const mal=t=>{ msg.textContent=t; msg.className='msg err'; };
   msg.className='msg';
+  /* dividido en varias categorías: las partes deciden la categoría y el monto */
+  const div=(tipo==='gasto'||tipo==='ingreso')&&DIVA.on ? DIVA.datos() : {ok:true,partes:null};
+  if(!div.ok) return mal(div.err);
   if(!monto||monto<=0) return mal('Escribe un monto');
   if(!fecha) return mal('Escribe una fecha');
   msg.textContent='';
   const nota=document.getElementById('i-nota').value||null;
+  const partes=div.partes;
   let fila;
   if(tipo==='pago_tc')       fila={cuenta:selTc,tipo:'pago_tc',monto,fecha,cuenta_origen:selCta,nota};
   else if(tipo==='traslado') fila={cuenta:destino,tipo:'traslado',monto,fecha,cuenta_origen:selCta,nota};
-  else                       fila={cuenta:(tipo==='gasto'&&kind==='tc')?selTc:selCta,tipo,monto,fecha,categoria,nota};
+  else                       fila={cuenta:(tipo==='gasto'&&kind==='tc')?selTc:selCta,tipo,monto,fecha,categoria:partes?div.mayor:categoria,nota};
   if(!fila.cuenta || (fila.tipo!=='gasto'&&fila.tipo!=='ingreso'&&!fila.cuenta_origen))
     return mal('Falta escoger la cuenta (o créala en Cuentas y tarjetas)');
   /* el bolsillo (solo si la cuenta tiene) */
@@ -4214,21 +4442,31 @@ document.getElementById('btn-guardar').addEventListener('click',async()=>{
                :                     `Traslado de ${money(monto)}`;
     abrirBilletes({modo,dir:sale?-1:1,monto,titulo:tit,caja,exacto,destino:exacto?fila.cuenta:null,
       sub: nota || fila.categoria || (tipo==='traslado'?`${ctaNom(fila.cuenta_origen)} → ${ctaNom(fila.cuenta)}`:ctaNom(caja)),
-      cb:(billetes,monedas,det)=>{ fila.billetes=billetes; fila.monedas=monedas; fila.monedas_det=det; guardarFila(fila); }});
+      cb:(billetes,monedas,det)=>{ fila.billetes=billetes; fila.monedas=monedas; fila.monedas_det=det; guardarFila(fila,partes); }});
     return;
   }
-  guardarFila(fila);
+  guardarFila(fila,partes);
 });
-async function guardarFila(fila){
+/* guarda el movimiento y, si está dividido, sus partes. Si las partes no se pueden
+   guardar, el movimiento recién creado se quita: no queda nada a medias. */
+async function guardarFila(fila,partes){
   const btn=document.getElementById('btn-guardar'), msg=document.getElementById('msg');
   ocupado(btn,true);
-  const {error}=await sb.from('movimientos').insert(fila);
+  let {data,error}=await sb.from('movimientos').insert(fila).select('id').single();
+  let errPartes=null;
+  if(!error&&partes&&partes.length){
+    const r=await sb.rpc('guardar_partes',{p_movimiento:data.id,p_partes:partes});
+    if(r.error){ errPartes=r.error; await sb.from('movimientos').delete().eq('id',data.id); }
+  }
   ocupado(btn,false);
   clearTimeout(guardarFila.t);                       // que el "Guardado ✓" de antes no borre un aviso nuevo
-  if(error){ msg.textContent='No pudimos guardar el movimiento. Inténtalo de nuevo.'; msg.className='msg err'; flash(btn,'fallo'); console.error(error); return; }
-  msg.textContent='Movimiento guardado correctamente'; msg.className='msg ok'; flash(btn,'hecho');
+  if(error||errPartes){
+    msg.textContent=errPartes?'No se guardó: '+textoError(errPartes):'No pudimos guardar el movimiento. Inténtalo de nuevo.';
+    msg.className='msg err'; flash(btn,'fallo'); console.error(error||errPartes); return; }
+  msg.textContent=partes?`Movimiento guardado, dividido en ${partes.length} categorías`:'Movimiento guardado correctamente';
+  msg.className='msg ok'; flash(btn,'hecho');
   INI.movCreado(fila);
-  document.getElementById('i-monto').value=''; document.getElementById('i-nota').value=''; CQI.reset();
+  document.getElementById('i-monto').value=''; document.getElementById('i-nota').value=''; CQI.reset(); DIVA.reset();
   guardarFila.t=setTimeout(()=>{msg.textContent='';},2200);
   cargar();
 }
@@ -4445,7 +4683,7 @@ function pintarBMExacto(){
   if(falta>0) h+=`<div class="mon">Faltan <b>${money(falta)}</b> para los ${money(BM.monto)}.</div>`;
   else if(falta<0) h+=`<div class="mon">Te estás pasando por <b>${money(-falta)}</b>.</div>`;
   if(!ok) h+=`<p class="hint-s" style="margin:10px 0 0">¿No fue en billetes justos (monedas, o no cuadra)?
-      <button type="button" class="lnk" data-sinb style="padding:0">Guardar sin decir los billetes</button>
+      <button type="button" class="lnk inl" data-sinb>Guardar sin decir los billetes</button>
       — los saldos quedan bien y los billetes los cuadras después en Cuadrar saldos.</p>`;
   h+=`</div>
     <div class="tot ${ok?'ok':'mal'}" style="margin-top:16px"><span>${esc(ctaNom(BM.caja))} queda en${tot?` <small style="opacity:.75">(−${money(tot)})</small>`:''}</span><b>${money(sumaB(W())-tot)}</b></div>
@@ -4850,8 +5088,9 @@ let detId=null;
 async function traerMov(id){
   let x=MOVS.get(String(id));
   if(x && x.created_at) return x;
-  const {data}=await sb.from('movimientos').select('*').eq('id',id).single();
-  if(data) MOVS.set(String(id),data);
+  let {data,error}=await sb.from('movimientos').select('*,movimiento_partes(id,categoria,monto,nota,orden)').eq('id',id).single();
+  if(error) ({data}=await sb.from('movimientos').select('*').eq('id',id).single());   // una base sin partes todavía
+  if(data){ data.partes=partesDe(data); delete data.movimiento_partes; if(!data.partes.length) data.partes=null; MOVS.set(String(id),data); }
   return data;
 }
 async function abrirDetalle(id){
@@ -4877,8 +5116,12 @@ async function abrirDetalle(id){
     if(x.bolsillo&&bol(x.bolsillo)) filas.push(['Entra al bolsillo',nbol(x.bolsillo)]);
   } else if(x.tipo==='pago_tc'){ if(x.bolsillo_origen&&bol(x.bolsillo_origen)) filas.push(['Bolsillo',nbol(x.bolsillo_origen)]); }
   else if(x.bolsillo&&bol(x.bolsillo)) filas.push(['Bolsillo',nbol(x.bolsillo)]);
-  if(x.categoria) filas.push(['Categoría',`${icoCat(x.categoria)} ${esc(x.categoria)}`+
-    (CATS.some(c=>c.nombre===x.categoria&&c.borrada_en)?' <span class="eti">en la papelera</span>':'')]);
+  const pap=n=>CATS.some(c=>c.nombre===n&&c.borrada_en)?' <span class="eti">en la papelera</span>':'';
+  const ps=partesDe(x);
+  if(ps.length) filas.push([`Dividido en ${ps.length}`,`<div class="div-det">${ps.map(p=>
+    `<div class="dd"><span>${icoCat(p.categoria)} ${esc(p.categoria)}${pap(p.categoria)}${p.nota?`<small>${esc(p.nota)}</small>`:''}</span>
+      <b>${money(Number(p.monto))}</b></div>`).join('')}</div>`]);
+  else if(x.categoria) filas.push(['Categoría',`${icoCat(x.categoria)} ${esc(x.categoria)}`+pap(x.categoria)]);
   if(esTC(x.cuenta) && x.tipo==='gasto') filas.push(...filasCuotas(x));
 
   /* con qué billetes y monedas fue (en efectivo) */
@@ -5013,6 +5256,7 @@ function abrirEditar(x){
   document.getElementById('me-nota').value=x.nota||'';
   document.getElementById('me-msg').textContent='';
   CQE.set(esTC(x.cuenta)&&x.tipo==='gasto'?x:{cuotas:1});
+  DIVE.set(x.tipo==='gasto'||x.tipo==='ingreso'?partesDe(x):[]);
   pintarEditar();
   abrir('modal-editar');
 }
@@ -5060,6 +5304,7 @@ function pintarEditar(){
     if(!lista.some(c=>c.nombre===ED.categoria)) ED.categoria=lista[0]?lista[0].nombre:null;
     document.getElementById('me-cats').innerHTML=lista.map(c=>
       `<button class="chip ${c.nombre===ED.categoria?'on':''}" data-cat="${esc(c.nombre??'')}">${esc(c.icono)} ${esc(c.nombre??'Sin categoría')}</button>`).join('');
+    DIVE.repintar();
   }
   avisoEditar();
 }
@@ -5070,7 +5315,11 @@ function filaEditada(){
   const orig=ED.cta==='otra'?null:ED.cta;
   if(ED.tipo==='pago_tc')       Object.assign(f,{cuenta:ED.tc,cuenta_origen:orig,categoria:null});
   else if(ED.tipo==='traslado') Object.assign(f,{cuenta:ED.destino,cuenta_origen:orig,categoria:null});
-  else                          Object.assign(f,{cuenta:ED.kind==='tc'?ED.tc:ED.cta,cuenta_origen:null,categoria:ED.categoria});
+  else{
+    Object.assign(f,{cuenta:ED.kind==='tc'?ED.tc:ED.cta,cuenta_origen:null,categoria:ED.categoria});
+    /* dividido: la categoría del movimiento es la de la parte más grande */
+    if(DIVE.on){ const d=DIVE.datos(); if(d.ok) f.categoria=d.mayor; }
+  }
   /* bolsillos: el de la cuenta y, en traslados y pagos a la TC, el de la cuenta de origen */
   if(ED.tipo==='pago_tc')       Object.assign(f,{bolsillo:null,bolsillo_origen:ED.bol||null});
   else if(ED.tipo==='traslado') Object.assign(f,{bolsillo:ED.bolDest||null,bolsillo_origen:ED.bol||null});
@@ -5106,7 +5355,7 @@ document.getElementById('me-tipo').addEventListener('click',e=>{
   if(ED.tipo==='traslado' && antes!=='traslado') ED.destino=null;
   if(antes==='traslado' && ED.tipo!=='traslado' && (ED.tipo==='ingreso'||ED.cta==='otra') && ED.destino){ ED.cta=ED.destino; ED.bol=ED.bolDest; }
   if(ED.tipo==='pago_tc' || ED.tipo==='traslado') ED.kind='cta';
-  if(ED.tipo===ED.x.tipo){ ED.categoria=ED.x.categoria; estadoOriginal(); }   // volver al tipo original = como estaba
+  if(ED.tipo===ED.x.tipo){ ED.categoria=ED.x.categoria; estadoOriginal(); DIVE.set(partesDe(ED.x)); }   // volver al tipo original = como estaba
   pintarEditar();
 });
 document.getElementById('me-cuenta').addEventListener('click',e=>{
@@ -5135,6 +5384,7 @@ document.getElementById('me-guardar').addEventListener('click',()=>{
   const x=ED.x, msg=document.getElementById('me-msg'); msg.className='msg';
   const n=filaEditada();
   const mal=t=>{ msg.textContent=t; msg.className='msg err'; };
+  if((n.tipo==='gasto'||n.tipo==='ingreso')&&DIVE.on){ const d=DIVE.datos(); if(!d.ok) return mal(d.err); }
   if(!n.monto||n.monto<=0) return mal('Escribe un monto');
   if(!n.fecha) return mal('Escoge la fecha');
   if((n.tipo==='gasto'||n.tipo==='ingreso') && !n.categoria && !(n.tipo===x.tipo && !x.categoria)) return mal('Escoge una categoría');
@@ -5165,19 +5415,35 @@ document.getElementById('me-guardar').addEventListener('click',()=>{
   }
   guardarEdicion(x,n);
 });
+/* las partes comparables (para saber si cambiaron) */
+const firmaPartes=l=>JSON.stringify((l||[]).map(p=>[p.categoria,Number(p.monto),p.nota||null]));
 async function guardarEdicion(x,n){
   const btn=document.getElementById('me-guardar'), msg=document.getElementById('me-msg');
+  const viejas=partesDe(x);
+  const nuevas=(n.tipo==='gasto'||n.tipo==='ingreso')&&DIVE.on ? (DIVE.datos().partes||[]) : [];
   ocupado(btn,true);
   const {data,error}=await sb.from('movimientos').update(n).eq('id',x.id).select().single();
+  /* las partes: solo si cambiaron (o si el tipo cambió, porque la base las quita) */
+  let errPartes=null;
+  if(!error && (firmaPartes(nuevas)!==firmaPartes(viejas) || (n.tipo!==x.tipo&&viejas.length))){
+    const r=await sb.rpc('guardar_partes',{p_movimiento:x.id,p_partes:nuevas});
+    if(r.error){
+      errPartes=r.error;
+      /* no quedó a medias: el movimiento vuelve a como estaba, con sus partes */
+      const antes={}; Object.keys(n).forEach(k=>antes[k]=x[k]===undefined?null:x[k]);
+      await sb.from('movimientos').update(antes).eq('id',x.id);
+      if(viejas.length) await sb.rpc('guardar_partes',{p_movimiento:x.id,p_partes:viejas.map(p=>({categoria:p.categoria,monto:Number(p.monto),nota:p.nota||null}))});
+    }
+  }
   ocupado(btn,false);
-  if(error){
+  if(error||errPartes){
     abrir('modal-editar');
-    msg.textContent='No se guardó: '+error.message; msg.className='msg err'; return;
+    msg.textContent='No se guardó: '+textoError(error||errPartes); msg.className='msg err'; return;
   }
   const lig=PAGOS.filter(p=>p.movimiento_id===x.id);
   if(lig.length===1 && Number(lig[0].monto)!==Number(n.monto))
     await sb.from('pagos_suscripcion').update({monto:n.monto}).eq('id',lig[0].id);
-  MOVS.set(String(x.id),{...data,cobro_de:x.cobro_de});
+  MOVS.set(String(x.id),{...data,cobro_de:x.cobro_de,partes:nuevas.length?nuevas:null});
   cerrar('modal-editar');
   await cargar();
   abrirDetalle(x.id);
@@ -5318,7 +5584,7 @@ function cargarChartJs(){
   if(window.Chart) return Promise.resolve();
   if(!_cjs) _cjs=new Promise((ok,ko)=>{
     const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/chart.js@4';
+    s.src='vendor/chart-4.6.1.umd.min.js'; s.integrity=SRI.chart;
     s.onload=()=>{ Chart.register(plugTraza); configChart(); ok(); };
     s.onerror=()=>{ _cjs=null; ko(new Error('No cargó Chart.js')); };
     document.head.appendChild(s);
@@ -6362,7 +6628,7 @@ document.getElementById('ev-aplicar-pal').addEventListener('click',()=>aplicarEs
 
 /* ================= TODOS LOS EMOJIS =================
    La lista (≈1.900, con nombres en español para buscar) se baja solo la primera
-   vez que se abre: emojis.json, o si no está, la de emojibase en jsDelivr. */
+   vez que se abre, de emojis.json (viene con la app: no se pide nada a otros sitios). */
 const sinT=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const EMO_GRUPOS=[['😀','Caras'],['👋','Personas'],['🐶','Animales y naturaleza'],['🍔','Comida y bebida'],
   ['✈️','Viajes y lugares'],['⚽','Actividades'],['💡','Objetos'],['🔣','Símbolos'],['🏁','Banderas']];
@@ -6373,16 +6639,8 @@ let EMO=null, EMO_P=null, EMO_G=-1, EMO_CB=null;
 function cargarEmojis(){
   if(EMO) return Promise.resolve(EMO);
   if(!EMO_P) EMO_P=(async()=>{
-    try{
-      const r=await fetch('emojis.json'); if(!r.ok) throw new Error(String(r.status));
-      return (await r.json()).e.map(([e,g,t])=>({e,g,t}));
-    }catch(_){
-      const r=await fetch('https://cdn.jsdelivr.net/npm/emojibase-data@16.0.3/es/compact.json');
-      if(!r.ok) throw new Error('No cargaron los emojis');
-      const G={0:0,1:1,3:2,4:3,5:4,6:5,7:6,8:7,9:8};          // sin el grupo 2 (tonos de piel sueltos)
-      return (await r.json()).filter(x=>x.group in G).sort((a,b)=>a.order-b.order)
-        .map(x=>({e:x.unicode,g:G[x.group],t:sinT([x.label,...(x.tags||[])].join(' '))}));
-    }
+    const r=await fetch('emojis.json'); if(!r.ok) throw new Error('No cargaron los emojis');
+    return (await r.json()).e.map(([e,g,t])=>({e,g:Number(g)||0,t:String(t||'')}));
   })().then(l=>(EMO=l)).catch(e=>{ EMO_P=null; throw e; });
   return EMO_P;
 }
@@ -6471,6 +6729,14 @@ const AYUDA=[
   <li>Toca la <b>categoría</b>, escribe el <b>monto</b>, revisa la <b>fecha</b> y pon un <b>resumen corto</b> (ej. "almuerzo con Juanes").</li>
   <li>Toca ${uiB('Guardar movimiento')}.</li></ol>
   <p>Si la cuenta es <b>en efectivo</b>, antes de guardar te pregunta con qué billetes pagaste. Si es con tarjeta, puedes decir a cuántas cuotas.</p>`},
+ {tema:'Anotar',ico:'➗',t:'Dividir un gasto o un ingreso en varias categorías',k:'dividir partes varias categorias repartir gastos casa servicios claro mercado un solo movimiento',
+  h:`<p>Sirve cuando un solo pago tiene varias cosas. Ej: <b>Gastos de la casa</b> por $300.000 = Celular e internet $80.000 (Claro) + Servicios del hogar $220.000.</p>
+  <ol><li>En <b>Anotar movimiento</b>, debajo de las categorías, toca ${uiG('➗ Dividir en varias categorías')}.</li>
+  <li>En cada parte escoge la <b>categoría</b>, escribe el <b>monto</b> y, si quieres, <b>qué fue</b> (ej. Claro).</li>
+  <li>${uiG('＋ Agregar parte')} suma otra. El <b>Monto</b> del movimiento se calcula solo: es la suma de las partes.</li>
+  <li>Toca ${uiB('Guardar movimiento')}.</li></ol>
+  <p>Queda <b>un solo movimiento</b> (un solo pago en tu cuenta), pero en <b>Datos</b>, en el buscador y en el <b>Excel</b> cada parte cuenta en su categoría. En la lista sale como ${uiC('➗ 2 categorías')}.</p>
+  <p>Para cambiarlo, ábrelo y toca ${uiB('✎ Editar movimiento')}: puedes cambiar las partes, agregar otras o ${uiG('Quitar división')}. Si mandas una categoría a la papelera, las partes que la usan quedan iguales.</p>`},
  {tema:'Anotar',ico:'💵',t:'Anotar un ingreso',k:'ingreso entro plata sueldo nomina cuenta bolsillo',
   h:`<ol><li>Toca ${uiC('Ingreso')}.</li><li>Escoge <b>a dónde entró</b> la plata y, si la cuenta tiene bolsillos, <b>a qué bolsillo</b>.</li>
   <li>Categoría, monto, fecha y resumen, y ${uiB('Guardar movimiento')}.</li></ol>
@@ -6521,7 +6787,7 @@ const AYUDA=[
   <p>Al mandarlo a la papelera, <b>la plata que tenía vuelve a "sin dividir"</b> y sus movimientos quedan iguales. Abajo, en <b>🗑 Papelera</b>, lo recuperas con todo lo que tenía.</p>`},
 
  {tema:'Cuentas',ico:'🏦',t:'Crear una cuenta o billetera',k:'crear cuenta billetera nueva davibank efectivo virtual saldo color',
-  h:`<ol><li>Entra a <b>Cuentas y tarjetas</b> (o toca <b>+ cuentas y tarjetas</b> debajo de los saldos).</li><li>${uiG('+ Nueva cuenta o billetera')}.</li>
+  h:`<ol><li>Entra a <b>Cuentas y tarjetas</b> (o toca <b>＋ Cuentas y tarjetas</b> debajo de los saldos).</li><li>${uiG('+ Nueva cuenta o billetera')}.</li>
   <li>Escoge si es ${uiC('🏦 Virtual')} (banco, Nequi, Daviplata: solo se lleva el saldo) o ${uiC('💵 En efectivo',1)} (se lleva por billetes).</li>
   <li>Nombre, color y con cuánto arranca: el saldo o los billetes que tiene. ${uiB('Guardar')}.</li></ol>
   <p>Sale arriba en el inicio y ya la puedes escoger al anotar.</p>`},
@@ -6564,7 +6830,7 @@ const AYUDA=[
  {tema:'Cobros',ico:'✖️',t:'Pagó varios meses de una (×n)',k:'varios meses adelantado x2 x3 x6 un solo movimiento',
   h:`<p>Toca ${uiG('×n')} y escoge ${uiG('×2')} ${uiG('×3')} o ${uiG('×6')}. Queda <b>un solo movimiento</b> por el total y cada mes marcado como pagado. Destildar cualquiera de esos meses quita el pago completo.</p>`},
  {tema:'Cobros',ico:'🗓️',t:'Grupos: "Día 1 del mes" y los demás',k:'grupo dia del mes renombrar crear borrar mover persona',
-  h:`<p>Dentro de cada lista la gente está en <b>grupos</b>. Toca ${uiG('✎ editar grupo')} para:</p>
+  h:`<p>Dentro de cada lista la gente está en <b>grupos</b>. Toca ${uiG('✎ Editar grupo')} para:</p>
   <ul><li>Cambiarle el <b>nombre</b> (ej. "Primeros del mes").</li><li>Ponerle un <b>día</b> (es el que se propone al marcar un mes pasado).</li>
   <li>Escoger <b>quién está</b>: toca los nombres para meterlos o sacarlos; si estaban en otro grupo, se pasan a este.</li></ul>
   <p>${uiG('+ Nuevo grupo')} crea otro. <b>Borrar grupo</b> deja a su gente "sin grupo"; nada más cambia. También puedes cambiar a alguien de grupo desde su ${uiG('✎')}.</p>`},
@@ -6580,7 +6846,7 @@ const AYUDA=[
   h:`<p>Abajo toca ${uiG('✎ Editar esta lista')} para cambiar nombre, ícono o categoría, o para mandarla a la <b>papelera</b>. Su gente, sus pagos y sus movimientos quedan iguales; la recuperas desde <b>🗑 Listas en la papelera</b>.</p>`},
 
  {tema:'Categorías',ico:'🏷️',t:'Crear y editar categorías',k:'categoria crear nueva editar icono emoji ordenar renombrar tipo gasto ingreso',
-  h:`<ol><li>Entra a <b>Categorías</b> (o "editar categorías" en Anotar).</li><li>${uiB('+ Nueva categoría')}: nombre, ícono y si es de gasto o de ingreso.</li></ol>
+  h:`<ol><li>Entra a <b>Categorías</b> (o el botón <b>✎ Editar categorías</b> en Anotar).</li><li>${uiB('+ Nueva categoría')}: nombre, ícono y si es de gasto o de ingreso.</li></ol>
   <p>Para el ícono hay sugeridos, o ${uiG('😀 Ver todos los emojis')} con buscador en español ("perro", "moto"…). ${uiG('↑')} ${uiG('↓')} cambian el orden de los botones al anotar.</p>
   <p>Renombrar cambia todos sus movimientos. <b>Ajuste de cuadre</b> y <b>Cobro suscripciones</b> los usa la app por dentro: solo se les cambia el ícono.</p>`},
  {tema:'Categorías',ico:'🗑',t:'Papelera de categorías',k:'categoria borrar papelera recuperar eliminar',
@@ -6608,9 +6874,17 @@ const AYUDA=[
   <p>El Excel se arma <b>en tu celular o computador</b> y queda en tus descargas. <b>No se guarda en la app ni en la base</b>, ni se abre una vista previa. En la app del iPhone (la de la pantalla de inicio) sale ${uiB('📥 Guardar el Excel')}: tócalo y escoge <b>Guardar en Archivos</b>.</p>
   <p>Las gráficas son de Excel de verdad: si cambias un monto en la hoja <b>Movimientos</b>, las tablas y gráficas se actualizan.</p>`},
  {tema:'Ajustes',ico:'🔌',t:'Tu base de datos (Supabase)',k:'base de datos supabase llave key anon conectar desconectar instalar sql',
-  h:`<p>Tus datos se guardan en <b>tu propio proyecto de Supabase</b>, no en el de nadie más. La app se conecta con la <b>llave pública (anon key)</b> que pegaste al empezar, y esa llave queda solo en este aparato.</p>
-  <p>En otro celular o computador abres la app y pegas la misma llave: ves los mismos datos. En ${uiG('Ajustes › Desconectar esta base')} la quitas de este aparato (tus datos siguen en Supabase).</p>
+  h:`<p>Tus datos se guardan en <b>tu propio proyecto de Supabase</b>, no en el de nadie más. La app se conecta con la <b>llave pública</b> que pegaste al empezar; esa llave sola no abre nada: hace falta <b>tu cuenta</b>.</p>
+  <p>En otro celular o computador abres la app, pegas la misma llave y entras con tu correo, tu contraseña y tu código de 2 pasos: ves los mismos datos. En ${uiG('Ajustes › Desconectar esta base')} la quitas de este aparato (tus datos siguen en Supabase).</p>
   <p>La guía completa (crear el proyecto, pegar el SQL y copiar la llave) está en el README.</p>`},
+ {tema:'Ajustes',ico:'🔐',t:'Tu cuenta: contraseña y código de 2 pasos',k:'seguridad cuenta correo contraseña clave olvide codigo 2 pasos dos factores autenticador perdi celular sesion cerrar salir',
+  h:`<p>Para ver o cambiar algo en tu base hacen falta tres cosas: tu <b>correo</b>, tu <b>contraseña</b> y el <b>código de 2 pasos</b> que te da tu app de códigos (Google Authenticator, Microsoft Authenticator, 1Password…). Con solo la contraseña no se ve nada.</p>
+  <p>La cuenta se creó una sola vez, con el <b>código de instalación</b>: después nadie más se puede registrar en tu base.</p>
+  <ul><li>${uiG('🔒 Cerrar sesión')} cierra en este aparato. ${uiG('Cerrar sesión en todos mis aparatos')} si perdiste uno.</li>
+  <li>Si al entrar quitas ${uiC('Recordar este aparato')}, la sesión se cierra al cerrar la pestaña.</li>
+  <li><b>¿Olvidaste la contraseña?</b> En Supabase › SQL Editor: <code>select colbily_privado.cambiar_clave('tu@correo.com', 'contraseña nueva');</code></li>
+  <li><b>¿Perdiste el celular?</b> En Supabase › SQL Editor: <code>select colbily_privado.quitar_2fa('tu@correo.com');</code> y al entrar lo configuras otra vez.</li></ul>
+  <p>Después de varios intentos malos, la app te hace esperar unos minutos (y Supabase también frena los intentos).</p>`},
  {tema:'Ajustes',ico:'🏢',t:'COLBily Business: tu nombre y tu logo',k:'business empresa codigo licencia logo nombre marca',
   h:`<p>COLBily personal se llama COLBily y lleva su logo. Si tu empresa tiene licencia, en ${uiG('Ajustes')} escribe tu <b>código Business</b> y toca ${uiB('Activar')}: puedes ponerle a la app tu nombre y tu logo.</p>
   <p>Con ${uiG('Volver a COLBily personal')} la app vuelve a la marca COLBily; tu nombre y tu logo quedan guardados.</p>`},
@@ -6812,7 +7086,16 @@ pintarFechaFiltro(); pintarChipsFiltro();
 const CQI=crearCuotas(document.getElementById('i-cuotas'),()=>Number(document.getElementById('i-monto').value));
 const CQE=crearCuotas(document.getElementById('me-cuotas'),()=>Number(document.getElementById('me-monto').value));
 document.getElementById('i-monto').addEventListener('input',()=>CQI.recalc());
-mostrar(sb?(location.hash.replace('#','')||'main'):'main');
+DIVA=crearDivision({cont:document.getElementById('div-a'),chips:document.getElementById('chips-cat'),
+  monto:document.getElementById('i-monto'),lab:document.getElementById('lab-monto'),
+  tipo:()=>tipo, cat:()=>categoria, cambio:()=>CQI.recalc(),
+  quitada:c=>{ if(c) categoria=c; pintarChips(); }});
+DIVE=crearDivision({cont:document.getElementById('div-e'),chips:document.getElementById('me-cats'),
+  monto:document.getElementById('me-monto'),lab:document.getElementById('me-lab-monto'),
+  tipo:()=>ED.tipo, cat:()=>ED.categoria, cambio:()=>{ CQE.recalc(); if(ED.x) avisoEditar(); },
+  permitido:()=>!(ED.x&&ED.x.categoria==='Ajuste de cuadre'),
+  quitada:c=>{ if(c) ED.categoria=c; pintarEditar(); }});
+mostrar('main');            // la página del enlace (#movs…) se abre cuando la sesión está lista
 
 [...document.querySelectorAll('.modal')].forEach(m=>{
   m.addEventListener('click',e=>{ if(e.target===m) cerrar(m.id); });
@@ -6829,9 +7112,23 @@ document.getElementById('ap-biz-quitar').addEventListener('click',async()=>{
   if(error){ alert('No pudimos guardar los cambios. Inténtalo de nuevo.'); return; }
   AP.edicion='personal'; aplicarApariencia(); pintarApariencia();
 });
-document.getElementById('ap-desconectar').addEventListener('click',()=>{
-  if(!confirm('¿Desconectar esta base de datos de este aparato?\n\nTus datos siguen en tu Supabase. Para volver, pegas otra vez tu llave.')) return;
-  try{ localStorage.removeItem('colbily.conexion'); localStorage.removeItem('finanzas.apariencia'); }catch(e){}
+document.getElementById('ap-desconectar').addEventListener('click',async()=>{
+  if(!confirm('¿Desconectar esta base de datos de este aparato?\n\nTus datos siguen en tu Supabase. Para volver, pegas otra vez tu llave y entras con tu cuenta.')) return;
+  try{ await sb.auth.signOut({scope:'local'}); }catch(e){}
+  try{ ['colbily.conexion','finanzas.apariencia','colbily.ini','colbily.freno'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.replace(location.pathname);
+});
+/* la sesión: con qué correo, y cerrarla aquí o en todos los aparatos */
+async function pintarSesion(){
+  const el=document.getElementById('ap-sesion'); if(!el||!sb) return;
+  try{ const {data}=await sb.auth.getUser(); const u=data&&data.user;
+    el.innerHTML=u?`🔐 Sesión de <b>${esc(u.email||'')}</b> · código de 2 pasos activo`+
+      (RECORDAR()?'':' · se cierra al cerrar la pestaña'):''; }catch(e){}
+}
+document.getElementById('ap-salir').addEventListener('click',()=>INI.salir());
+document.getElementById('ap-salir-todo').addEventListener('click',async()=>{
+  if(!confirm('¿Cerrar la sesión en todos tus aparatos?\n\nEn cada uno vas a tener que entrar otra vez con tu contraseña y tu código de 2 pasos.')) return;
+  try{ await sb.auth.signOut({scope:'global'}); }catch(e){}
   location.replace(location.pathname);
 });
 document.getElementById('ap-tutorial').addEventListener('click',()=>INI.repetir());
@@ -6839,7 +7136,8 @@ document.getElementById('ap-tutorial').addEventListener('click',()=>INI.repetir(
 /* ================= PRIMER USO Y TUTORIAL ================= */
 const INI=(()=>{
   const $=id=>document.getElementById(id);
-  const SETUP=['bienvenida','guia','conectar','nombre','edicion','color','estilo'];
+  const SETUP=['bienvenida','guia','conectar','cuenta','nombre','edicion','color','estilo'];
+  const PROG={'2fa-config':'cuenta'};   // pantallas que cuentan como un paso de la configuración
   let OB={};                            // config.onboarding: {setup, tour, hechos, omitidos, terminado, excel}
   const loc=()=>{ try{ return JSON.parse(localStorage.getItem('colbily.ini')||'{}'); }catch(e){ return {}; } };
   const guardarLoc=o=>{ try{ localStorage.setItem('colbily.ini',JSON.stringify(o)); }catch(e){} };
@@ -6851,7 +7149,8 @@ const INI=(()=>{
 
   /* ---------- la pantalla de configuración (antes del recorrido) ---------- */
   function caja(paso,html){
-    const i=SETUP.indexOf(paso);
+    const i=SETUP.indexOf(PROG[paso]||paso);
+    $('ini-prog').style.display=i<0?'none':'';          // entrar y el código de 2 pasos no son parte de la configuración
     $('ini-prog').innerHTML=SETUP.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
     $('ini-cuerpo').innerHTML=html; $('ini').hidden=false; $('ini').scrollTop=0;
   }
@@ -6861,21 +7160,21 @@ const INI=(()=>{
     if(paso==='bienvenida'){
       caja(paso,`${logoTag}<h1>Bienvenido a COLBily</h1><p class="lema">Toda tu plata en un solo lugar.</p>
         <p class="lema2">TU DINERO · TUS CUENTAS · TU CONTROL</p>
-        <p class="tx">Vamos a dejar tu app lista en pocos minutos: conectamos tu base de datos, la personalizas y te mostramos cómo funciona cada parte.</p>
+        <p class="tx">Vamos a dejar tu app lista en pocos minutos: conectamos tu base de datos, creas tu cuenta segura, la personalizas y te mostramos cómo funciona cada parte.</p>
         <button class="cta" data-ini="guia">Empezar</button>`);
     }else if(paso==='guia'){
       caja(paso,`<h2 class="ini-t">Primero, lee la guía</h2>
         <p class="tx">Tus datos se guardan en <b>tu propia base de datos</b> de Supabase (gratis). La guía del README te lleva paso a paso, con imágenes:</p>
         <ol class="ini-pasos"><li>Crear tu cuenta y un <b>proyecto nuevo</b> en Supabase.</li>
-          <li>Pegar el <b>SQL de instalación</b> en el SQL Editor y tocar <b>Run</b>.</li>
-          <li>Copiar la <b>llave pública (anon key)</b> de tu proyecto.</li>
-          <li>Volver aquí y pegarla para inicializar la app.</li></ol>
+          <li>Pegar el <b>SQL de instalación</b> en el SQL Editor y tocar <b>Run</b>. Abajo sale tu <b>código de instalación</b>: cópialo.</li>
+          <li>Copiar la <b>llave pública</b> (anon o publishable) de tu proyecto.</li>
+          <li>Volver aquí, pegarla y crear tu cuenta con correo, contraseña, el código y el <b>código de 2 pasos</b> de tu celular.</li></ol>
         <div class="ini-acc">
           <a class="cta ghost" href="${README_URL}" target="_blank" rel="noopener">📖 Abrir la guía (README)</a>
           <button class="cta ghost" type="button" id="ini-sql-copiar">📋 Copiar el SQL de instalación</button>
           <a class="cta ghost" href="sql/instalar.sql" download="instalar.sql">⬇ Descargar instalar.sql</a>
           <button class="cta" data-ini="conectar">Ya tengo mi llave</button>
-        </div><p class="msg" id="ini-msg"></p>`);
+        </div><p class="msg" id="ini-msg"></p>${AYUDA_BASE()}`);
     }else if(paso==='conectar') pasoConectar();
     else if(paso==='nombre'){
       caja(paso,`<h2 class="ini-t">¿Cómo quieres que te llamemos?</h2>
@@ -6900,8 +7199,8 @@ const INI=(()=>{
   }
   function pasoConectar(error){
     caja('conectar',`<h2 class="ini-t">Conecta tu base de datos</h2>
-      <p class="tx">Pega la <b>llave pública (anon key)</b> de tu proyecto de Supabase. La encuentras en Supabase › <b>Project Settings › API Keys</b>. Se guarda solo en este aparato.</p>
-      <div class="field"><label for="ini-llave">Llave anon</label>
+      <p class="tx">Pega la <b>llave pública</b> (anon o publishable) de tu proyecto de Supabase. La encuentras en Supabase › <b>Project Settings › API Keys</b>. Se guarda solo en este aparato y por sí sola no abre tus datos: para eso está tu cuenta.</p>
+      <div class="field"><label for="ini-llave">Llave pública</label>
         <textarea id="ini-llave" class="ini-llave" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…" spellcheck="false"></textarea></div>
       <p class="ini-url" id="ini-url-det"></p>
       <div class="field" id="ini-url-w" style="display:none"><label for="ini-url">URL del proyecto</label>
@@ -6909,26 +7208,33 @@ const INI=(()=>{
       <div id="ini-sql-w"></div>
       <button class="cta" id="ini-conectar">Conectar</button>
       <p class="msg" id="ini-msg"></p>
-      <p class="hint-s" style="margin-top:10px">¿Todavía no la tienes? <a class="lnk-a" href="${README_URL}" target="_blank" rel="noopener">Abre la guía</a> o <button class="lnk" data-ini="guia" style="padding:0">vuelve al paso anterior</button>.</p>`);
+      <p class="hint-s" style="margin-top:10px">¿Todavía no la tienes? <a class="lnk inl" href="${README_URL}" target="_blank" rel="noopener">📖 Abre la guía</a> o <button class="lnk inl" data-ini="guia">‹ vuelve al paso anterior</button>.</p>
+      ${AYUDA_BASE()}`);
     const t=loc(); if(t.llave) $('ini-llave').value=t.llave; if(t.url) $('ini-url').value=t.url;
     revisarLlave();
   }
   function urlDeLlave(k){
+    const mal=llaveSecreta(k); if(mal) return {mal};
     try{ const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-         if(p.role&&p.role!=='anon') return {mal:p.role};
-         return p.ref?{url:`https://${p.ref}.supabase.co`,ref:p.ref}:{}; }
+         return p.ref&&/^[a-z0-9]{6,40}$/.test(p.ref)?{url:`https://${p.ref}.supabase.co`,ref:p.ref}:{}; }
     catch(e){ return {}; }
   }
   function revisarLlave(){
     const k=$('ini-llave').value.trim(), r=urlDeLlave(k), d=$('ini-url-det');
-    if(r.mal){ d.textContent=`⚠️ Esa es la llave "${r.mal}". Usa la anon (pública): la ${r.mal} nunca se pone en la app.`; $('ini-url-w').style.display='none'; return r; }
+    if(r.mal){ d.textContent=`⚠️ Esa es la llave secreta ("${r.mal}"): abre todo y NUNCA se pone en una app. Bórrala de aquí y copia la pública (anon o publishable).`; $('ini-url-w').style.display='none'; return r; }
     d.textContent=r.url?`Tu proyecto: ${r.url}`:'';
     $('ini-url-w').style.display = k&&!r.url ? '' : 'none';
     return r;
   }
-  function avisoSql(ref){
-    $('ini-sql-w').innerHTML=`<div class="ini-sql"><p><b>Tu base está vacía.</b> Falta pegar el SQL de instalación: cópialo, ábrelo en el SQL Editor de tu proyecto, pégalo y toca <b>Run</b>. Debe decir <i>Success. No rows returned</i>. Luego vuelve y toca Conectar.</p>
-      <div class="row"><button class="cta ghost" type="button" id="ini-sql-copiar">📋 Copiar SQL</button>
+  /* qué SQL le falta a la base: instalar (vacía), actualizar (COLBily 1) o migrar (la app Finanzas) */
+  const SQLS={
+    instalar:{f:'instalar.sql',t:'<b>Tu base está vacía.</b> Falta el SQL de instalación: cópialo, ábrelo en el SQL Editor de tu proyecto, pégalo y toca <b>Run</b>. Abajo sale tu <b>código de instalación</b>: cópialo. Luego vuelve y toca Conectar.'},
+    actualizar:{f:'actualizar-a-v2.sql',t:'<b>Tu base es de COLBily 1.</b> Para entrar con tu cuenta segura, corre <b>actualizar-a-v2.sql</b> en el SQL Editor (no borra nada). Abajo sale tu <b>código de instalación</b>: cópialo. Luego vuelve y toca Conectar.'},
+    migrar:{f:'migrar-a-colbily.sql',t:'<b>Esta base es de la app Finanzas.</b> Para usarla en COLBily corre <b>migrar-a-colbily.sql</b> en el SQL Editor: no borra ni cambia tus movimientos. Lee antes la guía docs/migrar.md. Luego vuelve y toca Conectar.'}};
+  function avisoSql(ref,cual){
+    const q=SQLS[cual||'instalar'];
+    $('ini-sql-w').innerHTML=`<div class="ini-sql"><p>${q.t}</p>
+      <div class="row"><button class="cta ghost" type="button" id="ini-sql-copiar" data-sql="${q.f}">📋 Copiar SQL</button>
       <a class="cta ghost" href="${ref?`https://supabase.com/dashboard/project/${ref}/sql/new`:'https://supabase.com/dashboard'}" target="_blank" rel="noopener">Abrir SQL Editor</a></div></div>`;
   }
   async function conectar(){
@@ -6936,39 +7242,337 @@ const INI=(()=>{
     let url=r.url||$('ini-url').value.trim().replace(/\/+$/,'');
     guardarLoc({...loc(),llave:k,url:r.url?'':url});
     msg.className='msg';
-    if(!k){ msg.textContent='Pega tu llave anon.'; msg.className='msg err'; return; }
-    if(r.mal){ msg.textContent='Esa llave no es la pública. Copia la anon.'; msg.className='msg err'; return; }
-    if(!/^https:\/\/.+/.test(url)){ msg.textContent='Escribe la URL de tu proyecto (empieza por https://).'; msg.className='msg err'; return; }
+    $('ini-sql-w').innerHTML='';
+    if(!k){ msg.textContent='Pega tu llave pública.'; msg.className='msg err'; return; }
+    if(r.mal){ $('ini-llave').value=''; guardarLoc({...loc(),llave:''}); msg.textContent='Esa llave es secreta: la borramos de aquí. Copia la pública (anon o publishable).'; msg.className='msg err'; return; }
+    if(!/^https:\/\/[^\s/]+$/.test(url)){ msg.textContent='Escribe la URL de tu proyecto (empieza por https://).'; msg.className='msg err'; return; }
     ocupado(btn,true); msg.textContent='Conectando…';
-    let res;
-    try{ res=await supabase.createClient(url,k,{auth:{persistSession:false}}).rpc('colbily_info'); }
-    catch(e){ res={error:{message:String(e)}}; }
-    ocupado(btn,false);
+    const cli=supabase.createClient(url,k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const pedir=async f=>{ try{ return await f(); }catch(e){ return {error:{message:String(e)}}; } };
+    const res=await pedir(()=>cli.rpc('colbily_estado'));
     const e=res.error;
     if(!e&&res.data&&res.data.app==='COLBily'){
       try{ localStorage.setItem('colbily.conexion',JSON.stringify({url,key:k})); }catch(x){}
-      guardarLoc({setup:'nombre'});
-      msg.textContent='¡Conectado! Cargando tu app…'; msg.className='msg ok';
+      guardarLoc({setup:'cuenta'});
+      msg.textContent='¡Conectado! Ahora tu cuenta…'; msg.className='msg ok';
       setTimeout(()=>location.replace(location.pathname),500);
       return;
     }
     const t=(e&&(e.message||''))+' '+(e&&e.code||'');
-    if(/PGRST202|colbily_info|Could not find the function|404/i.test(t)||(!e&&res.data===null)){
-      avisoSql(r.ref); msg.textContent='Conectamos, pero la base todavía no tiene COLBily.'; msg.className='msg err';
+    if(/PGRST202|colbily_estado|Could not find the function|404/i.test(t)||(!e&&res.data===null)){
+      /* ¿una base de COLBily 1 (abierta), una de la app Finanzas, o vacía? */
+      const v1=await pedir(()=>cli.rpc('colbily_info'));
+      const fz=v1.error?await pedir(()=>cli.from('movimientos').select('id',{head:true,count:'exact'})):{error:1};
+      const cual=!v1.error&&v1.data&&v1.data.app==='COLBily'?'actualizar':(!fz.error?'migrar':'instalar');
+      avisoSql(r.ref,cual);
+      msg.textContent=cual==='instalar'?'Conectamos, pero la base todavía no tiene COLBily.':'Conectamos: falta poner tu base al día.';
+      msg.className='msg err';
     }else if(/Invalid API key|JWT|401|apikey/i.test(t)){
-      msg.textContent='Esa llave no funciona con este proyecto. Copia otra vez la anon key.'; msg.className='msg err';
+      msg.textContent='Esa llave no funciona con este proyecto. Copia otra vez la llave pública.'; msg.className='msg err';
     }else{
       msg.textContent='No pudimos conectar. Revisa la llave y tu internet, e inténtalo de nuevo.'; msg.className='msg err';
     }
+    ocupado(btn,false);
   }
-  async function copiarSql(){
+  async function copiarSql(archivo){
     const msg=$('ini-msg');
     try{
-      const r=await fetch('sql/instalar.sql'); if(!r.ok) throw new Error(r.status);
+      const r=await fetch('sql/'+(/^[a-z0-9-]+\.sql$/.test(archivo||'')?archivo:'instalar.sql')); if(!r.ok) throw new Error(r.status);
       await navigator.clipboard.writeText(await r.text());
       msg.textContent='SQL copiado ✓ · pégalo en el SQL Editor de Supabase y toca Run.'; msg.className='msg ok';
     }catch(e){ msg.textContent='No se pudo copiar aquí. Usa “Descargar instalar.sql” o cópialo del README.'; msg.className='msg err'; }
   }
+
+  /* ================= INICIO DE SESIÓN: correo, contraseña y código de 2 pasos =================
+     La base (sql/instalar.sql, sección SEGURIDAD) solo le muestra algo a la cuenta dueña con una
+     sesión de 2 pasos (aal2). Aquí: crear esa cuenta (una sola vez, con el código de instalación),
+     entrar, activar el código de 2 pasos (TOTP) y pedirlo cada vez que se entra. */
+  function AYUDA_BASE(){
+    return `<details class="ini-det"><summary>¿Cómo creo mi base de datos?</summary>
+      <ol class="ini-pasos">
+        <li>Entra a <b>supabase.com</b>, crea tu cuenta gratis y un <b>proyecto nuevo</b>. Guarda la contraseña de la base en un lugar seguro.</li>
+        <li>En tu proyecto abre <b>SQL Editor › New query</b>, pega todo el archivo <b>instalar.sql</b> y toca <b>Run</b>.</li>
+        <li>Abajo, en <b>Results</b>, sale tu <b>código de instalación</b> (ej. K7QM-2XPA-9RDT-4HWN). Cópialo.</li>
+        <li>En <b>Project Settings › API Keys</b> copia la <b>llave pública</b> (anon o publishable). Si es una publishable, copia también la URL del proyecto (Project Settings › Data API).</li>
+        <li>Vuelve aquí: pega la llave, toca <b>Conectar</b> y crea tu cuenta con tu correo, una contraseña y el código.</li>
+        <li>Por último activas el <b>código de 2 pasos</b> con una app como Google Authenticator, Microsoft Authenticator o 1Password.</li>
+      </ol>
+      <p class="hint-s">Nunca pegues la llave <b>secret</b> ni la <b>service_role</b>: esas abren todo y no van en ninguna app.
+        <a class="lnk inl" href="${README_URL}" target="_blank" rel="noopener">📖 Guía con imágenes</a></p>
+    </details>`;
+  }
+  const logoMio=()=>`<img class="ini-logo" src="${esc(logoApp())}" alt="">`;
+  const baseTxt=()=>CONX?esc(CONX.url.replace(/^https:\/\//,'')):'';
+  const pie=()=>`<p class="hint-s ini-pie">Base: <b>${baseTxt()}</b> · <button type="button" class="lnk inl" data-ini-acc="otra-base">Usar otra base</button></p>`;
+  /* después de varios intentos fallidos, este aparato espera (además de los límites de Supabase) */
+  const FRENO={
+    leer(){ try{ return JSON.parse(localStorage.getItem('colbily.freno')||'{}'); }catch(e){ return {}; } },
+    espera(){ return Math.max(0,(this.leer().hasta||0)-Date.now()); },
+    fallo(){ const f=this.leer(); f.n=(f.n||0)+1; if(f.n>=4) f.hasta=Date.now()+Math.min(15*60e3,30e3*2**(f.n-4));
+             try{ localStorage.setItem('colbily.freno',JSON.stringify(f)); }catch(e){} },
+    bien(){ try{ localStorage.removeItem('colbily.freno'); }catch(e){} },
+    texto(){ const s=Math.ceil(this.espera()/1000); return `Demasiados intentos. Espera ${s>90?Math.ceil(s/60)+' minutos':s+' segundos'} y vuelve a intentar.`; }
+  };
+  function errAuth(e){
+    const m=String((e&&e.message)||''), c=String((e&&e.code)||''), st=e&&e.status;
+    if(st===429||/rate limit|too many/i.test(m)) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.';
+    if(c==='invalid_credentials'||/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+    if(c==='email_not_confirmed'||/Email not confirmed/i.test(m)) return 'Falta confirmar tu correo: abre el enlace que te mandó Supabase y vuelve a entrar.';
+    if(c==='user_already_exists'||/already registered/i.test(m)) return 'Ese correo ya tiene cuenta en esta base: entra con tu contraseña.';
+    if(/not authorized|sending confirmation|confirmation email/i.test(m)) return 'Supabase no pudo mandarte el correo de confirmación: sin un correo propio (SMTP) solo le escribe a los miembros de tu equipo de Supabase. Usa el correo de tu cuenta de Supabase, o apaga “Confirm email” en Authentication › Sign In / Providers › Email y vuelve a intentar.';
+    if(c==='signup_disabled'||/Signups not allowed/i.test(m)) return 'Tu Supabase tiene apagado el registro. Actívalo en Authentication › Sign In / Providers (Allow new users to sign up) mientras creas tu cuenta.';
+    if(c==='weak_password'||/Password should/i.test(m)) return 'Tu Supabase pide una contraseña más fuerte. '+m.slice(0,140);
+    if(c==='mfa_verification_failed'||/invalid totp|invalid code|verification failed/i.test(m)) return 'Ese código no es. Usa el de COLBily y revisa que la hora de tu celular esté en automático.';
+    if(c==='mfa_challenge_expired'||/expired/i.test(m)) return 'El código se venció. Escribe el que sale ahora.';
+    if(/Failed to fetch|NetworkError|Load failed|fetch/i.test(m)) return 'No hay conexión con tu base. Revisa tu internet.';
+    if(c==='unexpected_failure'||/Database error|COLBily:/i.test(m)) return null;      // el registro lo frenó la base: lo explica quien llama
+    return 'No se pudo. Inténtalo de nuevo.';
+  }
+  const fmsg=(t,ok)=>{ const m=$('ini-msg'); if(m){ m.textContent=t||''; m.className='msg'+(t?(ok?' ok':' err'):''); } };
+  const correoOk=c=>/^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,}$/i.test(c);
+  /* contraseña: mínimo 10, con letras y números, que no sea el correo */
+  function claveMala(c,correo){
+    if(c.length<10) return 'La contraseña necesita mínimo 10 caracteres.';
+    if(!/[a-záéíóúñ]/i.test(c)||!/\d/.test(c)) return 'Usa letras y números en la contraseña.';
+    if(correo&&c.toLowerCase().includes(correo.split('@')[0].toLowerCase())&&correo.split('@')[0].length>3) return 'La contraseña no puede contener tu correo.';
+    if(/^(.)\1+$/.test(c)||/^(0123456789|1234567890|contraseña|password)/i.test(c)) return 'Esa contraseña es muy fácil de adivinar.';
+    return '';
+  }
+  function fuerza(c){
+    let p=0; if(c.length>=10) p++; if(c.length>=14) p++; if(/[a-z]/.test(c)&&/[A-Z]/.test(c)) p++; if(/\d/.test(c)) p++; if(/[^A-Za-z0-9]/.test(c)) p++;
+    return Math.min(4,p);
+  }
+  const recordarHtml=()=>`<label class="ini-chk"><input type="checkbox" id="ini-recordar" ${RECORDAR()?'checked':''}>
+      <span>Recordar este aparato<small>Si es un aparato prestado, quítalo: la sesión se cierra al cerrar la pestaña.</small></span></label>`;
+  const ponerRecordar=()=>{ const c=$('ini-recordar'); if(c) try{ localStorage.setItem('colbily.recordar',c.checked?'1':'0'); }catch(e){} };
+
+  let LISTO=null, EST=null, FAC=null;
+  /* arranca la sesión: resuelve cuando ya hay una sesión de 2 pasos */
+  function sesion(){
+    return new Promise(res=>{ LISTO=res; (async()=>{
+      try{
+        const {data}=await sb.auth.getSession();
+        if(data&&data.session) return await despuesDeClave();
+        await pantallaInicio();
+      }catch(e){ console.error(e); pantallaSinConexion(); }
+    })(); });
+  }
+  function listo(){ FRENO.bien(); const r=LISTO; LISTO=null; $('ini').hidden=true; if(r) r(true); }
+  async function despuesDeClave(){
+    /* la sesión guardada puede estar vencida o cerrada desde otro aparato: se confirma con Supabase */
+    const u=await sb.auth.getUser();
+    if(u.error||!u.data||!u.data.user){ await sb.auth.signOut({scope:'local'}).catch(()=>{}); return pantallaInicio(); }
+    const {data:a,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(error) return pantallaSinConexion();
+    if(a.currentLevel==='aal2') return listo();
+    if(a.nextLevel==='aal2') return paso2fa();
+    return config2fa();
+  }
+  async function pantallaInicio(){
+    let r; try{ r=await sb.rpc('colbily_estado'); }catch(e){ r={error:e}; }
+    if(r.error){
+      const t=String(r.error.message||'')+' '+(r.error.code||'');
+      if(/PGRST202|Could not find|404/.test(t)) return pantallaVieja();
+      return pantallaSinConexion();
+    }
+    EST=r.data||{};
+    if(EST.tiene_dueno) pantallaEntrar(); else pantallaCrear();
+  }
+  function pantallaSinConexion(){
+    caja('entrar',`${logoTag}<h2 class="ini-t" style="text-align:center">No pudimos conectar con tu base</h2>
+      <p class="tx" style="text-align:center">Revisa tu internet. Si tu proyecto de Supabase gratis estuvo una semana sin uso, puede estar en pausa: ábrelo en supabase.com y tócale “Restore”.</p>
+      <button class="cta" type="button" data-ini-acc="reintentar">Reintentar</button>${pie()}`);
+  }
+  function pantallaVieja(){
+    caja('entrar',`<h2 class="ini-t">Tu base necesita ponerse al día</h2>
+      <p class="tx">Esta versión de COLBily entra con cuenta segura (correo, contraseña y código de 2 pasos) y tu base todavía no lo tiene.</p>
+      <div class="ini-sql"><p>Corre <b>actualizar-a-v2.sql</b> (si tu base es de COLBily) o <b>migrar-a-colbily.sql</b> (si es de la app Finanzas) en el SQL Editor de Supabase. No borran nada. Abajo sale tu código de instalación: cópialo y vuelve.</p>
+        <div class="row"><button class="cta ghost" type="button" id="ini-sql-copiar" data-sql="actualizar-a-v2.sql">📋 SQL de COLBily 1</button>
+        <button class="cta ghost" type="button" id="ini-sql-copiar2" data-sql="migrar-a-colbily.sql">📋 SQL de Finanzas</button></div></div>
+      <button class="cta" type="button" data-ini-acc="reintentar" style="margin-top:12px">Ya lo corrí</button><p class="msg" id="ini-msg"></p>${pie()}`);
+  }
+  function pantallaCrear(){
+    caja('cuenta',`<h2 class="ini-t">Crea tu cuenta</h2>
+      <p class="tx">Solo entra quien tenga este correo, esta contraseña y el código de 2 pasos de tu celular. La cuenta se crea <b>una sola vez</b>: después nadie más se puede registrar en tu base.</p>
+      <form id="ini-form" data-accion="crear" novalidate>
+        <div class="field"><label for="ini-correo">Correo</label>
+          <input id="ini-correo" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required></div>
+        <div class="field"><label for="ini-clave">Contraseña</label>
+          <input id="ini-clave" type="password" autocomplete="new-password" maxlength="72" required>
+          <div class="ini-fuerza" id="ini-fuerza" data-n="0"><i></i><i></i><i></i><i></i></div>
+          <p class="hint-s" id="ini-fuerza-t" style="margin:4px 0 0">Mínimo 10 caracteres, con letras y números. Mejor una frase larga.</p></div>
+        <div class="field"><label for="ini-clave2">Repite la contraseña</label>
+          <input id="ini-clave2" type="password" autocomplete="new-password" maxlength="72" required></div>
+        <div class="field"><label for="ini-codigo">Código de instalación</label>
+          <input id="ini-codigo" class="ini-cod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" required></div>
+        <details class="ini-det"><summary>¿Dónde está el código de instalación?</summary>
+          <p class="hint-s">Salió abajo, en <b>Results</b>, cuando corriste el SQL en el SQL Editor de Supabase. Si lo perdiste, corre esto allá y te sale uno nuevo:</p>
+          <pre class="ini-code">select colbily_privado.nuevo_codigo();</pre></details>
+        ${recordarHtml()}
+        <button class="cta" id="ini-crear" type="submit">Crear mi cuenta</button>
+        <p class="msg" id="ini-msg"></p>
+      </form>${AYUDA_BASE()}${pie()}`);
+    setTimeout(()=>{ const c=$('ini-correo'); if(c) c.focus(); },60);
+  }
+  function pantallaEntrar(){
+    caja('entrar',`${logoMio()}<h1>${esc(nombreApp())}</h1>
+      <p class="lema">Entra con tu cuenta</p>
+      <form id="ini-form" data-accion="entrar" novalidate>
+        <div class="field"><label for="ini-correo">Correo</label>
+          <input id="ini-correo" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required></div>
+        <div class="field"><label for="ini-clave">Contraseña</label>
+          <input id="ini-clave" type="password" autocomplete="current-password" maxlength="72" required></div>
+        ${recordarHtml()}
+        <button class="cta" id="ini-entrar" type="submit">Entrar</button>
+        <p class="msg" id="ini-msg"></p>
+      </form>
+      <details class="ini-det"><summary>¿Olvidaste tu contraseña?</summary>
+        <p class="hint-s">Por seguridad se cambia desde tu Supabase, donde solo entras tú: abre <b>SQL Editor › New query</b>, escribe esto con tu correo y una contraseña nueva, y toca Run:</p>
+        <pre class="ini-code">select colbily_privado.cambiar_clave('tu@correo.com', 'tu contraseña nueva');</pre>
+        <p class="hint-s">Cierra la sesión en todos tus aparatos. Tu código de 2 pasos sigue igual.</p></details>
+      ${AYUDA_BASE()}${pie()}`);
+    setTimeout(()=>{ const c=$('ini-correo'); if(c) c.focus(); },60);
+  }
+  async function crearCuenta(){
+    const correo=$('ini-correo').value.trim().toLowerCase(), clave=$('ini-clave').value, clave2=$('ini-clave2').value;
+    const cod=$('ini-codigo').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(FRENO.espera()) return fmsg(FRENO.texto());
+    if(!correoOk(correo)) return fmsg('Escribe un correo válido.');
+    const m=claveMala(clave,correo); if(m) return fmsg(m);
+    if(clave!==clave2) return fmsg('Las dos contraseñas no son iguales.');
+    if(cod.length!==16) return fmsg('El código de instalación tiene 16 letras y números (XXXX-XXXX-XXXX-XXXX).');
+    ponerRecordar();
+    const btn=$('ini-crear'); ocupado(btn,true); fmsg('Creando tu cuenta…',true);
+    let r; try{ r=await sb.auth.signUp({email:correo,password:clave,options:{data:{codigo_instalacion:cod}}}); }catch(e){ r={error:e}; }
+    ocupado(btn,false);
+    if(r.error){
+      let t=errAuth(r.error);
+      if(t===null){
+        let e={}; try{ e=await sb.rpc('colbily_estado'); }catch(x){}
+        if(e&&e.data&&e.data.tiene_dueno){ fmsg('Esta base ya tiene cuenta. Entra con tu correo y contraseña.'); setTimeout(pantallaEntrar,1600); return; }
+        t='El código de instalación no coincide. Revísalo, o saca uno nuevo en Supabase (abre “¿Dónde está el código?”).';
+      }
+      FRENO.fallo(); return fmsg(t);
+    }
+    FRENO.bien();
+    if(!r.data||!r.data.session){
+      /* el proyecto tiene "Confirm email" prendido: primero se confirma el correo */
+      caja('cuenta',`<h2 class="ini-t">Confirma tu correo</h2>
+        <p class="tx">Tu cuenta quedó creada. Supabase te mandó un correo a <b>${esc(correo)}</b>: ábrelo, toca el enlace y vuelve aquí para entrar.</p>
+        <details class="ini-det" open><summary>¿No te llega?</summary><p class="hint-s">Sin un correo propio (SMTP), Supabase solo le manda correos a los miembros de tu equipo de Supabase. Dos salidas:
+          entra a Supabase › <b>Authentication › Users</b>, abre tu usuario y confírmalo (Confirm email); o apaga <b>Confirm email</b> en Authentication › Sign In / Providers › Email. Tu cuenta igual queda protegida por la contraseña y el código de 2 pasos.</p></details>
+        <button class="cta" type="button" data-ini-acc="entrar">Ya lo confirmé: entrar</button>${pie()}`);
+      return;
+    }
+    await config2fa();
+  }
+  async function entrar(){
+    const correo=$('ini-correo').value.trim().toLowerCase(), clave=$('ini-clave').value;
+    if(FRENO.espera()) return fmsg(FRENO.texto());
+    if(!correoOk(correo)||!clave) return fmsg('Escribe tu correo y tu contraseña.');
+    ponerRecordar();
+    const btn=$('ini-entrar'); ocupado(btn,true); fmsg('');
+    let r; try{ r=await sb.auth.signInWithPassword({email:correo,password:clave}); }catch(e){ r={error:e}; }
+    ocupado(btn,false);
+    if(r.error){ FRENO.fallo(); $('ini-clave').value=''; return fmsg(errAuth(r.error)||'Correo o contraseña incorrectos.'); }
+    FRENO.bien();
+    await despuesDeClave();
+  }
+  /* activar el código de 2 pasos (la primera vez, o si se quitó desde Supabase) */
+  async function config2fa(){
+    caja('2fa-config',`<h2 class="ini-t">Activa el código de 2 pasos</h2><p class="tx">Preparando…</p><p class="msg" id="ini-msg"></p>`);
+    try{
+      const {data:lf}=await sb.auth.mfa.listFactors();
+      for(const f of ((lf&&lf.all)||[]).filter(f=>f.status!=='verified')) await sb.auth.mfa.unenroll({factorId:f.id});
+    }catch(e){}
+    const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',issuer:'COLBily',friendlyName:'COLBily '+new Date().toISOString().slice(0,16)});
+    if(error){
+      caja('2fa-config',`<h2 class="ini-t">Activa el código de 2 pasos</h2>
+        <p class="tx">${/disabled|not enabled/i.test(error.message||'')?'Tu Supabase tiene apagado el código de 2 pasos (TOTP). Actívalo en Authentication › Multi-Factor y vuelve a intentar.':'No pudimos prepararlo. Revisa tu internet.'}</p>
+        <button class="cta" type="button" data-ini-acc="config2fa">Reintentar</button>
+        <p class="hint-s"><button type="button" class="lnk inl" data-ini-acc="salir">Salir</button></p>`);
+      return;
+    }
+    FAC=data.id;
+    const uri=String((data.totp&&data.totp.uri)||'');
+    caja('2fa-config',`<h2 class="ini-t">Activa el código de 2 pasos</h2>
+      <p class="tx">Con esto, aunque alguien sepa tu contraseña, no entra sin tu celular.</p>
+      <ol class="ini-pasos">
+        <li>Abre una app de códigos: <b>Google Authenticator</b>, <b>Microsoft Authenticator</b>, <b>1Password</b>, Authy… (o Contraseñas en el iPhone).</li>
+        <li>Toca <b>＋</b> y escanea este código, o copia la clave.</li>
+        <li>Escribe aquí los 6 números que te muestra para COLBily.</li></ol>
+      <div class="ini-qr"><img id="ini-qr" alt="Código QR para tu app de códigos" width="190" height="190"></div>
+      <div class="ini-clave-totp"><code id="ini-secreto"></code><button type="button" class="lnk sm" data-ini-acc="copiar-secreto">Copiar clave</button></div>
+      ${/^otpauth:\/\//.test(uri)?`<a class="cta ghost" id="ini-otpauth" href="#">📲 Abrir en mi app de códigos (en este celular)</a>`:''}
+      <form id="ini-form" data-accion="activar2fa" novalidate style="margin-top:14px">
+        <div class="field"><label for="ini-otp">Código de 6 números</label>
+          <input id="ini-otp" class="ini-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></div>
+        <button class="cta" id="ini-verificar" type="submit">Activar y entrar</button>
+        <p class="msg" id="ini-msg"></p></form>
+      <p class="hint-s">Guarda la clave en un lugar seguro. Si pierdes el celular, el código de 2 pasos se quita desde tu Supabase (lo explica la guía).</p>
+      <p class="hint-s"><button type="button" class="lnk inl" data-ini-acc="salir">Salir</button></p>`);
+    $('ini-qr').src=String((data.totp&&data.totp.qr_code)||'').startsWith('data:image/')?data.totp.qr_code:'';
+    $('ini-secreto').textContent=String((data.totp&&data.totp.secret)||'').replace(/(.{4})/g,'$1 ').trim();
+    const a=$('ini-otpauth'); if(a) a.href=uri;
+  }
+  function paso2fa(){
+    caja('2fa',`${logoMio()}<h2 class="ini-t" style="text-align:center">Código de 2 pasos</h2>
+      <p class="tx" style="text-align:center">Abre tu app de códigos y escribe los 6 números de COLBily.</p>
+      <form id="ini-form" data-accion="verificar2fa" novalidate>
+        <div class="field"><input id="ini-otp" class="ini-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000" aria-label="Código de 6 números"></div>
+        <button class="cta" id="ini-verificar" type="submit">Verificar</button>
+        <p class="msg" id="ini-msg"></p></form>
+      <details class="ini-det"><summary>¿Perdiste el celular o borraste la app?</summary>
+        <p class="hint-s">Desde tu Supabase (donde solo entras tú) se quita el código de 2 pasos: <b>SQL Editor › New query</b>, escribe esto con tu correo y toca Run. Después entras con tu contraseña y lo configuras otra vez.</p>
+        <pre class="ini-code">select colbily_privado.quitar_2fa('tu@correo.com');</pre></details>
+      <p class="hint-s" style="text-align:center"><button type="button" class="lnk inl" data-ini-acc="salir">Salir</button></p>`);
+    setTimeout(()=>{ const c=$('ini-otp'); if(c) c.focus(); },60);
+  }
+  async function verificar(primeraVez){
+    const code=($('ini-otp').value||'').replace(/\D/g,'');
+    if(FRENO.espera()) return fmsg(FRENO.texto());
+    if(code.length!==6) return fmsg('Escribe los 6 números.');
+    const btn=$('ini-verificar'); ocupado(btn,true); fmsg('');
+    let fid=primeraVez?FAC:null, r;
+    try{
+      if(!fid){ const {data:lf}=await sb.auth.mfa.listFactors(); const f=((lf&&lf.totp)||[]).find(x=>x.status==='verified'); if(!f){ ocupado(btn,false); return config2fa(); } fid=f.id; }
+      r=await sb.auth.mfa.challengeAndVerify({factorId:fid,code});
+    }catch(e){ r={error:e}; }
+    ocupado(btn,false);
+    if(r.error){ FRENO.fallo(); $('ini-otp').value=''; $('ini-otp').focus(); return fmsg(errAuth(r.error)); }
+    listo();
+  }
+  async function salir(){ try{ await sb.auth.signOut({scope:'local'}); }catch(e){} location.replace(location.pathname); }
+  async function otraBase(){
+    if(!confirm('¿Usar otra base de datos en este aparato?\n\nEsta base y tus datos quedan iguales en tu Supabase.')) return;
+    try{ await sb.auth.signOut({scope:'local'}); }catch(e){}
+    try{ ['colbily.conexion','finanzas.apariencia','colbily.ini','colbily.freno'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    location.replace(location.pathname);
+  }
+  /* los botones y formularios de estas pantallas */
+  $('ini').addEventListener('submit',e=>{
+    const f=e.target.closest('#ini-form'); if(!f) return; e.preventDefault();
+    const a=f.dataset.accion;
+    if(a==='crear') crearCuenta(); else if(a==='entrar') entrar();
+    else if(a==='activar2fa') verificar(true); else if(a==='verificar2fa') verificar(false);
+  });
+  $('ini').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-ini-acc]'); if(!b) return; e.preventDefault();
+    const a=b.dataset.iniAcc;
+    if(a==='reintentar') return pantallaInicio();
+    if(a==='entrar') return pantallaEntrar();
+    if(a==='salir') return salir();
+    if(a==='otra-base') return otraBase();
+    if(a==='config2fa') return config2fa();
+    if(a==='copiar-secreto'){ try{ await navigator.clipboard.writeText($('ini-secreto').textContent.replace(/\s/g,'')); flash(b,'hecho'); b.textContent='Copiada ✓'; }catch(x){} }
+  });
+  $('ini').addEventListener('input',e=>{
+    const t=e.target;
+    if(t.id==='ini-clave'&&$('ini-fuerza')){ $('ini-fuerza').dataset.n=t.value?Math.max(1,fuerza(t.value)):0;
+      $('ini-fuerza-t').textContent=t.value?(claveMala(t.value,$('ini-correo').value)||['','Débil','Regular','Buena','Muy buena'][Math.max(1,fuerza(t.value))]):'Mínimo 10 caracteres, con letras y números. Mejor una frase larga.'; }
+    if(t.id==='ini-otp'){ t.value=t.value.replace(/\D/g,'').slice(0,6); if(t.value.length===6&&t.form){ if(t.form.requestSubmit) t.form.requestSubmit(); else t.form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); } }
+    if(t.id==='ini-codigo'){ const v=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16); t.value=v.replace(/(.{4})(?=.)/g,'$1-'); }
+  });
   function pasoEdicion(){
     const biz=esBiz();
     caja('edicion',`<h2 class="ini-t">Tu app</h2>
@@ -7019,7 +7623,7 @@ const INI=(()=>{
   $('ini').addEventListener('click',async e=>{
     const t=e.target;
     const ir=t.closest('[data-ini]'); if(ir){ e.preventDefault(); return mostrar(ir.dataset.ini); }
-    if(t.closest('#ini-sql-copiar')) return copiarSql();
+    const cp=t.closest('[data-sql]'); if(cp) return copiarSql(cp.dataset.sql);
     if(t.closest('#ini-conectar')) return conectar();
     if(t.closest('#ini-nom-ok')){
       const v=$('ini-nom').value.trim(), msg=$('ini-msg');
@@ -7064,7 +7668,7 @@ const INI=(()=>{
   const PASOS=[
     {id:'cuenta',tit:'Tu primera cuenta',base:N,sub:[
       {sel:'.lnk-fila [data-ir="ctas"]',tocar:1,listo:()=>PAGINA==='ctas',pag:'main',
-       tx:'Empecemos por donde tienes tu plata: el banco, Nequi o el efectivo. Toca <b>＋ cuentas y tarjetas</b>.'},
+       tx:'Empecemos por donde tienes tu plata: el banco, Nequi o el efectivo. Toca <b>＋ Cuentas y tarjetas</b>.'},
       {sel:'#cta-nueva',tocar:1,listo:()=>abierta('modal-cta'),pag:'ctas',
        tx:'Toca <b>+ Nueva cuenta o billetera</b>.'},
       {sel:'#modal-cta .sheet',libre:1,req:()=>abierta('modal-cta'),atras:1,
@@ -7284,20 +7888,29 @@ const INI=(()=>{
     const r=(data&&data[0])||{};
     OB=r.onboarding||{};
     if(OB.terminado){ esperarCarga(()=>revisarExcel()); return; }
-    const paso=OB.setup&&OB.setup!=='conectar'?OB.setup:(loc().setup&&!['bienvenida','guia','conectar'].includes(loc().setup)?loc().setup:'nombre');
+    const viejo=['bienvenida','guia','conectar','cuenta'];
+    const paso=OB.setup&&!viejo.includes(OB.setup)?OB.setup:(loc().setup&&!viejo.includes(loc().setup)?loc().setup:'nombre');
     if(paso==='tour'||paso==='listo') esperarCarga(()=>empezarTour(Math.min(OB.tour||0,PASOS.length-1)));
     else mostrar(paso);
   }
   function esperarCarga(f){ const t=setInterval(()=>{ if(CARGADO){ clearInterval(t); f(); } },120); }
   function repetir(){ T.repaso=true; empezarTour(0); }
   function movCreado(f){ ULT={nota:(f&&f.nota)||''}; }
-  return {mostrar,retomar,repetir,movCreado,revisarExcel,empezarTour,T};
+  return {mostrar,retomar,repetir,movCreado,revisarExcel,empezarTour,T,sesion,salir};
 })();
 
 /* ================= ARRANQUE =================
    Sin base conectada: la bienvenida y la conexión. Con base: la app, y si el
    tutorial no se ha terminado, sigue donde iba. */
-if(sb){ cargar(); cargarPrimerAnio(); INI.retomar(); }
+if(sb){
+  /* primero la sesión (correo, contraseña y 2 pasos); sin ella la base no muestra nada */
+  INI.sesion().then(()=>{
+    sb.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT') location.replace(location.pathname); });   // cerrada aquí o desde otro aparato
+    pintarSesion();
+    cargar(); cargarPrimerAnio(); INI.retomar();
+    const h=location.hash.replace('#',''); if(h&&h!=='main') mostrar(h);
+  });
+}
 else{
   let paso='bienvenida';
   try{ const t=JSON.parse(localStorage.getItem('colbily.ini')||'{}').setup; if(['guia','conectar'].includes(t)) paso=t; }catch(e){}

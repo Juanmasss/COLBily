@@ -1,0 +1,269 @@
+# COLBily · cómo está armado el código y cómo se configura
+
+Esta guía es para quien va a cambiar o publicar COLBily. Para instalarla y usarla basta el
+[README](../README.md).
+
+- [1. Cómo está armado](#1-cómo-está-armado)
+- [2. Lo que se configura en index.html](#2-lo-que-se-configura-en-indexhtml)
+- [3. Después de cada cambio: empacar.py](#3-después-de-cada-cambio-empacarpy)
+- [4. La seguridad de la página (CSP, SRI, encabezados)](#4-la-seguridad-de-la-página-csp-sri-encabezados)
+- [5. La base de datos](#5-la-base-de-datos)
+- [6. El inicio de sesión](#6-el-inicio-de-sesión)
+- [7. Los movimientos divididos](#7-los-movimientos-divididos)
+- [8. Publicar en otro servidor](#publicar-en-otro-servidor)
+- [9. Supabase en tu propio servidor](#supabase-en-tu-propio-servidor)
+- [10. Actualizar las librerías](#10-actualizar-las-librerías)
+- [11. Probar que todo está seguro](#11-probar-que-todo-está-seguro)
+
+---
+
+## 1. Cómo está armado
+
+COLBily es **una página estática**. No hay servidor de COLBily: el navegador baja la página y
+habla directo con el Supabase de cada persona.
+
+```
+navegador ──(llave pública + sesión de la cuenta)──▶ Supabase de la persona
+   │                                                   ├── Auth: correo, contraseña, código de 2 pasos
+   │                                                   └── Base: tablas con RLS "solo el dueño con 2 pasos"
+   └── la página (index.html + excel.js + vendor/) sale de colbily.com, Cloudflare o tu servidor
+```
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | Toda la app: estilos (`<style>`), la pantalla y la lógica (dos `<script>` escritos en el archivo). |
+| `excel.js` | Arma el `.xlsx` (tablas, fórmulas y gráficas nativas) sin librerías. Se baja solo cuando se pide un Excel. |
+| `vendor/supabase-X.js` | El cliente de Supabase (supabase-js), con su versión en el nombre. |
+| `vendor/chart-X.umd.min.js` | Chart.js para las gráficas de *Datos*. Se baja solo al abrir *Datos*. |
+| `emojis.json` | Los emojis con nombres en español (para escoger íconos). |
+| `sql/fuente/*.sql` | Las piezas de la base. `herramientas/armar_sql.py` las junta en los tres SQL de `sql/`. |
+| `herramientas/empacar.py` | Sella la página (CSP y SRI) y arma lo que se publica en `cloudflare/`. |
+
+Dentro de `index.html` el código está por bloques, cada uno con un título así:
+`/* ================= NOMBRE ================= */`. Los más importantes:
+
+| Bloque | Qué hace |
+|---|---|
+| *la conexión con la base de este aparato* | `CONX`, `ALMACEN` y `sb`: lee la URL y la llave pública guardadas, rechaza llaves secretas y crea el cliente de Supabase con la sesión en `localStorage` o `sessionStorage` (*Recordar este aparato*). |
+| `PRIMER USO Y TUTORIAL` (`INI`) | La bienvenida, conectar la base, **crear la cuenta / entrar / código de 2 pasos**, la configuración y el recorrido guiado. |
+| `INICIO DE SESIÓN` (dentro de `INI`) | `sesion()`, `pantallaCrear()`, `pantallaEntrar()`, `config2fa()`, `paso2fa()`, `FRENO` (intentos), `errAuth()` (mensajes). |
+| `DIVIDIR UN MOVIMIENTO…` | `crearDivision()` (el editor de partes, se usa en Anotar y en Editar) y `partesDe()`. |
+| `ARRANQUE` (al final) | Sin base: la bienvenida. Con base: primero `INI.sesion()`; cuando hay sesión de 2 pasos, `cargar()`. |
+
+## 2. Lo que se configura en index.html
+
+| Qué | Dónde | Para qué |
+|---|---|---|
+| `README_URL` | al principio del `<script>` principal | El enlace de *📖 Abrir la guía*. Cámbialo si el repositorio tiene otro dueño o nombre. |
+| `BIZ_HUELLA` | bloque *COLBily: EDICIÓN* | La huella SHA-256 del código Business. Para cambiar el código: calcula la huella del código nuevo **en mayúsculas** y reemplázala. En Python: `python -c "import hashlib;print(hashlib.sha256('MI-CODIGO'.upper().encode()).hexdigest())"`. El código nunca se escribe en la app. |
+| `EXCEL_MIN` | bloque del Excel | Cuándo se desbloquea el Excel: `{movs:30, dias:14}`. |
+| `PALETAS`, `ESTILOS` | bloque de apariencia | Las 21 paletas de colores y los 21 estilos. |
+| `MARCA` | bloque *EDICIÓN* | El nombre de la app en la edición personal (`COLBily`). |
+| Los textos de ayuda | lista de artículos de *Cómo funciona la app* (`{tema:…, t:…, h:…}`) | Cada artículo: tema, título, palabras para buscar (`k`) y el HTML. |
+| Contraseña mínima | `claveMala()` en *INICIO DE SESIÓN* | 10 caracteres, letras y números. Pon lo mismo en Supabase › *Authentication › Sign In / Providers › Email › Minimum password length*. |
+| Freno de intentos | `FRENO` en *INICIO DE SESIÓN* | Desde el 4.º intento malo: 30 s, 1, 2, 4… hasta 15 min. |
+
+> Después de cambiar cualquiera de estas cosas, corre `python herramientas/empacar.py`.
+
+## 3. Después de cada cambio: empacar.py
+
+```bash
+python herramientas/empacar.py
+```
+
+1. **Sella `index.html`:** calcula la huella SRI de `vendor/supabase-*.js` (en su
+   `<script integrity="…">`), las de Chart.js y `excel.js` (en `const SRI={…}`) y el
+   `sha256` de cada `<script>` escrito en la página (en la `<meta>` de
+   *Content-Security-Policy*).
+2. **Revisa** que no quede ninguna llave secreta (`service_role` o `sb_secret_`) en lo que
+   se va a publicar. Si encuentra una, se detiene sin empacar nada.
+3. **Arma** `cloudflare/sitio/` (con `_headers`), `cloudflare/sitio.zip` y `cloudflare/worker.js`.
+
+> ⚠️ Si editas `index.html` y **no** corres `empacar.py`, el navegador no corre el script
+> que cambiaste: la consola dice *Refused to execute inline script because it violates
+> the following Content Security Policy directive*. Es la CSP haciendo su trabajo.
+
+## 4. La seguridad de la página (CSP, SRI, encabezados)
+
+**Content-Security-Policy** (en la `<meta id="csp">` y repetida en los encabezados del servidor):
+
+| Regla | Por qué |
+|---|---|
+| `script-src 'self' 'sha256-…'` | Solo corren los archivos de la misma página y los `<script>` con esa huella exacta. Un script inyectado (por ejemplo en una nota) no corre. No hay `unsafe-inline` ni `unsafe-eval`. |
+| `connect-src 'self' https://*.supabase.co wss://*.supabase.co` | La página solo puede mandar datos a Supabase. Un script malicioso no podría mandar tu sesión a otro sitio. |
+| `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, `font-src … https://fonts.gstatic.com` | Los estilos (y las letras de Google Fonts de cada estilo de interfaz). |
+| `img-src 'self' data: blob:` | El logo (se guarda como imagen en texto), el QR del código de 2 pasos y los billetes. |
+| `object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'` | Nada de plugins, de cambiar la base de los enlaces, de marcos, ni de formularios que manden datos a otra parte. |
+| `frame-ancestors 'none'` (solo en el encabezado) | Nadie puede meter COLBily en un marco para engañarte (*clickjacking*). |
+
+**SRI:** `vendor/supabase-X.js` lleva `integrity="sha384-…"`; Chart.js y `excel.js` se
+cargan con `s.integrity=SRI.chart` / `SRI.excel`. Si un archivo no coincide con su huella,
+el navegador no lo corre.
+
+**Encabezados del servidor** (`cloudflare/sitio/_headers` y dentro de `worker.js`):
+`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: no-referrer`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni
+pagos), `Strict-Transport-Security`, `Cross-Origin-Opener-Policy` y
+`Cross-Origin-Resource-Policy`. El Worker además solo acepta `GET` y `HEAD` y pasa todo
+a `https`.
+
+**Lo que escribe la gente:** todo texto que viene de la base se muestra con `esc()` (sin
+HTML). Lo que viene de Supabase y se pone en una imagen (el QR) se revisa antes
+(`data:image/…`). A la base solo se le habla con el cliente de Supabase (filtros y `rpc`
+con parámetros): ningún SQL se arma con texto, y las funciones de la base no usan SQL
+dinámico.
+
+**Llaves:** la app solo guarda la URL y la llave **pública** (`colbily.conexion` en
+`localStorage`). `llaveSecreta()` rechaza una `service_role` (JWT con otro rol) o una
+`sb_secret_…`, al pegarla y también si apareciera guardada. La sesión de Supabase se guarda
+como `colbily.sesion` (en `localStorage` o, sin *Recordar*, en `sessionStorage`).
+
+## 5. La base de datos
+
+Los tres SQL de `sql/` se arman con `python herramientas/armar_sql.py` a partir de:
+
+| Pieza (`sql/fuente/`) | Qué tiene | Va en |
+|---|---|---|
+| `00_base_v1.sql` | Todas las tablas y funciones de la app (la base de Finanzas) y la parte *BASE EN BLANCO* de COLBily (categorías generales, marca, tutorial). | instalar |
+| `05_marca.sql` | Solo las columnas de configuración que COLBily necesita, **sin borrar nada**. | migrar |
+| `10_divididos.sql` | Tabla `movimiento_partes`, vista `v_lineas`, `guardar_partes()` y las funciones de categorías, Datos y buscador que cuentan por partes. | los tres |
+| `20_seguridad.sql` | El dueño, el código de instalación, las reglas RLS, los permisos y las herramientas de recuperación. | los tres |
+| `30_final.sql` | `colbily_info()` y la línea final que muestra el código de instalación. | los tres |
+
+Todas las piezas (menos la base) se pueden correr varias veces sin dañar nada.
+
+### Las piezas de seguridad
+
+| Objeto | Qué es |
+|---|---|
+| `colbily_privado` (esquema) | No lo publica la API y `anon`/`authenticated` no tienen permiso. |
+| `colbily_privado.dueno` | Una sola fila: el `user_id` dueño. Se borra sola si se borra esa cuenta en *Authentication › Users*. |
+| `colbily_privado.instalacion` | La huella SHA-256 del código de instalación (null cuando ya se usó). |
+| `public.colbily_es_dueno()` | `true` solo para el dueño con sesión `aal2`. La usan todas las reglas: `using ((select public.colbily_es_dueno()))`. |
+| `public.colbily_estado()` | Lo único que puede llamar la llave pública: `{app, version, tiene_dueno, codigo_listo}`. |
+| Triggers en `auth.users` | `colbily_antes_de_registrar` (rechaza si ya hay dueño o si el código no coincide, y quita el código de los datos de la cuenta), `colbily_al_registrar` (lo vuelve dueño y quema el código), `colbily_quitar_codigo`. |
+| `colbily_privado.nuevo_codigo()` | Un código nuevo (si todavía no hay dueño). |
+| `colbily_privado.cambiar_clave(correo, clave)` | Contraseña nueva + cierra todas las sesiones. |
+| `colbily_privado.quitar_2fa(correo)` | Quita el código de 2 pasos + cierra todas las sesiones. |
+| `colbily_privado.cerrar_sesiones(correo)` | Cierra todas las sesiones. |
+
+Las herramientas `colbily_privado.*` solo se pueden correr en el **SQL Editor** de Supabase
+(como `postgres`); la app no las ve.
+
+### Si agregas una tabla o una función
+
+- **Tabla nueva en `public`:** nace sin permisos para la llave pública, pero necesita su
+  regla. Vuelve a correr `sql/actualizar-a-v2.sql` (pone la regla del dueño en todas las
+  tablas), o créala a mano:
+  ```sql
+  alter table public.mi_tabla enable row level security;
+  create policy colbily_solo_dueno on public.mi_tabla for all to authenticated
+    using ((select public.colbily_es_dueno())) with check ((select public.colbily_es_dueno()));
+  ```
+- **Función nueva:** escríbela `security invoker` (lo normal) con `set search_path = public`.
+  Nunca `security definer` en `public`, salvo que sepas exactamente por qué.
+- **Vista nueva:** `create view … with (security_invoker = true) as …`.
+
+## 6. El inicio de sesión
+
+```
+sin sesión ──▶ colbily_estado() ──▶ ¿tiene dueño?
+                                    ├─ no ─▶ Crear cuenta (correo, contraseña, código) ─▶ Activar 2 pasos ─▶ app
+                                    └─ sí ─▶ Entrar (correo, contraseña) ─▶ ¿tiene 2 pasos?
+                                                                            ├─ sí ─▶ Código de 6 números ─▶ app
+                                                                            └─ no ─▶ Activar 2 pasos ─▶ app
+con sesión ──▶ getUser() la confirma con Supabase ──▶ aal2: app · aal1: pide el código
+```
+
+- El registro manda el código en `options.data.codigo_instalacion`; la base lo revisa en el
+  trigger y lo borra de la cuenta.
+- El código de 2 pasos es **TOTP** (`supabase.auth.mfa`). Antes de inscribir uno nuevo se
+  quitan los que quedaron sin verificar.
+- Si la sesión se cierra (aquí, en otro aparato o se vence), `onAuthStateChange('SIGNED_OUT')`
+  recarga la página y vuelve a pedir la cuenta.
+- *Confirm email* prendido en Supabase: el registro no trae sesión; la app pide confirmar
+  el correo y luego entrar.
+
+## 7. Los movimientos divididos
+
+- **Base:** `movimiento_partes (movimiento_id, orden, categoria, monto, nota)`. El movimiento
+  guarda el **total** en `monto` y en `categoria` la de la **parte más grande**, así todo lo
+  que no sabe de partes sigue funcionando.
+- **`guardar_partes(p_movimiento, p_partes)`** borra y vuelve a escribir las partes:
+  mínimo 2, máximo 20, categorías del mismo tipo, montos > 0 y que sumen el total. Con `[]`
+  quita la división.
+- **`v_lineas`**: una fila por parte (o el movimiento entero si no está dividido). La usan
+  `datos_periodo`, `gastos_categoria_por_mes`, `gastos_por_categoria`, `categorias_uso` y
+  `buscar_movimientos`. Si alguna vez las partes no sumaran el total, la diferencia queda en
+  la categoría del movimiento, para que las sumas por categoría siempre den el total.
+- **Triggers:** renombrar una categoría renombra las partes; si el movimiento cambia de tipo,
+  sus partes se quitan. Borrar una categoría (papelera) no las toca.
+- **App:** `crearDivision()` es el editor (Anotar y Editar). Al guardar: primero el movimiento
+  y luego `guardar_partes`; si las partes fallan, el movimiento vuelve a como estaba.
+- **Excel:** con detalles, `planoExcel()` devuelve una fila por parte; `excel.js` agrega las
+  columnas **Parte** y **Mov.** y cuenta movimientos sumando **Mov.**
+
+<a id="publicar-en-otro-servidor"></a>
+## 8. Publicar en otro servidor
+
+Sube el contenido de `cloudflare/sitio/` (después de `empacar.py`). Siempre con **https**.
+Copia los encabezados de `cloudflare/sitio/_headers`; por ejemplo:
+
+**Nginx**
+```nginx
+location / {
+  add_header Content-Security-Policy "…la línea de _headers…" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" always;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+}
+location = /index.html { add_header Cache-Control "no-cache"; }
+```
+
+**Netlify:** el archivo `_headers` funciona tal cual. **GitHub Pages** no permite
+encabezados: la `<meta>` de la página igual aplica la CSP (menos `frame-ancestors`).
+
+<a id="supabase-en-tu-propio-servidor"></a>
+## 9. Supabase en tu propio servidor
+
+La página solo se conecta a `*.supabase.co`. Para un Supabase propio:
+
+1. En `herramientas/empacar.py` agrega tu dirección:
+   `CONEXIONES_EXTRA = ['https://supabase.midominio.com', 'wss://supabase.midominio.com']`
+2. Corre `python herramientas/empacar.py` y publica.
+3. En la app usa la llave pública y la URL de tu servidor (la pide sola si la llave no la trae).
+
+En tu servidor activa MFA TOTP (`GOTRUE_MFA_TOTP_ENROLL_ENABLED=true`,
+`GOTRUE_MFA_TOTP_VERIFY_ENABLED=true`) y corre `sql/instalar.sql` como en Supabase.
+
+## 10. Actualizar las librerías
+
+1. Baja la versión nueva desde npm (por ejemplo `npm pack @supabase/supabase-js@2.x.y` y
+   `npm pack chart.js@4.x.y`) y saca `dist/umd/supabase.js` y `dist/chart.umd.min.js`.
+2. Guárdalas en `vendor/` con la versión en el nombre (`supabase-2.x.y.js`,
+   `chart-4.x.y.umd.min.js`) y borra las viejas (en `vendor/` tiene que quedar una de cada una).
+3. Cambia el nombre en `index.html` (`<script src="vendor/supabase-…">`); el de Chart.js lo
+   pone `empacar.py`.
+4. Corre `python herramientas/empacar.py` y prueba entrar, anotar y abrir *Datos*.
+
+## 11. Probar que todo está seguro
+
+Con tu URL y tu llave pública (cambia los valores):
+
+```bash
+URL=https://TU-PROYECTO.supabase.co; KEY=TU_LLAVE_PUBLICA
+# la llave sola NO lee: debe responder 401 (permission denied)
+curl -s -o /dev/null -w "%{http_code}\n" "$URL/rest/v1/movimientos?select=id" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+# lo único que responde: el estado
+curl -s -X POST "$URL/rest/v1/rpc/colbily_estado" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'
+```
+
+En Supabase › **Advisors › Security Advisor**, la única función *security definer* que la
+llave pública puede llamar es `colbily_estado`: es a propósito (solo dice si la base es de
+COLBily y si tiene dueño). Avisos como *Leaked Password Protection* son opcionales (esa
+opción es de los planes pagos).
+
+En el navegador: abre la consola (F12) y revisa que no salga ningún aviso de
+*Content Security Policy* ni de *integrity*.
