@@ -47,7 +47,10 @@ Dentro de `index.html` el código está por bloques, cada uno con un título as�
 | *la conexión con la base de este aparato* | `CONX`, `ALMACEN` y `sb`: lee la URL y la llave pública guardadas, rechaza llaves secretas y crea el cliente de Supabase con la sesión en `localStorage` o `sessionStorage` (*Recordar este aparato*). |
 | `PRIMER USO Y TUTORIAL` (`INI`) | La bienvenida, conectar la base, **crear la cuenta / entrar / código de 2 pasos**, la configuración y el recorrido guiado. |
 | `INICIO DE SESIÓN` (dentro de `INI`) | `sesion()`, `pantallaCrear()`, `pantallaEntrar()`, `config2fa()`, `paso2fa()`, `FRENO` (intentos), `errAuth()` (mensajes). |
+| `páginas` | `PAGS`, `RAIZ` (las cuatro del pie: `main`, `anotar`, `movs`, `mas`), `PIE_DE` (a qué pestaña pertenece cada página), `mostrar()` e `irA()`. Ver la sección 7. |
 | `DIVIDIR UN MOVIMIENTO…` | `crearDivision()` (el editor de partes, se usa en Anotar y en Editar) y `partesDe()`. |
+| `pagar con varias carteras` | `PGA` (el editor de Anotar), `billetesEnCadena()`, `guardarFilas()`, `agrupar()` (une las partes en la lista) y `partesPago()` (el detalle). |
+| `intereses` / `monedas` | `liquidarSiToca()`, `tasaDia()`, `guardaMon()`, `monDe()`, `pintarMonAjustes()`; en el modal de billetes, `BM.gm` y `MW()`. |
 | `ARRANQUE` (al final) | Sin base: la bienvenida. Con base: primero `INI.sesion()`; cuando hay sesión de 2 pasos, `cargar()`. |
 
 ## 2. Lo que se configura en index.html
@@ -120,13 +123,15 @@ como `colbily.sesion` (en `localStorage` o, sin *Recordar*, en `sessionStorage`)
 
 ## 5. La base de datos
 
-Los tres SQL de `sql/` se arman con `python herramientas/armar_sql.py` a partir de:
+Los tres SQL de `sql/` (`instalar.sql`, `actualizar.sql` y `migrar-a-colbily.sql`) se arman
+con `python herramientas/armar_sql.py` a partir de:
 
 | Pieza (`sql/fuente/`) | Qué tiene | Va en |
 |---|---|---|
 | `00_base_v1.sql` | Todas las tablas y funciones de la app (la base de Finanzas) y la parte *BASE EN BLANCO* de COLBily (categorías generales, marca, tutorial). | instalar |
 | `05_marca.sql` | Solo las columnas de configuración que COLBily necesita, **sin borrar nada**. | migrar |
 | `10_divididos.sql` | Tabla `movimiento_partes`, vista `v_lineas`, `guardar_partes()` y las funciones de categorías, Datos y buscador que cuentan por partes. | los tres |
+| `15_v3.sql` | COLBily 3: `movimientos.pago_grupo` (pago con varias carteras) y las versiones de `datos_periodo`, `buscar_movimientos`, `usos_categoria` y `gastos_por_categoria` que lo cuentan una vez; los intereses (`cuentas.interes_*`, `intereses_liq`, `liquidar_intereses()`); las monedas (`config.contar_monedas`, `cuentas.guarda_monedas`, `monedero_inicial`, `monederos()`, `guardar_monedas()`, `contar_monedas()`). | los tres |
 | `20_seguridad.sql` | El dueño, el código de instalación, las reglas RLS, los permisos y las herramientas de recuperación. | los tres |
 | `30_final.sql` | `colbily_info()` y la línea final que muestra el código de instalación. | los tres |
 
@@ -153,7 +158,7 @@ Las herramientas `colbily_privado.*` solo se pueden correr en el **SQL Editor** 
 ### Si agregas una tabla o una función
 
 - **Tabla nueva en `public`:** nace sin permisos para la llave pública, pero necesita su
-  regla. Vuelve a correr `sql/actualizar-a-v2.sql` (pone la regla del dueño en todas las
+  regla. Vuelve a correr `sql/actualizar.sql` (pone la regla del dueño en todas las
   tablas), o créala a mano:
   ```sql
   alter table public.mi_tabla enable row level security;
@@ -202,6 +207,64 @@ con sesión ──▶ getUser() la confirma con Supabase ──▶ aal2: app · 
   y luego `guardar_partes`; si las partes fallan, el movimiento vuelve a como estaba.
 - **Excel:** con detalles, `planoExcel()` devuelve una fila por parte; `excel.js` agrega las
   columnas **Parte** y **Mov.** y cuenta movimientos sumando **Mov.**
+
+## 7b. La navegación: el pie
+
+- **Cuatro pestañas** en `<nav class="pie" id="pie">`: `main` (Cartera), `anotar`, `movs` y
+  `mas`. Están en `RAIZ`. Cambiar de pestaña **no apila historial** (`history.replaceState`).
+- Las demás páginas (`cobros`, `datos`, `cats`, `ctas`, `ayuda`, `apariencia`, `estilos`,
+  `estilo`) se abren **encima** con `history.pushState({p, n})`: `n` es cuántas hay encima de
+  la pestaña. Tocar una pestaña desde una página de encima hace `history.go(-n)` y luego pone
+  la pestaña (`POP_FIJO`), para que el botón atrás del celular no se llene.
+- `PIE_DE` dice qué pestaña queda encendida en cada página (ej. `datos` → `mas`).
+- `irA('movs',{encima:true})` abre una pestaña como página encima (con ←): lo usa Datos.
+- **Estilo:** el pie usa los tokens de las tarjetas (`--card-bg`, `--card-bd`, `--card-sh`) y
+  lo escogido (`--on-*`); está en `PESTANAS`, así que el indicador se desliza como en las
+  pestañas del estilo. Cada estilo pone `--an-pie` (la animación del ícono: `pie-brillo`,
+  `pie-glitch`, `pie-gelatina`…), y si quiere `--pie-r`, `--pie-br`, `--pie-bf`, `--pie-tt`,
+  `--pie-fs` y `--pie-sombra`. Con *reducir movimiento* no hay animación.
+- En el celular, con el teclado abierto el pie se esconde (`.pie.oculto`).
+
+## 7c. Pago con varias carteras
+
+- **Base:** cada parte es un movimiento normal con el mismo `pago_grupo` (uuid). Los saldos,
+  billetes, bolsillos y sumas por categoría no cambian en nada.
+- **Triggers:** `pago_grupo_sincronizar` copia `fecha`, `categoria` y `nota` a las otras
+  partes; `pago_grupo_antes` saca del grupo una parte que deja de ser gasto o ingreso;
+  `partes_sin_pago_grupo` no deja dividir en categorías una parte de un pago.
+- **Contar una vez:** `datos_periodo` (`n_gastos`, `veces`, `top_gastos` con `pago_n` y
+  `pago_cuentas`), `usos_categoria`, `gastos_por_categoria` y `buscar_movimientos` usan
+  `coalesce(pago_grupo, id)`. El buscador **pagina por pago** (las partes nunca quedan en
+  páginas distintas), `total` cuenta pagos y cada fila trae `pago_n`.
+- **App:** se guardan todas las partes en **un solo insert** (`defaultToNull:false`, todo o
+  nada). Borrar el pago borra todas las partes; borrar una sola (desde la base) no daña las
+  otras.
+
+## 7d. Intereses
+
+- `cuentas.interes_tasa` (en %), `interes_periodo` (`dia`, `mes`, `anio` = E.A.),
+  `interes_liquida` (`diaria`, `mensual`) e `interes_desde`.
+- `liquidar_intereses(p_hoy)`: por cada cuenta virtual con tasa, cuenta los días que faltan
+  hasta **ayer** con el saldo de cierre de cada día (`saldos_iniciales` + `v_efectos_propios`
+  hasta ese día, sin negativos) y la tasa diaria equivalente (`(1+t)^(1/365)−1` para E.A.,
+  `(1+t)^(12/365)−1` mensual). Lo acumula en `intereses_liq` (cuenta, mes) y lo anota como
+  un ingreso por mes en la categoría *Intereses* (la crea si no existe).
+- Respeta al usuario: si el ingreso se borró (`movimiento_id` queda null con `puesto` lleno)
+  o su monto ya no es el que puso la app, el mes queda `soltado` y no se toca más.
+- La app la llama una vez al día (`liquidarSiToca()`) y recarga si hubo cambios. Es segura
+  de correr varias veces (`pg_advisory_xact_lock`).
+
+## 7e. Monedas
+
+- `config.contar_monedas` (Ajustes) y `cuentas.guarda_monedas` (cada cuenta en efectivo).
+- `monedero_inicial` = las monedas contadas; `monederos()` = contadas + `monedas_det` de los
+  movimientos posteriores (como `billeteras()` con `billetes`).
+- En una cuenta que guarda monedas, `movimientos.monedas` se guarda en **0** (no se pierde
+  nada) y `monedas_det` lleva cuáles entraron (+) o salieron (−). El saldo queda billetes +
+  monedas.
+- `guardar_monedas(cuenta, guarda, monedas)` y `contar_monedas(on)` ajustan
+  `saldos_iniciales` en lo que valen las monedas al prender o apagar, para que el saldo siga
+  siendo lo que hay en la mano.
 
 <a id="publicar-en-otro-servidor"></a>
 ## 8. Publicar en otro servidor

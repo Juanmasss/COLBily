@@ -2,8 +2,8 @@
 """COLBily · arma los tres SQL de sql/ a partir de las piezas de sql/fuente/.
    Uso:  python herramientas/armar_sql.py
    Si cambias algo de la base, cámbialo en la pieza que toca (sql/fuente/) y corre esto:
-   sql/instalar.sql          proyecto nuevo de Supabase (base en blanco + divididos + seguridad)
-   sql/actualizar-a-v2.sql   una base de COLBily 1 que ya tiene datos
+   sql/instalar.sql          proyecto nuevo de Supabase (base en blanco + divididos + v3 + seguridad)
+   sql/actualizar.sql        una base de COLBily 1 o 2 que ya tiene datos (la deja en COLBily 3)
    sql/migrar-a-colbily.sql  una base de "Finanzas" (la app original) que pasa a COLBily sin perder nada
 """
 import pathlib, sys
@@ -13,11 +13,13 @@ SALIDA = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else APP / 'sql'
 leer = lambda n: (AQUI / n).read_text(encoding='utf-8')
 
 base = leer('00_base_v1.sql').replace('\r\n', '\n')
-div, seg, fin, marca = leer('10_divididos.sql'), leer('20_seguridad.sql'), leer('30_final.sql'), leer('05_marca.sql')
+div, v3, seg, fin, marca = (leer('10_divididos.sql'), leer('15_v3.sql'), leer('20_seguridad.sql'),
+                            leer('30_final.sql'), leer('05_marca.sql'))
+div = div + '\n' + v3          # lo de COLBily 3 va siempre después de los divididos (reemplaza algunas funciones)
 
 # ---------- instalar.sql ----------
 CAB_INSTALAR = """-- =====================================================================
---  COLBily 2 · instalación de la base (Supabase)
+--  COLBily 3 · instalación de la base (Supabase)
 --  Toda tu plata en un solo lugar.
 --
 --  Cómo se usa:
@@ -49,18 +51,21 @@ cuerpo = cuerpo[:fin_viejo].rstrip() + '\n'
 assert 'grant execute on all functions in schema public to anon' not in cuerpo
 instalar = CAB_INSTALAR + '\n' + cuerpo + '\n' + div + '\n' + seg + '\n' + fin
 
-# ---------- actualizar-a-v2.sql ----------
+# ---------- actualizar.sql ----------
 CAB_ACT = """-- =====================================================================
---  COLBily · actualizar una base de COLBily 1 a COLBily 2
+--  COLBily · actualizar una base de COLBily 1 o 2 a COLBily 3
 --  Para quien ya instaló COLBily antes y tiene datos. NO borra nada.
---  Agrega: movimientos divididos en varias categorías e inicio de sesión
---  con correo, contraseña y código de 2 pasos.
+--  Agrega (lo que le falte a tu base):
+--    · movimientos divididos en varias categorías            (COLBily 2)
+--    · inicio de sesión con correo, contraseña y 2 pasos      (COLBily 2)
+--    · un pago con varias carteras, intereses automáticos
+--      de las cuentas que rinden y contar monedas             (COLBily 3)
 --
 --  Cómo se usa:
 --    1. Supabase › SQL Editor › New query: pega TODO este archivo y toca Run.
---    2. Abajo, en Results, sale TU CÓDIGO DE INSTALACIÓN. Cópialo.
---    3. Abre COLBily: te pide crear tu cuenta (correo, contraseña y el código).
---  Desde ese momento la llave pública sola ya no abre tus datos.
+--    2. Si tu base era de COLBily 1: abajo, en Results, sale TU CÓDIGO DE
+--       INSTALACIÓN. Cópialo y crea tu cuenta en COLBily con él.
+--       Si ya tenías COLBily 2: dice que la base ya tiene cuenta. Entra como siempre.
 --  Se puede correr varias veces.
 -- =====================================================================
 do $$
@@ -75,7 +80,7 @@ actualizar = CAB_ACT + '\n' + div + '\n' + seg + '\n' + fin
 
 # ---------- migrar-a-colbily.sql ----------
 CAB_MIG = """-- =====================================================================
---  COLBily · pasar una base de la app "Finanzas" (la original) a COLBily 2
+--  COLBily · pasar una base de la app "Finanzas" (la original) a COLBily 3
 --  NO borra ni cambia tus movimientos, cuentas, categorías, bolsillos ni cobros.
 --  Lee primero docs/migrar.md: después de correrlo, la app vieja y cualquier
 --  atajo que use la llave pública dejan de entrar (eso es justo lo que lo
@@ -103,6 +108,8 @@ end $$;
 migrar = CAB_MIG + '\n' + marca + '\n' + div + '\n' + seg + '\n' + fin
 
 SALIDA.mkdir(parents=True, exist_ok=True)
-for nombre, txt in [('instalar.sql', instalar), ('actualizar-a-v2.sql', actualizar), ('migrar-a-colbily.sql', migrar)]:
+viejo = SALIDA / 'actualizar-a-v2.sql'          # se llamaba así hasta COLBily 2
+if viejo.exists(): viejo.unlink()
+for nombre, txt in [('instalar.sql', instalar), ('actualizar.sql', actualizar), ('migrar-a-colbily.sql', migrar)]:
     (SALIDA / nombre).write_text(txt.rstrip() + '\n', encoding='utf-8')
     print(f'{nombre}: {txt.count(chr(10))} líneas')

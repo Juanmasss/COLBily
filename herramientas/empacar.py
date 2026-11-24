@@ -25,7 +25,7 @@ SITIO = f'{APP}/cloudflare/sitio'
 CONEXIONES_EXTRA = []
 
 ARCH = ['index.html', 'excel.js', 'emojis.json', 'manifest.webmanifest',
-        'sql/instalar.sql', 'sql/actualizar-a-v2.sql', 'sql/migrar-a-colbily.sql',
+        'sql/instalar.sql', 'sql/actualizar.sql', 'sql/migrar-a-colbily.sql',
         'icons/icon-512.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
         'icons/favicon-32.png', 'icons/favicon-16.png', 'icons/favicon.ico']
 VENDOR = sorted(f'vendor/{f}' for f in os.listdir(f'{APP}/vendor') if f.endswith('.js'))

@@ -1,6 +1,21 @@
-# Pasar tu base a COLBily 2
+# Pasar tu base a COLBily 3
 
-Para quien ya tiene datos: una base de **COLBily 1** o de la app **Finanzas** (la original).
+Para quien ya tiene datos: una base de **COLBily 2**, **COLBily 1** o de la app **Finanzas**
+(la original).
+
+## Si ya tienes COLBily 2
+
+Es corto: en Supabase › *SQL Editor › New query* pega **todo**
+[`sql/actualizar.sql`](../sql/actualizar.sql) y toca **Run**. Al final dice *Esta base ya
+tiene cuenta dueña*: recarga COLBily y entra como siempre. (La app te avisa en Cartera
+cuando le falta, con un botón para copiar el SQL.)
+
+Agrega pagar con varias carteras, los intereses automáticos y contar monedas. No borra ni
+cambia movimientos, cuentas, saldos, billetes ni cobros, y tu cuenta y tu código de 2 pasos
+siguen iguales. Se probó con una base de COLBily 2 de 570 movimientos: tablas, saldos y todos
+los resultados de Datos, categorías y buscador dieron idénticos antes y después.
+
+El resto de esta guía es para pasar de **COLBily 1** o de **Finanzas**.
 Tus movimientos, cuentas, tarjetas, categorías, bolsillos y cobros **se quedan donde
 están**: no hay que copiar nada a otra base.
 
@@ -12,7 +27,7 @@ contraseña y código de 2 pasos). Eso significa que:
 - La app vieja (la de Finanzas, o COLBily 1) **deja de entrar**: entraba solo con la llave pública.
 - Cualquier **atajo** (por ejemplo un atajo del iPhone) o script que anote con la llave
   pública **deja de funcionar**.
-- Desde ese momento entras por COLBily 2: en [colbily.com](https://colbily.com) o en tu propio servidor.
+- Desde ese momento entras por COLBily: en [colbily.com](https://colbily.com) o en tu propio servidor.
 
 **2. Haz una copia.** Cualquiera de estas:
 - Descarga tus movimientos en Excel desde tu app actual (*Ajustes › Descargar … todos*).
@@ -31,13 +46,13 @@ Authenticator, 1Password…).
 
    | Tu base es de… | Archivo |
    |---|---|
-   | COLBily 1 | [`sql/actualizar-a-v2.sql`](../sql/actualizar-a-v2.sql) |
+   | COLBily 1 | [`sql/actualizar.sql`](../sql/actualizar.sql) |
    | La app Finanzas | [`sql/migrar-a-colbily.sql`](../sql/migrar-a-colbily.sql) |
 
    Abajo, en **Results**, sale **tu código de instalación**. Cópialo.
    > Si sale *A esta base le falta la tabla …*, tu base es de una versión vieja de Finanzas:
    > primero ponla al día con el SQL de esa app.
-3. **Abre COLBily 2** y conecta tu base con tu **llave pública** (la misma de siempre).
+3. **Abre COLBily** y conecta tu base con tu **llave pública** (la misma de siempre).
 4. **Crea tu cuenta**: correo, contraseña (mínimo 10, con letras y números) y el código de instalación.
 5. **Activa el código de 2 pasos** con tu app de códigos.
 6. **Revisa**: tus saldos, tus movimientos del mes y una búsqueda. Tienen que estar iguales
@@ -54,6 +69,10 @@ Si tu base es de Finanzas, COLBily la marca con el tutorial ya visto (lo repites
 - ✅ Pone la **seguridad**: el dueño, el código de instalación, las reglas de "solo el dueño
   con 2 pasos" en **todas** las tablas, y quita los permisos de la llave pública.
 - ✅ (Finanzas) Agrega las columnas de configuración de COLBily (`edicion`, `onboarding`, …).
+- ✅ Agrega lo de COLBily 3: `movimientos.pago_grupo` (pago con varias carteras), los
+  intereses de las cuentas (`cuentas.interes_*`, `intereses_liq`) y las monedas
+  (`config.contar_monedas`, `cuentas.guarda_monedas`, `monedero_inicial`). Todo apagado
+  hasta que lo actives en la app.
 - ❌ **No** borra ni cambia movimientos, cuentas, saldos, billetes, categorías, bolsillos ni cobros.
 - Se puede correr otra vez sin problema: si ya tienes cuenta, al final solo dice
   *Esta base ya tiene cuenta dueña*.
@@ -89,5 +108,5 @@ end $$;
 grant execute on all functions in schema public to anon;
 ```
 
-Para cerrarla otra vez, corre de nuevo `sql/actualizar-a-v2.sql`: quita esas políticas y
+Para cerrarla otra vez, corre de nuevo `sql/actualizar.sql`: quita esas políticas y
 los permisos (tu cuenta sigue igual).

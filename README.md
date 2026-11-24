@@ -8,9 +8,11 @@
 *Tu dinero. Tus cuentas. Tu control.*
 
 COLBily es una app web para organizar tus finanzas personales: cuentas y billeteras
-(también en efectivo, billete por billete), bolsillos, tarjetas de crédito con sus
-cortes y cuotas, gastos e ingresos por categoría —un mismo pago **dividido en varias
-categorías**—, cobros y deudas de cada mes, gráficas y descarga en Excel.
+(también en efectivo, billete por billete y, si quieres, moneda por moneda), bolsillos,
+tarjetas de crédito con sus cortes y cuotas, gastos e ingresos por categoría —un mismo pago
+**dividido en varias categorías** o **pagado con varias carteras**—, **intereses
+automáticos** de las cuentas que rinden, cobros y deudas de cada mes, gráficas y descarga
+en Excel.
 
 Cada persona guarda sus datos en **su propia base de datos de Supabase** (gratis) y
 entra con **su cuenta**: correo, contraseña y un **código de 2 pasos** de su celular.
@@ -24,7 +26,7 @@ Sin esas tres cosas nadie ve ni cambia nada, aunque tenga la llave pública de l
 2. [Instalación: crea tu base de datos y tu cuenta](#2-instalación-crea-tu-base-de-datos-y-tu-cuenta)
 3. [El primer uso: la configuración y el tutorial](#3-el-primer-uso-la-configuración-y-el-tutorial)
 4. [Dónde usar COLBily: colbily.com o tu propio servidor](#4-dónde-usar-colbily-colbilycom-o-tu-propio-servidor)
-5. [Movimientos divididos en varias categorías](#5-movimientos-divididos-en-varias-categorías)
+5. [Movimientos divididos, varias carteras, intereses y monedas](#5-movimientos-divididos-varias-carteras-intereses-y-monedas)
 6. [COLBily Business](#6-colbily-business)
 7. [Seguridad](#7-seguridad)
 8. [¿Ya tenías COLBily 1 o la app Finanzas?](#8-ya-tenías-colbily-1-o-la-app-finanzas)
@@ -251,7 +253,11 @@ terminar el paso. Los pasos que no son indispensables tienen un botón grande
 | 9 | Crear una **categoría** | Sí |
 | 10 | **Ajustar tu plata** (*Cuadrar saldos*): cómo dejar los saldos iguales a la realidad | No |
 | 11 | **Cómo funciona una cuenta en efectivo:** billetes, vueltas, monedas y traslados | No |
-| 12 | **Descargar tu Excel** | No (se explica; se desbloquea después) |
+| 12 | **Tus cuentas que rinden:** los intereses automáticos | No (solo se explica) |
+| 13 | **Descargar tu Excel** | No (se explica; se desbloquea después) |
+
+En el paso 4 el recorrido presenta **el pie** de la app: las cuatro pestañas de abajo
+(**Cartera**, **Anotar**, **Movimientos** y **Más**), que están siempre a la mano.
 
 **El Excel se desbloquea con el tiempo.** Para que traiga datos que de verdad sirvan, la
 descarga en Excel se habilita cuando llevas **30 movimientos y 14 días** desde el primero.
@@ -347,12 +353,33 @@ encabezados de `cloudflare/sitio/_headers`. Ejemplos en
 
 ---
 
-## 5. Movimientos divididos en varias categorías
+## 5. Movimientos divididos, varias carteras, intereses y monedas
+
+### Cómo se mueve uno por la app: el pie
+
+Abajo siempre está **el pie**, con cuatro pestañas:
+
+| Pestaña | Qué tiene |
+|---|---|
+| **Cartera** | El inicio: *Buenos días, Juanma*, **cuánto tienes en efectivo**, el saldo de cada cuenta, el total, tus tarjetas de crédito y un acceso al mes en Movimientos. El engrane ⚙️ abre *Ajustes*. |
+| **Anotar** | Anotar un gasto, un ingreso, un pago a la tarjeta o un traslado. |
+| **Movimientos** | Los de este mes y el buscador. |
+| **Más** | Datos, Cobros, Categorías, Cuentas y tarjetas, Cómo funciona la app y **Cuadrar saldos**. |
+
+El pie se viste como el estilo que escojas (vidrio, relieve, brutalista, terminal…) con los
+colores de tu paleta, y el ícono de la pestaña hace la animación de ese estilo.
+
+<p>
+  <img src="docs/img/app-cartera.png" alt="Cartera: el saludo, el efectivo, los saldos y el pie" width="47%">
+  <img src="docs/img/app-varias-carteras.png" alt="Un pago con dos carteras" width="47%">
+</p>
+
+### Un pago dividido en varias categorías
 
 Un solo pago puede tener varias cosas. Ej: **Gastos de la casa** por $300.000 =
 **Celular e internet** $80.000 (Claro) + **Servicios del hogar** $220.000 (agua y luz).
 
-1. En **Anotar movimiento** (gasto o ingreso), toca **➗ Dividir en varias categorías**.
+1. En **Anotar** (gasto o ingreso), toca **➗ Dividir en varias categorías**.
 2. En cada parte: la **categoría**, el **monto** y, si quieres, **qué fue**.
 3. **＋ Agregar parte** suma otra (hasta 20). El **Monto** del movimiento se calcula solo: es la suma.
 4. **Guardar movimiento**.
@@ -372,6 +399,63 @@ Un solo pago puede tener varias cosas. Ej: **Gastos de la casa** por $300.000 =
 - Para cambiarlo: ábrelo › **✎ Editar movimiento** › cambia las partes, agrega otras o
   **Quitar división**.
 - Mandar una categoría a la papelera **no toca** las partes que la usan.
+
+### Un pago con varias carteras
+
+Para cuando pagas algo con dos cuentas a la vez. Ej.: el **pasaje del bus**, $2.500 en
+efectivo y $2.500 con Bancolombia.
+
+1. En **Anotar** pon el gasto como siempre, con el **monto total** ($5.000) y la primera
+   cartera arriba (Billetera).
+2. Toca **＋ Pagar una parte con otra cartera**, escoge Bancolombia y escribe $2.500
+   (**＋ Otra cartera** para una tercera). La cartera de arriba **pone el resto**.
+3. **Guardar movimiento.** Si una parte es en efectivo, pregunta con qué billetes.
+
+- En la lista y en Datos es **un solo movimiento** de $5.000 (*Billetera + Bancolombia*), y
+  cuenta una vez. Por dentro cada parte sale de su cartera, con sus billetes.
+- En el detalle sale **Pagado con 2 carteras**; cada parte se edita con su ✎. La fecha, la
+  categoría y la descripción son de todo el pago (cambian en todas las partes); el monto y
+  la cuenta, solo en esa. **Eliminar el pago** borra todas sus partes.
+- En el **Excel** cada parte es una fila (columna **Pago**: *1 de 2*, *2 de 2*) y la columna
+  **Mov.** cuenta el pago una sola vez.
+- Igual con los ingresos (**＋ Recibir una parte en otra cartera**). No se mezcla con
+  dividir en categorías.
+
+### Intereses automáticos
+
+Si una cuenta te da intereses (ej. Bancolombia **0,005 % E.A.**, liquidación diaria), en
+**Más › Cuentas y tarjetas** ábrela y escoge **📈 Genera intereses**: la tasa, si es
+**diaria, mensual o E.A.**, si el banco la paga **cada día** o **al final del mes**, y desde
+cuándo.
+
+La app calcula cada día, con el saldo con que cerró la cuenta, y lo anota sola como **un
+ingreso por mes** (*Intereses de noviembre 2026*, categoría *Intereses*): con liquidación
+diaria ese ingreso crece cada día; con mensual, aparece cuando termina el mes. Así tu saldo
+no se descuadra por esos pesitos.
+
+- Si **borras** ese ingreso, ese mes no se vuelve a anotar; si le **cambias el valor** (para
+  dejarlo igual al extracto), la app ya no lo toca.
+- Solo las cuentas **virtuales**: el efectivo y las tarjetas no generan intereses, ni un
+  saldo negativo.
+
+### Contar monedas
+
+Normalmente las monedas no se guardan: lo que te devuelven en monedas se pierde y el
+efectivo es solo billetes. Si tú sí las guardas, en **Ajustes › Efectivo** escoge
+**Sí, contar monedas**:
+
+- Las cuentas en efectivo guardan sus monedas ($50 a $1.000): las que **te devuelven
+  entran** y puedes **pagar con las que tienes**. El saldo es **billetes + monedas**.
+- Cuéntalas en **Más › Cuadrar saldos** o al editar la cuenta, donde también puedes
+  apagarlo para una sola cuenta (**No guarda monedas**).
+- Si lo apagas en Ajustes, el saldo baja en lo que valen las monedas. Tus movimientos no
+  cambian.
+
+### Los cobros con otro valor
+
+¿Te pagaron menos, de más o con intereses? Marca el cobro **pagado** igual y después edita
+ese movimiento en **Movimientos** y cámbiale el valor. Editar el movimiento de un cobro no
+toca el cobro: **sigue pagado, con su valor**, y la persona y la lista quedan iguales.
 
 ---
 
@@ -432,16 +516,22 @@ COLBily y deja guardados el nombre y el logo de la empresa.
 
 ---
 
-## 8. ¿Ya tenías COLBily 1 o la app Finanzas?
+## 8. ¿Ya tenías COLBily 1, COLBily 2 o la app Finanzas?
 
 No necesitas una base nueva: tus datos se quedan donde están.
 
 | Tu base es de… | Corre en el SQL Editor | Qué hace |
 |---|---|---|
-| **COLBily 1** (la instalaste antes de esta versión) | [`sql/actualizar-a-v2.sql`](sql/actualizar-a-v2.sql) | Agrega los movimientos divididos y la seguridad. No borra nada. |
-| **La app Finanzas** (la original) | [`sql/migrar-a-colbily.sql`](sql/migrar-a-colbily.sql) | Lo de arriba más lo que COLBily necesita en la configuración. No borra ni cambia tus movimientos. |
+| **COLBily 2** (ya entras con correo y código de 2 pasos) | [`sql/actualizar.sql`](sql/actualizar.sql) | Agrega lo de COLBily 3: pagar con varias carteras, intereses automáticos y contar monedas. No borra nada. Tu cuenta sigue igual. |
+| **COLBily 1** (la instalaste antes de la versión 2) | [`sql/actualizar.sql`](sql/actualizar.sql) | Lo mismo, más los movimientos divididos y la seguridad. |
+| **La app Finanzas** (la original) | [`sql/migrar-a-colbily.sql`](sql/migrar-a-colbily.sql) | Todo lo de arriba más lo que COLBily necesita en la configuración. No borra ni cambia tus movimientos. |
 
-Los dos terminan mostrando tu **código de instalación**: con él creas tu cuenta en la app.
+Si tu base es de COLBily 2, la app te avisa en **Cartera** (*Tu base necesita ponerse al
+día*) con un botón para copiar el SQL. Al correrlo dice *Esta base ya tiene cuenta dueña*:
+entra como siempre.
+
+Si venías de COLBily 1 o de Finanzas, al final sale tu **código de instalación**: con él
+creas tu cuenta en la app.
 Lee antes **[docs/migrar.md](docs/migrar.md)**: después de correrlo, cualquier app o atajo
 que entre solo con la llave pública deja de funcionar (eso es lo que la hace segura).
 
@@ -459,8 +549,8 @@ COLBily/
 ├── icons/                  # ícono de la app y favicons
 ├── sql/
 │   ├── instalar.sql        # proyecto NUEVO de Supabase: crea todo y te da el código de instalación
-│   ├── actualizar-a-v2.sql # una base de COLBily 1 → COLBily 2 (sin borrar nada)
-│   ├── migrar-a-colbily.sql# una base de la app Finanzas → COLBily 2 (sin borrar nada)
+│   ├── actualizar.sql      # una base de COLBily 1 o 2 → COLBily 3 (sin borrar nada)
+│   ├── migrar-a-colbily.sql# una base de la app Finanzas → COLBily 3 (sin borrar nada)
 │   └── fuente/             # las piezas con que se arman los tres de arriba
 ├── cloudflare/
 │   ├── sitio/              # carpeta lista para subir (con _headers de seguridad)
@@ -471,7 +561,7 @@ COLBily/
 │   └── armar_sql.py        # arma los tres SQL desde sql/fuente/
 └── docs/
     ├── configuracion.md    # cómo está armado el código y cómo se configura
-    ├── migrar.md           # pasar tu base de COLBily 1 o de Finanzas a COLBily 2
+    ├── migrar.md           # pasar tu base de COLBily 1, 2 o de Finanzas a COLBily 3
     └── img/                # logos, colores e imágenes de esta guía
 ```
 
@@ -513,7 +603,7 @@ cuenta nueva con ese código.
 debería tener su propio proyecto de Supabase. Si comparten la cuenta, comparten los datos.
 
 **Corrí el SQL y salió un error.** Revisa que el proyecto sea nuevo y que hayas pegado
-**todo** el archivo (empieza con `-- COLBily 2 · instalación de la base` y termina con el
+**todo** el archivo (empieza con `-- COLBily 3 · instalación de la base` y termina con el
 código de instalación). Si el proyecto ya tenía tablas, crea uno nuevo.
 
 **La app dice "Tu base está vacía".** La llave es correcta pero falta el paso 2.

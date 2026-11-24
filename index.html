@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
      scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
-<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-1XMWizrjE2V7Gqtk50B25si6XuS8CZuzndj5TnkKSNQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-mXHXdp5oANVH7lNPi44AwgcM+e08gxXJJ9pR29hNInE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
@@ -83,6 +83,7 @@
   --an-page:entra .2s ease; --an-card:none; --stg:0ms;
   --an-scrim:none; --an-sheet:none; --an-scrim-out:none; --an-sheet-out:none;
   --an-ok:none; --an-err:none; --an-msg:none; --ind-h:3px; --ind-c:var(--violet);
+  --an-pie:pie-sube .42s cubic-bezier(.3,1.5,.5,1); --an-pie-in:pie-entra .4s var(--ez) both;
   /* carga */
   --sk-bg:var(--fill2); --sk-hi:var(--fill2); --sk-t:1.3s;
   /* gráfica de la vista previa */
@@ -529,6 +530,11 @@ input.calc{color:var(--acc-text);border-style:dashed;}
 .div-pie .lnk{margin:0;}
 .div-tot{margin:0;font-size:12.5px;color:var(--muted2);}
 .div-tot b{color:var(--text);font-family:var(--f-m);}
+.pg-prin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:var(--sw) solid var(--sep);font-size:14px;color:var(--text);}
+.pg-prin small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+.pg-prin b{font-family:var(--f-m);font-size:15px;}
+.pg-fila .div-x{align-self:stretch;}
+.pg-det .dd button{margin-left:8px;}
 .div-det .dd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;text-align:left;}
 .div-det .dd b{white-space:nowrap;font-family:var(--f-m);}
 .div-det small{display:block;color:var(--muted);font-size:11.5px;}
@@ -820,6 +826,64 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
   background:var(--on-bg);box-shadow:var(--on-sh);border:var(--bw) solid var(--on-bd);
   transition:transform var(--t-tab) var(--ez-tab);will-change:transform;}
 [data-tab="linea"] .ind{background:none;border-color:transparent;box-shadow:inset 0 calc(-1*var(--ind-h)) 0 var(--ind-c);}
+
+/* ---------- el pie: Cartera · Anotar · Movimientos · Más ----------
+   Viste lo mismo que las tarjetas del estilo (fondo, borde, relieve, vidrio) y la
+   pestaña escogida se pinta como lo escogido del estilo (--on-*). Al cambiar de
+   pestaña el indicador se desliza (el de .seg) y el ícono hace la animación del
+   estilo (--an-pie); los colores salen de la paleta. */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
+.pie{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;
+  width:min(calc(100% - 20px),540px);transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
+  background:var(--pie-bg,var(--card-bg));border:var(--bw) solid var(--pie-bd,var(--card-bd));
+  border-radius:var(--pie-r,calc(24px*var(--rk)));box-shadow:var(--pie-sh,var(--card-sh));
+  backdrop-filter:var(--pie-bf,blur(20px) saturate(140%));-webkit-backdrop-filter:var(--pie-bf,blur(20px) saturate(140%));
+  transition:transform .3s var(--ez),opacity .2s ease;animation:var(--an-pie-in);}
+.pie::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:var(--pie-sombra,0 14px 34px -12px rgba(0,0,0,.45));}
+.pie.oculto{transform:translate(-50%,150%);opacity:0;pointer-events:none;}
+.pie>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;
+  min-height:54px;padding:6px 2px 5px;border:var(--bw) solid transparent;border-radius:var(--pie-br,calc(18px*var(--rk)));
+  background:transparent;color:var(--ctl-fg);cursor:pointer;font-family:var(--f-b);font-size:10.5px;font-weight:600;
+  letter-spacing:.01em;text-transform:var(--pie-tt,none);white-space:nowrap;
+  transition:color var(--t2) var(--ez),background var(--t2) var(--ez),box-shadow var(--t2) var(--ez),transform var(--t1) var(--ez);}
+.pie>button>span{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.pie svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  transform-origin:50% 60%;flex-shrink:0;}
+.pie>button.on{color:var(--on-fg);background:var(--on-bg);border-color:var(--on-bd);box-shadow:var(--on-sh);}
+.pie>button.on svg{animation:var(--an-pie);}
+.pie>button:active{transform:var(--press-i);}
+.pie>button:focus-visible{outline:2px solid var(--foco-bd);outline-offset:2px;}
+.pie.pie-demo{position:relative;left:auto;bottom:auto;transform:none;width:auto;z-index:auto;animation:none;margin:0 0 6px;}
+.pie.pie-demo>button{min-height:50px;}
+.topbar.raiz{margin-bottom:16px;}
+.topbar .solo-sub{display:none;}
+.wrap[data-sub="1"] .topbar .solo-sub{display:inline-flex;align-items:center;justify-content:center;}
+/* el resumen del efectivo en Cartera */
+.efec{display:flex;align-items:center;gap:13px;margin:0 0 11px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;}
+.efec .nico{flex-shrink:0;}
+.efec .fl{flex:1;min-width:0;}
+.efec .val{font-size:26px;}
+.efec .det{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin:5px 0 0;line-height:1.5;}
+@keyframes pie-entra{from{opacity:0;transform:translate(-50%,40%);}}
+@keyframes pie-sube{40%{transform:translateY(-4px) scale(1.14);}}
+@keyframes pie-brillo{0%{transform:scale(.82);filter:drop-shadow(0 0 0 transparent);}45%{transform:scale(1.16);filter:drop-shadow(0 0 7px currentColor);}100%{filter:drop-shadow(0 0 2px currentColor);}}
+@keyframes pie-hunde{30%{transform:scale(.8);}70%{transform:scale(1.07);}}
+@keyframes pie-golpe{0%{transform:translate(-5px,-5px) rotate(-6deg);}55%{transform:translate(1px,1px);}}
+@keyframes pie-glitch{0%,100%{transform:none;filter:none;}15%{transform:translate(-3px,1px) skewX(12deg);filter:hue-rotate(70deg);}
+  35%{transform:translate(3px,-1px);filter:none;}55%{transform:translate(-1px,0) skewX(-9deg);filter:hue-rotate(-50deg);}75%{transform:translate(1px,1px);}}
+@keyframes pie-parpadeo{0%,50%{opacity:0;}25%,75%{opacity:1;}}
+@keyframes pie-gelatina{25%{transform:scale(1.28,.74);}50%{transform:scale(.84,1.16);}75%{transform:scale(1.07,.95);}}
+@keyframes pie-flota{30%{transform:translateY(-5px) rotate(-9deg);}65%{transform:translateY(-2px) rotate(6deg);}}
+@keyframes pie-orbita{from{transform:rotate(-200deg) scale(.5);opacity:.2;}}
+@keyframes pie-corte{from{clip-path:inset(100% 0 0 0);transform:translateY(5px);}to{clip-path:inset(0);}}
+@keyframes pie-lujo{from{opacity:.15;transform:scale(.86);}}
+@keyframes pie-tinta{0%{transform:skewX(-16deg) scale(1.12);}55%{transform:skewX(5deg);}}
+@keyframes pie-tono{0%{filter:hue-rotate(110deg) saturate(2.2);transform:scale(1.18);}}
+@keyframes pie-hoja{0%{transform:rotate(-28deg) scale(.7);}60%{transform:rotate(7deg) scale(1.06);}}
+@keyframes pie-pulso{0%{transform:scale(1);}35%{transform:scale(1.22);}65%{transform:scale(.96);}}
+@keyframes pie-barra{from{transform:scaleY(.2);opacity:.3;}}
 
 /* ---------- páginas, tarjetas y hojas: cómo entran y salen ---------- */
 @keyframes aparece{from{opacity:0;}}
@@ -1581,11 +1645,35 @@ input:focus-visible,select:focus-visible,.sheet:focus{outline:none;}
    MOVIMIENTO REDUCIDO: sin desplazamientos ni escalas. Lo que indica que
    algo está cargando sigue latiendo (solo cambia de opacidad).
    ===================================================================== */
+/* el pie en cada estilo: su forma y la animación del ícono al escogerlo */
+.pie{font-size:var(--pie-fs,10.5px);}
+.pie>button{font-size:inherit;}
+[data-estilo="liquid-glass"]{--an-pie:pie-brillo .6s cubic-bezier(.2,.8,.2,1); --pie-r:999px; --pie-br:999px; --pie-bf:blur(26px) saturate(190%);}
+[data-estilo="aurora-ui"]{--an-pie:pie-flota .7s ease; --pie-sombra:0 16px 40px -14px rgba(var(--am-rgb),.55);}
+[data-estilo="neumorphism"]{--an-pie:pie-hunde .45s ease; --pie-sombra:none; --pie-bf:none;}
+[data-estilo="flat-classic"]{--an-pie:pie-corte .22s cubic-bezier(.2,.8,.2,1); --pie-sombra:0 6px 0 -2px rgba(0,0,0,.18); --pie-bf:none;}
+[data-estilo="gradient-classic"]{--an-pie:pie-tono .55s ease;}
+[data-estilo="bento-grid"]{--an-pie:pie-pulso .4s var(--ez); --pie-sombra:0 10px 26px -14px rgba(0,0,0,.35); --pie-bf:none;}
+[data-estilo="swiss-editorial"]{--an-pie:pie-corte .2s cubic-bezier(.2,.8,.2,1); --pie-sombra:none; --pie-bf:none;}
+[data-estilo="cyberpunk-hud"]{--an-pie:pie-glitch .45s steps(6); --pie-sombra:0 0 26px -8px rgba(var(--a2-rgb),.7); --pie-tt:uppercase; --pie-fs:9.5px;}
+[data-estilo="neo-brutalism"]{--an-pie:pie-golpe .24s steps(3); --pie-sombra:none; --pie-bf:none;}
+[data-estilo="skeuomorphism"]{--an-pie:pie-hunde .35s ease; --pie-bf:none;}
+[data-estilo="claymorphism"]{--an-pie:pie-gelatina .6s cubic-bezier(.3,1.4,.5,1); --pie-bf:none;}
+[data-estilo="glassmorphism"]{--an-pie:pie-brillo .55s ease;}
+[data-estilo="luxury-finance"]{--an-pie:pie-lujo .8s cubic-bezier(.2,.6,.2,1);}
+[data-estilo="retro-terminal"]{--an-pie:pie-parpadeo .4s steps(1); --an-pie-in:pie-entra .2s steps(4) both;
+  --pie-sombra:none; --pie-bf:none; --pie-bg:var(--bg); --pie-bd:var(--a1-text); --pie-tt:uppercase; --pie-fs:9.5px;}
+[data-estilo="organic-flow"]{--an-pie:pie-flota .75s var(--ez); --pie-r:30px; --pie-br:22px;}
+[data-estilo="space-ui"]{--an-pie:pie-orbita .6s cubic-bezier(.2,.8,.2,1);}
+[data-estilo="nature-ui"]{--an-pie:pie-hoja .6s cubic-bezier(.3,1.3,.5,1);}
+[data-estilo="cyber-finance"]{--an-pie:pie-barra .3s cubic-bezier(.2,.8,.2,1); --pie-tt:uppercase; --pie-fs:9.5px;}
+[data-estilo="retro-modern"]{--an-pie:pie-tinta .45s ease; --pie-bf:none;}
+[data-estilo="aurora-glass"]{--an-pie:pie-brillo .65s ease; --pie-r:999px; --pie-br:999px;}
 @keyframes pulso-rm{50%{opacity:.4;}}
 @media (prefers-reduced-motion:reduce){
   :root:root,[data-estilo][data-estilo]{--press:none;--press-c:none;--press-i:none;--lift:none;
     --an-page:none;--an-card:none;--an-scrim:none;--an-sheet:none;--an-scrim-out:none;--an-sheet-out:none;--t-out:0s;
-    --an-ok:none;--an-err:none;--an-msg:none;--t-tab:0s;}
+    --an-ok:none;--an-err:none;--an-msg:none;--t-tab:0s;--an-pie:none;--an-pie-in:none;}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;scroll-behavior:auto!important;}
   .lienzo::before,.lienzo::after{animation:none!important;}
@@ -1719,53 +1807,27 @@ try{
     <button class="engrane" data-ir="apariencia" aria-label="Ajustes">⚙️</button>
   </header>
 
+  <div id="aviso-v3" class="aviso" hidden></div>
+  <div id="efec"></div>
   <div class="saldos" id="saldos"><p class="vacio" style="grid-column:1/-1">Cargando…</p></div>
   <div class="lnk-fila"><button class="lnk" data-ir="ctas">＋ Cuentas y tarjetas ›</button></div>
 
-  <!-- 1. SECCIONES: cada una es una página aparte -->
-  <h2>Secciones</h2>
-  <div class="card nav-list" style="--accent:#3B9EFF">
+  <!-- este mes: lleva a Movimientos -->
+  <div class="card nav-list" style="--accent:#3B9EFF;margin-top:12px">
     <button class="nav-card" data-ir="movs">
       <span class="nico" style="--c:59,158,255">📋</span>
       <span class="fl"><span class="t" style="display:block">Movimientos</span>
         <span class="s" id="nav-movs">Cargando…</span></span>
       <span class="ch">›</span>
     </button>
-    <button class="nav-card" data-ir="datos">
-      <span class="nico" style="--c:139,92,246">📊</span>
-      <span class="fl"><span class="t" style="display:block">Datos</span>
-        <span class="s" id="nav-datos">Gráficas del mes y en el tiempo</span></span>
-      <span class="ch">›</span>
-    </button>
-    <button class="nav-card" data-ir="cobros">
-      <span class="nico" style="--c:52,211,153">💰</span>
-      <span class="fl"><span class="t" style="display:block">Cobros</span>
-        <span class="s" id="cobros-resumen">—</span></span>
-      <span class="ch">›</span>
-    </button>
-    <button class="nav-card" data-ir="cats">
-      <span class="nico" style="--c:251,191,36">🏷️</span>
-      <span class="fl"><span class="t" style="display:block">Categorías</span>
-        <span class="s" id="nav-cats">Crear, editar y borrar</span></span>
-      <span class="ch">›</span>
-    </button>
-    <button class="nav-card" data-ir="ctas">
-      <span class="nico" style="--c:34,211,238">💳</span>
-      <span class="fl"><span class="t" style="display:block">Cuentas y tarjetas</span>
-        <span class="s" id="nav-ctas">Crear, renombrar y papelera</span></span>
-      <span class="ch">›</span>
-    </button>
-    <button class="nav-card" data-ir="apariencia">
-      <span class="nico" style="--c:236,72,153">🎨</span>
-      <span class="fl"><span class="t" style="display:block">Ajustes</span>
-        <span class="s" id="nav-apar">Ayuda · Excel · estilo, colores, logo y nombre</span></span>
-      <span class="ch">›</span>
-    </button>
   </div>
 
-  <!-- 2. ANOTAR -->
+</div><!-- /page-main -->
+
+<!-- ================= ANOTAR (pestaña del pie) ================= -->
+<div id="page-anotar" class="page">
+  <div class="topbar raiz"><div><h1>Anotar</h1><p class="sb">Un gasto, un ingreso, un pago de tarjeta o un traslado</p></div></div>
   <div id="anotar">
-  <h2>Anotar movimiento</h2>
   <div class="seg cuatro" id="seg-tipo">
     <button data-tipo="gasto" class="on">Gasto</button>
     <button data-tipo="ingreso">Ingreso</button>
@@ -1810,13 +1872,57 @@ try{
     <div><label for="i-monto" id="lab-monto">Monto</label><input id="i-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="50.000"></div>
     <div><label for="i-fecha">Fecha</label><input id="i-fecha" type="date"></div>
   </div>
+  <div id="pago-a"></div>
   <div class="res-sum" id="pago-tc-atajos" style="margin:-4px 0 12px;display:none"></div>
   <div class="field"><label for="i-nota">Resumen corto — ¿qué fue?</label><input id="i-nota" type="text" placeholder="ej. almuerzo, mercado, cambio de aceite…"></div>
   <button class="cta" id="btn-guardar">Guardar movimiento</button>
   <p class="msg" id="msg"></p>
   </div>
 
-  <!-- 3. CUADRAR SALDOS -->
+</div><!-- /page-anotar -->
+
+<!-- ================= MÁS (pestaña del pie) ================= -->
+<div id="page-mas" class="page">
+  <div class="topbar raiz"><div><h1>Más</h1><p class="sb">Datos, cobros, categorías, cuentas y cuadrar</p></div></div>
+  <div class="card nav-list" style="--accent:#3B9EFF">
+    <button class="nav-card" data-ir="datos">
+      <span class="nico" style="--c:139,92,246">📊</span>
+      <span class="fl"><span class="t" style="display:block">Datos</span>
+        <span class="s" id="nav-datos">Gráficas del mes y en el tiempo</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="cobros">
+      <span class="nico" style="--c:52,211,153">💰</span>
+      <span class="fl"><span class="t" style="display:block">Cobros</span>
+        <span class="s" id="cobros-resumen">—</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="cats">
+      <span class="nico" style="--c:251,191,36">🏷️</span>
+      <span class="fl"><span class="t" style="display:block">Categorías</span>
+        <span class="s" id="nav-cats">Crear, editar y borrar</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="ctas">
+      <span class="nico" style="--c:34,211,238">💳</span>
+      <span class="fl"><span class="t" style="display:block">Cuentas y tarjetas</span>
+        <span class="s" id="nav-ctas">Crear, renombrar y papelera</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="ayuda">
+      <span class="nico" style="--c:96,165,250">❓</span>
+      <span class="fl"><span class="t" style="display:block">Cómo funciona la app</span>
+        <span class="s">Ayuda, preguntas y el tutorial</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="apariencia">
+      <span class="nico" style="--c:236,72,153">🎨</span>
+      <span class="fl"><span class="t" style="display:block">Ajustes</span>
+        <span class="s" id="nav-apar">Ayuda · Excel · estilo, colores, logo y nombre</span></span>
+      <span class="ch">›</span>
+    </button>
+  </div>
+
   <details id="cuadrar">
     <summary>Cuadrar saldos</summary>
     <div class="body">
@@ -1833,7 +1939,7 @@ try{
     </div>
   </details>
 
-</div><!-- /page-main -->
+</div><!-- /page-mas -->
 
 <div id="page-cobros" class="page">
   <div class="topbar">
@@ -1884,8 +1990,8 @@ try{
 
 <!-- ================= MOVIMIENTOS ================= -->
 <div id="page-movs" class="page">
-  <div class="topbar">
-    <button class="atras" data-volver>←</button>
+  <div class="topbar raiz">
+    <button class="atras solo-sub" data-volver>←</button>
     <div>
       <h1>Movimientos</h1>
       <p class="sb">Toca uno para ver el detalle o editarlo</p>
@@ -2120,6 +2226,13 @@ try{
       <span class="ch">›</span>
     </button>
   </div>
+  <h2>Efectivo<span class="cuenta-h">billetes y monedas</span></h2>
+  <div class="card" id="ap-mon-card">
+    <label>¿Contar monedas?</label>
+    <div class="seg dos" id="ap-mon"><button type="button" data-v="0">No, solo billetes</button><button type="button" data-v="1">Sí, contar monedas</button></div>
+    <p class="hint-s" id="ap-mon-hint" style="margin:0"></p>
+    <p class="msg" id="ap-mon-msg"></p>
+  </div>
   <h2>Descargar en Excel<span class="cuenta-h">no se guarda en la app</span></h2>
   <div class="aviso x-bloqueo" id="x-bloqueo" style="display:none"></div>
   <div class="card nav-list" style="margin-bottom:6px">
@@ -2240,6 +2353,22 @@ try{
   <footer class="marca-pie">COLBILY · TODA TU PLATA EN UN SOLO LUGAR</footer>
 </div>
 
+<!-- el pie: las cuatro pestañas de siempre -->
+<nav class="pie" id="pie" aria-label="Secciones">
+  <button type="button" data-pie="main" class="on" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.2V7a2 2 0 0 1 2-2h11.5a1 1 0 0 1 1 1v2.2"/><rect x="3" y="8.2" width="18" height="11" rx="2.6"/><path d="M21 12h-4.2a1.8 1.8 0 0 0 0 3.6H21"/></svg>
+    <span>Cartera</span></button>
+  <button type="button" data-pie="anotar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    <span>Anotar</span></button>
+  <button type="button" data-pie="movs">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/></svg>
+    <span>Movimientos</span></button>
+  <button type="button" data-pie="mas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><circle cx="16.7" cy="16.7" r="3.4"/></svg>
+    <span>Más</span></button>
+</nav>
+
 <!-- Modal editar persona -->
 <div class="modal" id="modal">
   <div class="sheet">
@@ -2337,6 +2466,7 @@ try{
       <div class="seg" id="mc-bol"></div>
     </div>
     <div class="field"><label for="mc-fecha" id="mc-lab-fecha">¿Qué día te pagó?</label><input id="mc-fecha" type="date"></div>
+    <p class="hint-s" id="mc-hint" style="margin:-2px 0 10px"></p>
     <p class="msg" id="mc-msg"></p>
     <div class="sheet-btns">
       <button class="cta ghost" data-cerrar>Cancelar</button>
@@ -2369,9 +2499,9 @@ try{
     <button class="cta ghost" type="button" id="wb-nuevo-bol" style="margin-top:10px">+ Nuevo bolsillo</button>
     <div id="wb-pap"></div>
     <div id="wb-billetes">
-      <p class="wb-h">Billetes que tengo · no guardo monedas</p>
+      <p class="wb-h" id="wb-h">Billetes que tengo · no guardo monedas</p>
       <div class="wgrid" id="wb-grid"></div>
-      <div class="wtot"><span class="l">Total en billetes</span><span class="v" id="wb-total">$0</span></div>
+      <div class="wtot"><span class="l" id="wb-total-l">Total en billetes</span><span class="v" id="wb-total">$0</span></div>
       <div id="wb-aviso"></div>
     </div>
     <button class="cta ghost" data-cerrar style="margin-top:16px">Cerrar</button>
@@ -2519,6 +2649,30 @@ try{
       <div id="mk-billetes"></div>
       <div class="wtot"><span class="l">Suman</span><span class="v" id="mk-total">$0</span></div>
     </div>
+    <div class="field mk-extra" id="mk-wrap-int" style="display:none">
+      <label>Intereses</label>
+      <div class="seg dos" id="mk-int-on"><button type="button" data-v="0">No genera</button><button type="button" data-v="1">📈 Genera intereses</button></div>
+      <div id="mk-int-cfg">
+        <div class="row">
+          <div><label for="mk-int-tasa">Tasa (%)</label><input id="mk-int-tasa" type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="ej. 9,5"></div>
+          <div><label for="mk-int-desde">Desde</label><input id="mk-int-desde" type="date"></div>
+        </div>
+        <label>La tasa es…</label>
+        <div class="seg" id="mk-int-per"><button type="button" data-v="dia">Diaria</button><button type="button" data-v="mes">Mensual</button><button type="button" data-v="anio">E.A. (anual)</button></div>
+        <label>El banco la paga…</label>
+        <div class="seg dos" id="mk-int-liq"><button type="button" data-v="diaria">Cada día</button><button type="button" data-v="mensual">Al final del mes</button></div>
+        <p class="hint-s" id="mk-int-hint" style="margin:-2px 0 0"></p>
+      </div>
+    </div>
+    <div class="field mk-extra" id="mk-wrap-mon" style="display:none">
+      <label>Monedas</label>
+      <div class="seg dos" id="mk-mon-on"><button type="button" data-v="0">No guarda monedas</button><button type="button" data-v="1">🪙 Guarda monedas</button></div>
+      <div id="mk-mon-cfg">
+        <p class="hint-s" style="margin:0 0 6px">¿Qué monedas tiene ahora? Entran al saldo de la cuenta.</p>
+        <div id="mk-monedas"></div>
+        <div class="wtot"><span class="l">Suman</span><span class="v" id="mk-mon-tot">$0</span></div>
+      </div>
+    </div>
     <p class="hint-s" id="mk-id" style="display:none"></p>
     <p class="msg" id="mk-msg"></p>
     <div class="sheet-btns">
@@ -2630,7 +2784,7 @@ try{
 const README_URL='https://github.com/Juanmasss/COLBily#readme';   // la guía de instalación
 /* huellas (SRI) de los archivos que se cargan después: si alguien los cambia, el navegador no los corre.
    Las pone herramientas/empacar.py */
-const SRI={chart:'sha384-0+6ZYu3AM3hgqRE1lYaxL1PtBdEJvG2zA4tAtlRtyA+NJQ/lLiFtXAE5vhlAgWQI',excel:'sha384-RwGzbFOJCd+RrxI9DJj0d+Oaqhn16VM2NJzO9KcizYVISqLApPqrrggceaI2rMJO'};
+const SRI={chart:'sha384-0+6ZYu3AM3hgqRE1lYaxL1PtBdEJvG2zA4tAtlRtyA+NJQ/lLiFtXAE5vhlAgWQI',excel:'sha384-XYJUrm3/sikzLx/mqLy09Kws47LGCFuLg+DaN+dB+Nf3jMWr4IxwcZrS8ESLcKat'};
 /* ---------- la conexión con la base de este aparato ----------
    Solo se guardan la URL del proyecto y la llave PÚBLICA (anon/publishable), que por sí sola ya no
    abre nada: la base exige la sesión del dueño con 2 pasos. Una llave secreta nunca se acepta. */
@@ -3014,6 +3168,9 @@ let BILLETERAS={};                  // {cuenta:{2000:3,…}} los billetes de cad
 let ANCLAS={};                      // {cuenta:Date} cuándo se contaron sus billetes por última vez (Ajustes)
 let BILL_OK=false;                  // si se pudieron leer los billetes (si no, Ajustes no los toca)
 let BOLS=[], BOLS_OK=false;         // bolsillos_saldos(): los bolsillos de cada cuenta (también los de la papelera)
+let V3_OK=false;                    // la base ya tiene lo de COLBily 3 (intereses, monedas, pago con varias carteras)
+let MONEDEROS={};                   // {cuenta:{1000:2,…}} las monedas de cada cuenta en efectivo que guarda monedas
+let CONTAR_MON=false;               // Ajustes › Contar monedas
 let COB_OK=false;                   // si se pudieron leer las listas y grupos de cobros
 let PRIMER_ANIO=new Date().getFullYear();
 let CARGADO=false;                  // ya llegó la primera carga (antes de eso se ven skeletons)
@@ -3026,7 +3183,7 @@ const mesKey=d=>iso(new Date(d.getFullYear(),d.getMonth(),1));
    y cada lista pide solo lo que va a mostrar. */
 async function cargar(){
   const hoy=hoyISO();
-  const [sc,cat,per,svc,pag,bw,bi,ap,bo,cl,cg]=await Promise.all([
+  const [sc,cat,per,svc,pag,bw,bi,ap,bo,cl,cg,cx,mo,cm]=await Promise.all([
     sb.rpc('saldos_cuentas',{p_hoy:hoy}),
     sb.from('categorias').select('*').order('orden').order('nombre'),
     sb.from('personas').select('*').order('dia_cobro').order('orden'),
@@ -3037,7 +3194,10 @@ async function cargar(){
     sb.from('config').select(colsAp()).eq('id',1),
     sb.rpc('bolsillos_saldos'),
     sb.from('cobro_listas').select('*').order('orden'),
-    sb.from('cobro_grupos').select('*').order('orden')
+    sb.from('cobro_grupos').select('*').order('orden'),
+    sb.from('cuentas').select('id,interes_tasa,interes_periodo,interes_liquida,interes_desde,guarda_monedas'),
+    sb.rpc('monederos'),
+    sb.from('config').select('contar_monedas').eq('id',1)
   ]);
   const err=[sc,cat,per,svc,pag].find(x=>x.error);
   if(err){
@@ -3065,6 +3225,13 @@ async function cargar(){
   document.getElementById('page-cobros').classList.toggle('cob-viejo',!COB_OK);
   const NUM=['saldo','saldo_inicial','corte_anterior','corte_actual','total_pagar','cuotas_futuras'];
   CTAS=(sc.data||[]).map(k=>{ const o={...k}; NUM.forEach(c=>o[c]=Number(o[c])||0); return o; });
+  /* COLBily 3: los intereses y las monedas de cada cuenta (una base de COLBily 2 no los tiene) */
+  V3_OK=!!(cx&&!cx.error);
+  const EXT={}; ((V3_OK&&cx.data)||[]).forEach(r=>EXT[r.id]=r);
+  CTAS.forEach(k=>Object.assign(k,{interes_tasa:null,interes_periodo:null,interes_liquida:null,interes_desde:null,guarda_monedas:false},EXT[k.id]||{}));
+  CONTAR_MON=!!(cm&&!cm.error&&cm.data&&cm.data[0]&&cm.data[0].contar_monedas);
+  MONEDEROS={}; ((mo&&!mo.error)?(mo.data||[]):[]).forEach(r=>{
+    if(r.cantidad) (MONEDEROS[r.cuenta]=MONEDEROS[r.cuenta]||{})[r.denominacion]=Number(r.cantidad); });
   BILL_OK=!!(bw&&!bw.error&&bi&&!bi.error);
   BOLS_OK=!!(bo&&!bo.error);
   BOLS=((bo&&!bo.error)?(bo.data||[]):[]).map(b=>({...b,saldo:Number(b.saldo)||0,pasado:Number(b.pasado)||0,movido:Number(b.movido)||0,usos:Number(b.usos)||0}));
@@ -3081,8 +3248,10 @@ async function cargar(){
   pintarTipos(); pintarCuentas(); pintarChips();
   pintarCobros(); pintarHistorial(); pintarAdmin();
   if(WB && document.getElementById('modal-billetera').classList.contains('open')) pintarBilletera(WB);
-  AJB={}; plataAct().filter(k=>k.tipo==='efectivo').forEach(k=>{
-    AJB[k.id]={}; Object.entries(billDe(k.id)).forEach(([d,n])=>{ if(n>0) AJB[k.id][d]=n; }); });
+  AJB={}; AJM={}; plataAct().filter(k=>k.tipo==='efectivo').forEach(k=>{
+    AJB[k.id]={}; Object.entries(billDe(k.id)).forEach(([d,n])=>{ if(n>0) AJB[k.id][d]=n; });
+    AJM[k.id]={}; Object.entries(monDe(k.id)).forEach(([d,n])=>{ if(n>0) AJM[k.id][d]=n; }); });
+  pintarMonAjustes();
   pintarAjustes();
   pintarNavCats(); pintarFiltroCats(); pintarFiltroCuentas(); pintarCtasPag();
   /* lo que depende de los movimientos: se vuelve a pedir */
@@ -3091,7 +3260,46 @@ async function cargar(){
   datosCambiaron();
   if(CATS_USO) cargarCatsUso();
   leerInfo().then(()=>{ if(PAGINA==='apariencia') pintarBloqueoExcel(); INI.revisarExcel(); });
+  liquidarSiToca();
 }
+/* ---------- intereses: una vez al día se calculan los de las cuentas que rinden ---------- */
+let LIQ_DIA=null;
+async function liquidarSiToca(){
+  const hoy=hoyISO();
+  if(LIQ_DIA===hoy||!V3_OK||!CTAS.some(k=>k.tipo==='virtual'&&!k.borrada&&Number(k.interes_tasa)>0)) return;
+  LIQ_DIA=hoy;
+  const {data,error}=await sb.rpc('liquidar_intereses');
+  if(error){ console.error(error); LIQ_DIA=null; return; }
+  if(data&&data.cambios>0) cargar();
+}
+/* la tasa de un día, como la calcula la base */
+function tasaDia(k){
+  const t=Number(k.interes_tasa)/100; if(!(t>0)) return 0;
+  return k.interes_periodo==='dia'?t:(k.interes_periodo==='mes'?Math.pow(1+t,12/365)-1:Math.pow(1+t,1/365)-1);
+}
+/* ---------- monedas ---------- */
+function pintarMonAjustes(){
+  const c=document.getElementById('ap-mon-card'); if(!c) return;
+  c.style.display=V3_OK?'':'none';
+  [...document.getElementById('ap-mon').children].forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===CONTAR_MON));
+  const ef=plataAct().filter(k=>k.tipo==='efectivo'), con=ef.filter(k=>k.guarda_monedas);
+  document.getElementById('ap-mon-hint').innerHTML = CONTAR_MON
+    ? `Las cuentas en efectivo${con.length<ef.length?` que guardan monedas (${con.length} de ${ef.length})`:''} llevan sus monedas como los billetes: las que te devuelven entran y con las que pagas salen. Cuéntalas en <b>Más › Cuadrar saldos</b> o al editar la cuenta (ahí también apagas una sola).`
+    : 'Hoy las monedas no se guardan: lo que te devuelven en monedas se pierde y tu efectivo es solo billetes. Actívalo si guardas las monedas y quieres pagar con ellas.';
+}
+document.getElementById('ap-mon').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-v]'); if(!b) return;
+  const on=b.dataset.v==='1', msg=document.getElementById('ap-mon-msg'); if(on===CONTAR_MON) return;
+  if(!on && plataAct().some(k=>guardaMon(k.id)&&sumaB(monDe(k.id))>0) &&
+     !confirm('Tus monedas dejan de contarse: el saldo de tus cuentas en efectivo baja en lo que valen. ¿Seguro?')) return;
+  msg.className='msg'; msg.textContent='Guardando…';
+  const {error}=await sb.rpc('contar_monedas',{p_on:on});
+  if(error){ msg.textContent='No se guardó: '+textoError(error); msg.className='msg err'; return; }
+  msg.textContent=on?'Listo: ahora cuenta tus monedas en Más › Cuadrar saldos ✓':'Listo: ya no se cuentan las monedas ✓'; msg.className='msg ok';
+  await cargar();
+});
+const guardaMon=c=>CONTAR_MON&&!!(cta(c)||{}).guarda_monedas;
+const monDe=c=>MONEDEROS[c]||{};
 /* una sola vez: desde qué año hay movimientos (para los selectores de año) */
 async function cargarPrimerAnio(){
   const {data}=await sb.from('movimientos').select('fecha').order('fecha').limit(1);
@@ -3112,6 +3320,7 @@ const tarjAct=()=>enUso().filter(k=>k.tipo==='tarjeta');
 const icoCta=id=>{ const k=cta(id); if(!k) return '🏦';
   return k.tipo==='tarjeta'?'💳':(k.tipo==='efectivo'?'💵':(id==='nequi'?'📲':'🏦')); };
 const billDe=c=>BILLETERAS[c]||{};
+let AJM={};                         // las monedas que se están contando en Cuadrar
 /* bolsillos: dividir la plata de una cuenta. Lo que no está en ninguno es "sin dividir".
    El saldo de la cuenta (arriba) no cambia: solo se ve cuánto es de cada cosa. */
 const bol=id=>BOLS.find(b=>b.id===id);
@@ -3145,11 +3354,30 @@ function pintarSaldos(){
       ${k.cuotas_futuras?`<p class="tc-nota">Cuotas de cortes que vienen: <b>${money(k.cuotas_futuras)}</b> · deuda total con la tarjeta: <b>${money(k.total_pagar+k.cuotas_futuras)}</b></p>`:''}
     </div>`).join('');
   document.getElementById('saldos').innerHTML=h;
+  pintarEfectivo(pl);
   const pap=CTAS.filter(k=>k.borrada).length;
   document.getElementById('nav-ctas').textContent=
     `${pl.length} cuenta${pl.length===1?'':'s'} · ${tcs.length} tarjeta${tcs.length===1?'':'s'}${pap?` · ${pap} en la papelera`:''}`;
   pintarAtajosPago();
 }
+/* Cartera: cuánto hay en efectivo (las cuentas que se llevan por billetes) */
+function pintarEfectivo(pl){
+  const el=document.getElementById('efec'), ef=pl.filter(k=>k.tipo==='efectivo');
+  if(!ef.length){ el.innerHTML=''; return; }
+  const tot=ef.reduce((a,k)=>a+k.saldo,0), mon=ef.reduce((a,k)=>a+(guardaMon(k.id)?sumaB(monDe(k.id)):0),0);
+  const det = ef.length>1 ? ef.map(k=>`${esc(k.nombre)} ${money(k.saldo)}`).join(' · ')
+            : `${esc(ef[0].nombre)} · toca para ver tus billetes`;
+  el.innerHTML=`<button type="button" class="card tap efec" ${ef.length===1?`data-caja="${esc(ef[0].id)}"`:'data-efec="1"'} style="--accent:var(--up)">
+    <span class="nico" style="--c:52,211,153">💵</span>
+    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>En efectivo</span>
+      <span class="val" style="display:block">${money(tot)}</span>
+      <span class="det" style="display:block">${det}${mon?` · ${money(mon)} en monedas`:''}</span></span>
+    <span class="ch" style="color:var(--muted);font-size:22px">›</span></button>`;
+}
+document.getElementById('efec').addEventListener('click',e=>{
+  const b=e.target.closest('[data-caja]'); if(b) return abrirBilletera(b.dataset.caja);
+  if(e.target.closest('[data-efec]')) document.getElementById('saldos').scrollIntoView({behavior:REDUCIDO()?'auto':'smooth',block:'start'});
+});
 document.getElementById('saldos').addEventListener('click',e=>{
   const b=e.target.closest('[data-caja]'); if(b) abrirBilletera(b.dataset.caja);
 });
@@ -3177,9 +3405,23 @@ function nombreMov(x){
        : np>1 ? `${x.categoria||'Varias'} y ${np-1} más`
        : (x.categoria||'Sin categoría');
 }
+/* las partes de un pago con varias carteras llegan juntas: en la lista son una sola fila */
+function agrupar(filas){
+  const out=[], i={};
+  (filas||[]).forEach(x=>{
+    const g=x.pago_grupo; if(!g){ out.push(x); return; }
+    if(i[g]==null){ i[g]=out.length; out.push({...x,_grupo:[x]}); return; }
+    const y=out[i[g]]; y._grupo.push(x); y.monto=Number(y.monto)+Number(x.monto);
+    if(x.monto_cat!=null||y.monto_cat!=null) y.monto_cat=(Number(y.monto_cat)||0)+(Number(x.monto_cat)||0);
+  });
+  out.forEach(y=>{ if(y._grupo) y._grupo.sort((a,b)=>Number(b.monto)-Number(a.monto)); });
+  return out;
+}
+const nPagos=l=>new Set((l||[]).map(x=>x.pago_grupo||x.id)).size;
 function filaMov(x){
   /* las filas de "gastos más grandes" vienen incompletas: no pisan una completa */
-  if(x.created_at || !MOVS.has(String(x.id))) MOVS.set(String(x.id),x);
+  if(x._grupo) x._grupo.forEach(r=>{ if(r.created_at||!MOVS.has(String(r.id))) MOVS.set(String(r.id),r); });
+  else if(x.created_at || !MOVS.has(String(x.id))) MOVS.set(String(x.id),x);
   const signo=entraPlata(x)?'+':'−', clase=entraPlata(x)?'up':'down';
   const nombre=nombreMov(x);
   const d=fechaD(x.fecha);
@@ -3187,8 +3429,14 @@ function filaMov(x){
     ...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
   const titulo = x.nota ? x.nota : nombre;
   const bn=id=>id&&bol(id)?' · '+bol(id).nombre:'';
+  /* un pago con varias carteras: "Billetera + Bancolombia" (y si llegó solo una parte, de cuántas era) */
+  const ctasG = x._grupo ? x._grupo.map(r=>ctaNom(r.cuenta)) : (x.pago_cuentas?x.pago_cuentas.map(ctaNom):null);
+  const faltan = x.pago_n && ctasG && x.pago_n>ctasG.length ? ` (${ctasG.length} de ${x.pago_n} carteras)`
+               : (x.pago_n>1&&!ctasG ? ` · 1 de ${x.pago_n} carteras` : '');
   const donde = x.tipo==='pago_tc' ? `${ctaNom(x.cuenta)} · desde ${ctaNom(x.cuenta_origen)}${bn(x.bolsillo_origen)}`
-              : x.tipo==='traslado' ? '' : ctaNom(x.cuenta)+bn(x.bolsillo);
+              : x.tipo==='traslado' ? ''
+              : ctasG&&ctasG.length>1 ? ctasG.join(' + ')+faltan
+              : ctaNom(x.cuenta)+bn(x.bolsillo)+faltan;
   const marca = x.historico ? ' · 📄 extracto' : '';
   const np=partesDe(x).length;
   /* dividido: "➗ 3 categorías"; y si se buscó una categoría, cuánto le toca a esa */
@@ -3234,12 +3482,13 @@ function pintarMes(){
   document.getElementById('mes-cuenta').textContent=MESL.total?`${MESL.total} movimiento${MESL.total===1?'':'s'}`:'';
   document.getElementById('mes-sum').innerHTML=pillsSumas(MESL.sumas);
   const el=document.getElementById('mes-lista');
-  el.innerHTML = MESL.filas.length ? MESL.filas.map(filaMov).join('')
+  const G=agrupar(MESL.filas);
+  el.innerHTML = G.length ? G.map(filaMov).join('')
     : '<p class="vacio">Todavía no hay movimientos este mes</p>';
   const b=document.getElementById('mes-todos');
   b.style.display = MESL.total>5 ? 'block' : 'none';
   b.textContent = MESL.todos ? 'Ver solo los últimos 5' : `Ver todos los de ${nm} (${MESL.total})`;
-  const u=MESL.filas[0];
+  const u=G[0];
   document.getElementById('nav-movs').textContent = MESL.total
     ? `${MESL.total} en ${nm} · último: ${u.nota||nombreMov(u)} ${entraPlata(u)?'+':'−'}${money(Number(u.monto)).replace('-','')}`
     : `Nada anotado en ${nm} todavía`;
@@ -3398,7 +3647,7 @@ async function pedirResultados(limite,reemplazar,btn){
   const yo=++BUSQ.pide;
   const lista=document.getElementById('res-lista'); lista.classList.add('cargando');
   document.querySelectorAll('#res-mas button').forEach(b=>b.disabled=true); ocupado(btn,true);
-  const r=await rpcMovs({...BUSQ.params,p_limite:limite,p_offset:reemplazar?0:BUSQ.filas.length});
+  const r=await rpcMovs({...BUSQ.params,p_limite:limite,p_offset:reemplazar?0:nPagos(BUSQ.filas)});
   if(yo!==BUSQ.pide) return;                 // llegó una búsqueda más nueva
   lista.classList.remove('cargando');
   document.querySelectorAll('#res-mas button').forEach(b=>ocupado(b,false));
@@ -3407,12 +3656,12 @@ async function pedirResultados(limite,reemplazar,btn){
   BUSQ.total=r.total; BUSQ.sumas=r.sumas;
   pintarResultados();
 }
-function refrescarBusqueda(){ return pedirResultados(Math.max(BUSQ.filas.length,5),true); }
+function refrescarBusqueda(){ return pedirResultados(Math.max(nPagos(BUSQ.filas),5),true); }
 function pintarResultados(){
-  const t=BUSQ.total, n=BUSQ.filas.length;
+  const t=BUSQ.total, n=nPagos(BUSQ.filas);
   document.getElementById('res-cuenta').textContent = t ? `${n<t?`${n} de `:''}${t}` : '';
   document.getElementById('res-sum').innerHTML=pillsSumas(BUSQ.sumas);
-  document.getElementById('res-lista').innerHTML = n ? BUSQ.filas.map(filaMov).join('')
+  document.getElementById('res-lista').innerHTML = n ? agrupar(BUSQ.filas).map(filaMov).join('')
     : '<p class="vacio">No hay movimientos con esos filtros</p>';
   const falta=t-n;
   document.getElementById('res-mas').style.display = falta>0 ? 'grid' : 'none';
@@ -3436,7 +3685,7 @@ function buscarDesdeDatos({categoria=null,tipos=null,cuentas=null}){
   if(DAT.modo==='mes'){ F.fmodo='mes'; F.mes=DAT.m; F.anio=DAT.y; } else { F.fmodo='anio'; F.anio=DAT.y; }
   document.getElementById('f-texto').value=texto;
   pintarFiltroCats(); pintarFechaFiltro(); pintarChipsFiltro();
-  irA('movs'); buscar();
+  irA('movs',{encima:true}); buscar();
 }
 
 /* ================= DESCARGAR EN EXCEL (Ajustes) =================
@@ -3568,6 +3817,10 @@ function planoExcel(x){
     bolsillo:[bn(x.bolsillo_origen),bn(x.bolsillo)].filter(Boolean).join(' → '),
     categoria:x.categoria,nota:x.nota||'',extracto:!!x.historico,cuotas:Number(x.cuotas)||null,
     cuadre:x.categoria==='Ajuste de cuadre',creado:x.created_at};
+  /* una parte de un pago con varias carteras: "1 de 2"; solo la primera cuenta como movimiento */
+  const G=x.pago_grupo&&XL.grupos&&XL.grupos[x.pago_grupo];
+  if(G&&G.ids.length>1){ const i=G.ids.indexOf(x.id);
+    Object.assign(b,{pago:`${i+1} de ${G.n}`,uno:i===0?1:0,total:G.total,cuentasPago:G.cuentas.join(' + ')}); }
   const ps=partesDe(x);
   if(!XL.det || ps.length<2 || !(x.tipo==='gasto'||x.tipo==='ingreso')) return [b];
   const L=ps.map(p=>({categoria:p.categoria,monto:Number(p.monto)||0,nota:p.nota||''}));
@@ -3600,6 +3853,10 @@ async function descargarExcel(todos){
     if(r.error) throw r.error;
     const filas=(r.data&&r.data.filas)||[];
     if(!filas.length){ msgX('No hay movimientos con esos filtros','err'); return; }
+    /* los pagos con varias carteras: qué partes llegaron, cuánto suman y con qué carteras */
+    XL.grupos={};
+    filas.forEach(x=>{ if(!x.pago_grupo) return; const g=XL.grupos[x.pago_grupo]||(XL.grupos[x.pago_grupo]={ids:[],total:0,cuentas:[],n:x.pago_n||0});
+      g.ids.push(x.id); g.total+=Number(x.monto)||0; g.cuentas.push(ctaNom(x.cuenta)); g.n=Math.max(g.n,g.ids.length); });
     const d=p.p_desde||null, h=p.p_hasta||null;
     const plata=((pm&&!pm.error&&pm.data)||[])
       .filter(m=>(!d||m.mes>=d.slice(0,7)+'-01')&&(!h||m.mes<=h))
@@ -3686,6 +3943,7 @@ function pintarCuentas(){
     segBotones(document.getElementById('seg-destino'),opsDe(dest),destino,'destino');
   }
   pintarBolAnotar(conTC);
+  if(typeof PGA!=='undefined') PGA.pintar();
 }
 /* si la cuenta tiene bolsillos: de cuál sale (o a cuál entra) la plata */
 let selBol='', selBolDest='';
@@ -3742,6 +4000,79 @@ document.getElementById('seg-tipo').addEventListener('click',e=>{
   [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
   pintarCuentas(); pintarChips();
 });
+/* ---------- pagar con varias carteras (Anotar) ----------
+   Ej. el pasaje: una parte en efectivo y otra con Bancolombia. La cartera escogida arriba
+   pone lo que falte; las demás, lo que se escriba. Cada parte queda como su propio
+   movimiento (sale de su cartera, con sus billetes si es en efectivo), unidas por
+   pago_grupo: en la lista y en Datos es un solo movimiento. No se mezcla con dividir. */
+const PGA=(()=>{
+  const cont=document.getElementById('pago-a');
+  const P={on:false,otras:[]};                 // otras: [{cuenta, monto}]
+  const r2=n=>Math.round((Number(n)||0)*100)/100;
+  const total=()=>r2(document.getElementById('i-monto').value);
+  const resto=()=>r2(total()-P.otras.reduce((a,o)=>a+r2(o.monto),0));
+  const aplica=()=>V3_OK && ((tipo==='gasto'&&kind!=='tc')||tipo==='ingreso') && !(DIVA&&DIVA.on) && !!selCta && plataAct().length>1;
+  /* las carteras que puede escoger la fila i (ni la de arriba ni las de otras filas) */
+  const libres=i=>plataAct().filter(k=>k.id!==selCta && !P.otras.some((o,j)=>j!==i&&o.cuenta===k.id));
+  let firma=null;
+  function pintar(forzar){
+    const ap=aplica();
+    if(!ap&&P.on){ P.on=false; P.otras=[]; }
+    P.otras.forEach((o,i)=>{ const l=libres(i); if(!l.some(k=>k.id===o.cuenta)) o.cuenta=l[0]?l[0].id:null; });
+    P.otras=P.otras.filter(o=>o.cuenta); if(P.on&&!P.otras.length) P.on=false;
+    const f=[ap,P.on,tipo,selCta,P.otras.map(o=>o.cuenta).join()].join('|');
+    if(!forzar&&f===firma){ totales(); return; }
+    firma=f;
+    if(!ap){ cont.innerHTML=''; return; }
+    const ing=tipo==='ingreso';
+    if(!P.on){ cont.innerHTML=`<button type="button" class="lnk pg-on">${ing?'＋ Recibir una parte en otra cartera':'＋ Pagar una parte con otra cartera'}</button>`; return; }
+    cont.innerHTML=`<div class="div-caja pg-caja">
+      <div class="div-cab"><b>${ing?'Entró a':'Pagado con'} ${P.otras.length+1} carteras</b><button type="button" class="lnk sm pg-off">Quitar</button></div>
+      <div class="pg-prin"><span>${esc(ctaNom(selCta))}<small>${ing?'la de arriba: recibe el resto':'la de arriba: pone el resto'}</small></span><b id="pg-resto"></b></div>
+      ${P.otras.map((o,i)=>`<div class="div-fila pg-fila" data-i="${i}">
+        <select class="pg-cta" aria-label="Cartera ${i+2}">${libres(i).map(k=>`<option value="${esc(k.id)}"${k.id===o.cuenta?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select>
+        <input class="pg-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="Monto"
+          value="${o.monto===''||o.monto==null?'':esc(String(o.monto))}" aria-label="Monto con la cartera ${i+2}">
+        <button type="button" class="div-x" aria-label="Quitar esta cartera">✕</button></div>`).join('')}
+      <div class="div-pie"><button type="button" class="lnk pg-mas"${libres(-1).length?'':' disabled'}>＋ Otra cartera</button>
+        <p class="div-tot">Total: <b id="pg-tot"></b></p></div>
+      <p class="hint-s" style="margin:6px 0 0">Queda como un solo movimiento. Cada parte ${ing?'entra a':'sale de'} su cartera y, si es en efectivo, te pregunto con qué billetes.</p></div>`;
+    totales();
+  }
+  function totales(){
+    const r=document.getElementById('pg-resto'), t=document.getElementById('pg-tot'); if(!r) return;
+    const x=resto(); r.textContent=total()?money(x):'—'; r.className=total()&&x<=0?'down':''; t.textContent=money(total());
+  }
+  const foco=sel=>{ const l=cont.querySelectorAll(sel); if(l.length) l[l.length-1].focus(); };
+  cont.addEventListener('click',e=>{
+    if(e.target.closest('.pg-on')){ const l=libres(0); if(!l.length) return;
+      P.on=true; P.otras=[{cuenta:l[0].id,monto:''}]; pintar(true); if(DIVA) DIVA.repintar(); return foco('.pg-monto'); }
+    if(e.target.closest('.pg-off')){ P.on=false; P.otras=[]; pintar(true); if(DIVA) DIVA.repintar(); return; }
+    if(e.target.closest('.pg-mas')){ const l=libres(-1); if(!l.length) return;
+      P.otras.push({cuenta:l[0].id,monto:''}); pintar(true); return foco('.pg-monto'); }
+    const x=e.target.closest('.div-x');
+    if(x){ P.otras.splice(+x.closest('.pg-fila').dataset.i,1); if(!P.otras.length) P.on=false; pintar(true); if(DIVA&&!P.on) DIVA.repintar(); }
+  });
+  cont.addEventListener('input',e=>{
+    const f=e.target.closest('.pg-fila'); if(f&&e.target.matches('.pg-monto')){ P.otras[+f.dataset.i].monto=e.target.value; totales(); }
+  });
+  cont.addEventListener('change',e=>{
+    const f=e.target.closest('.pg-fila'); if(f&&e.target.matches('.pg-cta')){ P.otras[+f.dataset.i].cuenta=e.target.value; pintar(true); }
+  });
+  return {
+    get on(){ return P.on; },
+    pintar, reset(){ P.on=false; P.otras=[]; pintar(true); },
+    /* {ok, principal, otras:[{cuenta,monto}]} o {ok:false, err} */
+    datos(){
+      if(!P.on) return {ok:true,principal:total(),otras:[]};
+      const j=P.otras.findIndex(o=>!(r2(o.monto)>0));
+      if(j>=0) return {ok:false,err:`Escribe cuánto fue con ${ctaNom(P.otras[j].cuenta)}`};
+      if(!(resto()>0)) return {ok:false,err:`Con las otras carteras ya suma ${money(total()-resto())}: a ${ctaNom(selCta)} no le queda nada. Revisa el monto total.`};
+      return {ok:true,principal:resto(),otras:P.otras.map(o=>({cuenta:o.cuenta,monto:r2(o.monto)}))};
+    }
+  };
+})();
+document.getElementById('i-monto').addEventListener('input',()=>PGA.pintar());
 pintarTipos(); pintarCuentas();
 
 /* ================= COBROS =================
@@ -4428,6 +4759,14 @@ document.getElementById('btn-guardar').addEventListener('click',async()=>{
     if(!c.ok) return mal(c.err);
     Object.assign(fila,c.fila);
   }
+  /* pagado con varias carteras: un movimiento por cartera, todos con el mismo pago_grupo */
+  if(PGA.on&&(tipo==='gasto'||tipo==='ingreso')&&!esTC(fila.cuenta)){
+    const pg=PGA.datos(); if(!pg.ok) return mal(pg.err);
+    const g=nuevoId();
+    const filas=[{...fila,monto:pg.principal,pago_grupo:g},
+      ...pg.otras.map(o=>({tipo,fecha,categoria:fila.categoria,nota,cuenta:o.cuenta,monto:o.monto,pago_grupo:g}))];
+    return billetesEnCadena(filas,0,monto,()=>guardarFilas(filas));
+  }
 
   /* ¿toca contar billetes? (cuando sale de una cuenta en efectivo o entra a una) */
   const sale  = esCaja(fila.cuenta_origen) || (tipo==='gasto'&&esCaja(fila.cuenta));
@@ -4447,6 +4786,38 @@ document.getElementById('btn-guardar').addEventListener('click',async()=>{
   }
   guardarFila(fila,partes);
 });
+const nuevoId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+  :'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+/* un pago con varias carteras: se pregunta por los billetes de cada parte en efectivo, una tras otra */
+function billetesEnCadena(filas,i,total,fin){
+  while(i<filas.length&&!esCaja(filas[i].cuenta)) i++;
+  if(i>=filas.length) return fin();
+  const f=filas[i], g=f.tipo==='gasto';
+  abrirBilletes({modo:f.tipo,dir:g?-1:1,monto:Number(f.monto),caja:f.cuenta,exacto:false,destino:null,
+    titulo:`${g?'Pagas':'Recibes'} ${money(f.monto)} ${g?'con':'en'} ${ctaNom(f.cuenta)}`,
+    sub:`${f.nota||f.categoria||''} · parte ${i+1} de ${filas.length} (en total ${money(total)})`,
+    cb:(b,m,d)=>{ f.billetes=b; f.monedas=m; f.monedas_det=d; setTimeout(()=>billetesEnCadena(filas,i+1,total,fin),REDUCIDO()?0:320); }});
+}
+/* guarda todas las partes de un pago con varias carteras de una sola vez (o todas o ninguna) */
+async function guardarFilas(filas){
+  const btn=document.getElementById('btn-guardar'), msg=document.getElementById('msg');
+  ocupado(btn,true);
+  /* defaultToNull:false → lo que una parte no trae (billetes, monedas…) queda con el valor por defecto de la base */
+  const {error}=await sb.from('movimientos').insert(filas,{defaultToNull:false});
+  ocupado(btn,false);
+  clearTimeout(guardarFila.t);
+  if(error){
+    msg.textContent=/pago_grupo/.test(error.message||'')
+      ? 'Tu base todavía no tiene lo de COLBily 3: corre sql/actualizar.sql en Supabase (no borra nada).'
+      : 'No pudimos guardar el movimiento. Inténtalo de nuevo.';
+    msg.className='msg err'; flash(btn,'fallo'); console.error(error); return; }
+  msg.textContent=`Movimiento guardado, ${filas[0].tipo==='ingreso'?'recibido en':'pagado con'} ${filas.length} carteras`;
+  msg.className='msg ok'; flash(btn,'hecho');
+  INI.movCreado({...filas[0],monto:filas.reduce((a,f)=>a+Number(f.monto),0)});
+  document.getElementById('i-monto').value=''; document.getElementById('i-nota').value=''; CQI.reset(); DIVA.reset(); PGA.reset();
+  guardarFila.t=setTimeout(()=>{msg.textContent='';},2200);
+  cargar();
+}
 /* guarda el movimiento y, si está dividido, sus partes. Si las partes no se pueden
    guardar, el movimiento recién creado se quita: no queda nada a medias. */
 async function guardarFila(fila,partes){
@@ -4466,7 +4837,7 @@ async function guardarFila(fila,partes){
   msg.textContent=partes?`Movimiento guardado, dividido en ${partes.length} categorías`:'Movimiento guardado correctamente';
   msg.className='msg ok'; flash(btn,'hecho');
   INI.movCreado(fila);
-  document.getElementById('i-monto').value=''; document.getElementById('i-nota').value=''; CQI.reset(); DIVA.reset();
+  document.getElementById('i-monto').value=''; document.getElementById('i-nota').value=''; CQI.reset(); DIVA.reset(); PGA.reset();
   guardarFila.t=setTimeout(()=>{msg.textContent='';},2200);
   cargar();
 }
@@ -4484,7 +4855,11 @@ document.getElementById('btn-ajustes').addEventListener('click',async()=>{
       const b=AJB[k.id]||{};
       ops.push(sb.from('billetera_inicial').upsert(
         DEN.map(d=>({cuenta:k.id,denominacion:d,cantidad:b[d]||0,actualizado_en:ahora})),{onConflict:'cuenta,denominacion'}));
-      ops.push(sb.from('saldos_iniciales').upsert({cuenta:k.id,monto:sumaB(b)-sumaCuenta(k.id)}));
+      /* con monedero: también las monedas contadas, y el saldo es billetes + monedas */
+      const gm=guardaMon(k.id), m=AJM[k.id]||{};
+      if(gm) ops.push(sb.from('monedero_inicial').upsert(
+        MON.map(d=>({cuenta:k.id,denominacion:d,cantidad:m[d]||0,actualizado_en:ahora})),{onConflict:'cuenta,denominacion'}));
+      ops.push(sb.from('saldos_iniciales').upsert({cuenta:k.id,monto:sumaB(b)+(gm?sumaB(m):0)-sumaCuenta(k.id)}));
     }else{
       const inp=document.querySelector(`[data-ajs="${CSS.escape(k.id)}"]`);
       if(!inp||inp.value.trim()==='') return;                 // vacío = no se toca
@@ -4614,9 +4989,12 @@ let BM=null;
 /* los billetes contra los que se cuenta: los de esa cuenta en efectivo ahora,
    o los de antes del movimiento que se está editando */
 const W=()=>(BM&&BM.base)||billDe(BM&&BM.caja);
+/* las monedas de esa cuenta (si guarda monedas), o las de antes del movimiento que se edita */
+const MW=()=>(BM&&BM.mbase)||monDe(BM&&BM.caja);
 
 function abrirBilletes(o){
   BM=Object.assign({entra:{},sale:{},mentra:{},msale:{},conMonedas:false,caja:'efectivo',exacto:false},o);
+  BM.gm=!BM.exacto&&guardaMon(BM.caja);              // esta cuenta guarda monedas: entran y salen como los billetes
   autoLlenar();
   document.getElementById('mb-titulo').textContent=BM.titulo;
   document.getElementById('mb-sub').textContent=BM.sub;
@@ -4656,16 +5034,24 @@ function filaB(d,n,max,campo){
       <button data-lado="${campo}" data-d="${d}" data-k="1" ${tope?'disabled':''}>+</button>
     </div></div>`;
 }
-function filaM(d,n,campo){
+function filaM(d,n,campo,max,etq){
+  const tope = max!=null && n>=max;
   return `<div class="brow ${n?'':'cero'}">
     <span class="cwrap">${imgM(d)}</span>
-    <div class="bn"><div class="d">${money(d)}</div><div class="s">moneda · no se guarda</div></div>
+    <div class="bn"><div class="d">${money(d)}</div><div class="s">${etq||'moneda · no se guarda'}</div></div>
     <div class="cnt">
       <button data-lado="${campo}" data-d="${d}" data-k="-1" ${n?'':'disabled'}>−</button>
       <div class="n">${n}</div>
-      <button data-lado="${campo}" data-d="${d}" data-k="1">+</button>
+      <button data-lado="${campo}" data-d="${d}" data-k="1" ${tope?'disabled':''}>+</button>
     </div></div>`;
 }
+/* unas monedas que suman `v` (las de más valor primero): para lo que te devuelven en monedas */
+function monedasDe(v){
+  const r={}; let x=Math.round(v);
+  MON.slice().reverse().forEach(d=>{ const k=Math.floor(x/d); if(k>0){ r[d]=k; x-=k*d; } });
+  return x===0?r:null;
+}
+const textoM=o=>MON.slice().reverse().filter(d=>o&&o[d]).map(d=>`${o[d]} de ${money(d)}`).join(', ');
 const partes=(b,m)=>m?` <small style="opacity:.75">(billetes ${money(b)} + monedas ${money(m)})</small>`:'';
 
 /* de un efectivo a otro: solo billetes, exactos y sin vuelto */
@@ -4705,17 +5091,22 @@ function pintarBM(){
   let h=`<div class="seg dos" style="margin-bottom:4px">
       <button data-mm="0" class="${CM?'':'on'}">Solo billetes</button>
       <button data-mm="1" class="${CM?'on':''}">Billetes y monedas</button></div>`;
-  if(CM) h+=`<p class="hint-s" style="margin:8px 0 0">Las monedas quedan anotadas pero no entran ni salen de la billetera. Aquí no se llena nada solo.</p>`;
+  const GM=BM.gm, etq=GM?'moneda':null;
+  if(CM) h+=`<p class="hint-s" style="margin:8px 0 0">${GM?`Las monedas entran y salen de ${esc(ctaNom(BM.caja))}, como los billetes.`
+    :'Las monedas quedan anotadas pero no entran ni salen de la billetera.'} Aquí no se llena nada solo.</p>`;
 
   /* ---- paso 1: el lado principal ---- */
-  h+=`<div class="paso uno"><div class="tit">${L.p}</div><p class="hint">${CM?L.hm:L.hp}</p>`;
+  h+=`<div class="paso uno"><div class="tit">${L.p}</div><p class="hint">${CM?(GM?L.hm.replace('; las monedas no se guardan',' y también las monedas'):L.hm):L.hp}</p>`;
   if(CM) h+='<div class="subm">Billetes</div>';
   DEN.slice().reverse().forEach(d=>{
     const max = pr==='sale' ? (W()[d]||0) : null;
     if(max===0 && !(BM[pr][d]||0)) return;          // no tengo de ese, no lo muestro
     h+=filaB(d,BM[pr][d]||0,max,pr);
   });
-  if(CM){ h+='<div class="subm">Monedas</div>'; MON.slice().reverse().forEach(d=>{ h+=filaM(d,BM['m'+pr][d]||0,'m'+pr); }); }
+  if(CM){ h+='<div class="subm">Monedas</div>'; MON.slice().reverse().forEach(d=>{
+    const max = GM&&pr==='sale' ? (MW()[d]||0) : null;
+    if(max===0 && !(BM['m'+pr][d]||0)) return;           // no tengo de esa
+    h+=filaM(d,BM['m'+pr][d]||0,'m'+pr,max,etq); }); }
   h+=`<div class="tot ${(CM?totPr>=BM.monto:true)&&totPr?'ok':'mal'}">
         <span>${BM.dir<0?'Entregas':'Te dan'}${partes(prB,prM)}</span><b>${money(totPr)}</b></div>`;
   if((BM.dir<0||CM) && totPr<BM.monto)
@@ -4749,7 +5140,9 @@ function pintarBM(){
     });
     if(CM){
       h+='<div class="subm">Monedas</div>';
-      MON.slice().reverse().forEach(d=>{ if(d<=vuelto||(BM['m'+vu][d]||0)) h+=filaM(d,BM['m'+vu][d]||0,'m'+vu); });
+      MON.slice().reverse().forEach(d=>{ if(d<=vuelto||(BM['m'+vu][d]||0)){
+        const max = GM&&vu==='sale' ? (MW()[d]||0)+(BM.mentra[d]||0) : null;
+        h+=filaM(d,BM['m'+vu][d]||0,'m'+vu,max,etq); } });
       h+=`<div class="tot ${totVu===vuelto?'ok':'mal'}"><span>Vuelto${partes(vuB,vuM)}</span><b>${money(totVu)}</b></div></div>`;
     }else{
       h+=`<div class="tot ${totVu===enB?'ok':'mal'}"><span>En billetes</span><b>${money(totVu)}</b></div></div>`;
@@ -4758,9 +5151,19 @@ function pintarBM(){
 
   /* ---- cuadre ---- */
   let ok;
-  const nueva=sumaB(W())+neto;
+  /* con monedero: el saldo es billetes + monedas; si no, solo billetes */
+  const monAhora=GM?sumaB(MW()):0;
+  const dMon=GM?(CM?sumaB(BM.mentra)-sumaB(BM.msale):Math.max(monedas,0)):0;
+  const nueva=sumaB(W())+neto+monAhora+dMon;
+  BM._det=null;
   if(!CM){
-    if(monedas>0&&monedas<2000)
+    const md=GM&&monedas>0&&monedas<2000?monedasDe(monedas):null;
+    if(md){
+      h+=`<div class="mon">${BM.dir<0?'Te devuelven':'Te dan'} <b>${money(monedas)}</b> en monedas y entran a ${esc(ctaNom(BM.caja))}
+          (${textoM(md)}). Si fueron otras, toca <b>Billetes y monedas</b>.</div>`;
+      BM._det=md;
+    }
+    else if(monedas>0&&monedas<2000)
       h+=`<div class="mon">${BM.dir<0?'Te devuelven':'Te dan'} <b>${money(monedas)}</b> en monedas
           y como no las guardas, se pierden.
           ${BM.dir<0 ? `En la práctica esto te costó <b>${money(BM.monto+monedas)}</b>.`
@@ -4771,7 +5174,7 @@ function pintarBM(){
     else if(monedas<0)
       h+=`<div class="mon">Ojo: estás contando <b>${money(-monedas)}</b> de más.</div>`;
     ok = totPr>0 && monedas>=0 && monedas<2000 && nueva>=0;
-    BM._monedas=Math.max(monedas,0);
+    BM._monedas=GM?0:Math.max(monedas,0);                  // con monedero no se pierde nada
   }else{
     const resto=totPr-BM.monto-totVu;              /* >0 falta decir el vuelto, <0 sobra */
     if(totPr>=BM.monto && resto>0)
@@ -4779,12 +5182,13 @@ function pintarBM(){
     else if(totPr>=BM.monto && resto<0)
       h+=`<div class="mon">Ojo: en el vuelto estás contando <b>${money(-resto)}</b> de más.</div>`;
     ok = totPr>=BM.monto && totPr>0 && resto===0 && nueva>=0;
-    BM._monedas=sumaB(BM.mentra)-sumaB(BM.msale);
+    BM._monedas=GM?0:sumaB(BM.mentra)-sumaB(BM.msale);
   }
 
   /* ---- cómo queda la billetera ---- */
   h+=`<div class="tot ${ok?'ok':'mal'}" style="margin-top:16px">
-        <span>${esc(ctaNom(BM.caja))} queda en${neto?` <small style="opacity:.75">(${neto>0?'+':'−'}${money(Math.abs(neto))})</small>`:''}</span><b>${money(nueva)}</b></div>`;
+        <span>${esc(ctaNom(BM.caja))} queda en${neto+dMon?` <small style="opacity:.75">(${neto+dMon>0?'+':'−'}${money(Math.abs(neto+dMon))})</small>`:''}${
+          GM?`<small style="display:block;opacity:.75">billetes ${money(sumaB(W())+neto)} + monedas ${money(monAhora+dMon)}</small>`:''}</span><b>${money(nueva)}</b></div>`;
   BM._ok=ok;
   document.getElementById('mb-cuerpo').innerHTML=h;
   document.getElementById('mb-ok').disabled=!ok;
@@ -4806,6 +5210,7 @@ document.getElementById('mb-ok').addEventListener('click',()=>{
   const delta={}, det={};
   DEN.forEach(d=>{ const v=(BM.entra[d]||0)-(BM.sale[d]||0); if(v) delta[d]=v; });
   if(BM.conMonedas) MON.forEach(d=>{ const v=(BM.mentra[d]||0)-(BM.msale[d]||0); if(v) det[d]=v; });
+  else if(BM._det) Object.assign(det,BM._det);         // las monedas que te devolvieron (con monedero)
   const cb=BM.cb, mon=BM._monedas;
   cerrar('modal-billetes'); BM=null;
   cb(Object.keys(delta).length?delta:null, mon, Object.keys(det).length?det:null);
@@ -4826,19 +5231,26 @@ function pintarBilletera(c){
   pintarBolsCuenta(c);
   document.getElementById('wb-billetes').style.display = caja?'block':'none';
   if(!caja) return;
-  const B=billDe(c), tot=sumaB(B);
+  const B=billDe(c), gm=guardaMon(c), M=gm?monDe(c):{}, tot=sumaB(B)+sumaB(M);
+  document.getElementById('wb-h').textContent = gm ? 'Billetes y monedas que tengo' : 'Billetes que tengo · no guardo monedas';
+  document.getElementById('wb-total-l').textContent = gm ? `Total (billetes ${money(sumaB(B))} + monedas ${money(sumaB(M))})` : 'Total en billetes';
   document.getElementById('wb-grid').innerHTML=DEN.slice().reverse().map(d=>{
     const n=B[d]||0;
     return `<div class="wcell ${n?'':'nada'}">${imgB(d)}
       <div class="wi"><div class="x">${n} ${n===1?'billete':'billetes'}</div>
         <div class="st">${money(d)}${n?' · '+money(n*d):''}</div></div></div>`;
-  }).join('');
+  }).join('')+(gm?MON.slice().reverse().map(d=>{
+    const n=M[d]||0;
+    return `<div class="wcell ${n?'':'nada'}"><span class="cwrap" style="width:auto">${imgM(d)}</span>
+      <div class="wi"><div class="x">${n} ${n===1?'moneda':'monedas'}</div>
+        <div class="st">${money(d)}${n?' · '+money(n*d):''}</div></div></div>`;
+  }).join(''):'');
   document.getElementById('wb-total').textContent=money(tot);
   const dif=Math.round(saldoDe(c)-tot);
   document.getElementById('wb-aviso').innerHTML = dif===0 ? '' :
-    `<div class="mon">Hay <b>${money(Math.abs(dif))}</b> ${dif>0?'de efectivo sin repartir en billetes':'de más en los billetes'}.
+    `<div class="mon">Hay <b>${money(Math.abs(dif))}</b> ${dif>0?`de efectivo sin repartir en billetes${gm?' y monedas':''}`:`de más en los billetes${gm?' y monedas':''}`}.
       Pasa cuando se anota plata en efectivo sin decir con qué billetes fue.
-      Cuando quieras lo cuadras en <b>Cuadrar saldos</b>, abajo en el inicio.</div>`;
+      Cuando quieras lo cuadras en <b>Más › Cuadrar saldos</b>.</div>`;
 }
 /* los bolsillos de la cuenta: cuánto tiene cada uno y lo que queda sin dividir */
 function pintarBolsCuenta(c){
@@ -4978,19 +5390,28 @@ document.getElementById('bp-ok').addEventListener('click',async()=>{
 });
 
 /* ---------- páginas ---------- */
-const PAGS=['main','cobros','movs','datos','cats','ctas','apariencia','ayuda','estilos','estilo'];
+const PAGS=['main','anotar','movs','mas','cobros','datos','cats','ctas','apariencia','ayuda','estilos','estilo'];
+/* las cuatro del pie son la raíz: cambiar entre ellas no apila historial.
+   Las demás se abren encima (pushState) y "atrás" vuelve a la que las abrió. */
+const RAIZ=['main','anotar','movs','mas'];
+const PIE_DE={cobros:'mas',datos:'mas',cats:'mas',ctas:'mas',ayuda:'mas',apariencia:'main',estilos:'main',estilo:'main'};
+const pieDe=p=>RAIZ.includes(p)?p:(PIE_DE[p]||'main');
 let PAGINA='main';
 const BAJADO={};                    // hasta dónde se había bajado en cada página (para volver a la galería de estilos)
+const prof=()=>(history.state&&history.state.n)||0;      // cuántas páginas hay encima de la pestaña
 /* dir='atras' cuando se vuelve: la página entra por el otro lado. La transición
    es del estilo (--an-page) y es solo CSS: no vuelve a pedir nada ni toca filtros. */
 function mostrar(p,dir){
   if(!PAGS.includes(p)) p='main';
   BAJADO[PAGINA]=window.scrollY;
   PAGINA=p;
-  document.querySelector('.wrap').dataset.dir=dir||'';
+  const w=document.querySelector('.wrap'); w.dataset.dir=dir||''; w.dataset.sub=prof()>0?'1':'';
   document.querySelectorAll('.page').forEach(x=>{ const on=x.id==='page-'+p; x.classList.toggle('on',on); x.classList.toggle('entrando',on); });
   /* las tarjetas entran escalonadas solo al llegar a la página, no cada vez que se repintan */
   clearTimeout(mostrar.t); mostrar.t=setTimeout(()=>document.querySelectorAll('.page.entrando').forEach(x=>x.classList.remove('entrando')),900);
+  const t=pieDe(p);
+  document.querySelectorAll('#pie>[data-pie]').forEach(b=>{ const on=b.dataset.pie===t; b.classList.toggle('on',on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   if(p==='datos') abrirDatos();
   if(p==='cats') cargarCatsUso();
   if(p==='ctas') pintarCtasPag();
@@ -5000,16 +5421,46 @@ function mostrar(p,dir){
   if(p==='estilo') pintarEstilo(true);
   window.scrollTo(0, dir==='atras'&&p==='estilos' ? (BAJADO.estilos||0) : 0);
 }
-function irA(p){ if(p===PAGINA) return; history.pushState({p},'','#'+p); mostrar(p); }
-window.addEventListener('popstate',()=>mostrar(location.hash.replace('#','')||'main','atras'));
+let POP_FIJO=null;                  // una pestaña escogida mientras se deshacía el historial de encima
+const urlDe=p=>p==='main'?location.pathname+location.search:'#'+p;
+/* irA(p): a una pestaña del pie (sin historial) o a una página encima.
+   {encima:true} abre una pestaña como página encima (con ←), ej. Movimientos desde Datos. */
+function irA(p,op){
+  if(!PAGS.includes(p)) p='main';
+  const encima=op&&op.encima;
+  if(p===PAGINA&&!encima){ if(RAIZ.includes(p)) window.scrollTo({top:0,behavior:REDUCIDO()?'auto':'smooth'}); return; }
+  if(RAIZ.includes(p)&&!encima){
+    const n=prof(), dir=RAIZ.indexOf(p)<RAIZ.indexOf(pieDe(PAGINA))?'atras':'';
+    if(n>0){ POP_FIJO=p; history.go(-n); }                 // se quita lo de encima y luego se pone la pestaña
+    else history.replaceState({p,n:0},'',urlDe(p));
+    mostrar(p,dir);
+    return;
+  }
+  history.pushState({p,n:prof()+1},'','#'+p); mostrar(p);
+}
+window.addEventListener('popstate',()=>{
+  if(POP_FIJO){ const p=POP_FIJO; POP_FIJO=null; history.replaceState({p,n:0},'',urlDe(p)); if(PAGINA!==p) mostrar(p); else document.querySelector('.wrap').dataset.sub=''; return; }
+  mostrar(location.hash.replace('#','')||'main','atras');
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ir]'); if(b) irA(b.dataset.ir);
 });
-/* si se entra directo a una página (#movs), "atrás" vuelve al inicio en vez de salir de la app */
+document.getElementById('pie').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pie]'); if(b) irA(b.dataset.pie);
+});
+/* si se entra directo a una página (#datos), "atrás" vuelve a su pestaña en vez de salir de la app */
 document.querySelectorAll('[data-volver]').forEach(b=>b.addEventListener('click',()=>{
-  if(history.state&&history.state.p) history.back();
-  else { history.replaceState(null,'',location.pathname); mostrar('main','atras'); }
+  if(prof()>0) history.back();
+  else { const t=pieDe(PAGINA); history.replaceState({p:t,n:0},'',urlDe(t)); mostrar(t,'atras'); }
 }));
+/* con el teclado abierto (celular) el pie se esconde para no tapar lo que se escribe */
+(()=>{
+  const pie=document.getElementById('pie'), tocar=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  const esCampo=el=>el&&(el.tagName==='TEXTAREA'||el.tagName==='SELECT'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/.test(el.type)));
+  if(!tocar) return;
+  document.addEventListener('focusin',e=>{ if(esCampo(e.target)) pie.classList.add('oculto'); });
+  document.addEventListener('focusout',()=>setTimeout(()=>{ if(!esCampo(document.activeElement)) pie.classList.remove('oculto'); },60));
+})();
 
 /* ---------- abrir / cerrar modales ---------- */
 /* Entran y salen con la animación del estilo (--an-sheet / --an-sheet-out). Al abrir,
@@ -5059,7 +5510,7 @@ document.addEventListener('keydown',e=>{
    Se mide dónde estaba lo escogido antes de que el toque lo cambie y, ya cambiado,
    una ficha igual viaja de un sitio al otro (la forma y la curva son del estilo).
    Solo al tocar: los repintados no la disparan. */
-const PESTANAS='.seg,.cl-tabs,#ay-temas,#chips-cat,#me-cats,.cq-n';
+const PESTANAS='.seg,.cl-tabs,#ay-temas,#chips-cat,#me-cats,.cq-n,.pie';
 document.addEventListener('click',e=>{
   const t=(e.composedPath&&e.composedPath()[0])||e.target; if(!t||!t.closest) return;
   const cont=t.closest(PESTANAS); if(!cont) return;
@@ -5093,12 +5544,24 @@ async function traerMov(id){
   if(data){ data.partes=partesDe(data); delete data.movimiento_partes; if(!data.partes.length) data.partes=null; MOVS.set(String(id),data); }
   return data;
 }
+/* las partes de un pago con varias carteras (frescas de la base) */
+async function partesPago(g){
+  const {data,error}=await sb.from('movimientos').select('*').eq('pago_grupo',g);
+  if(error||!data) return null;
+  data.forEach(r=>MOVS.set(String(r.id),{...(MOVS.get(String(r.id))||{}),...r}));
+  return data.sort((a,b)=>Number(b.monto)-Number(a.monto)||String(a.id).localeCompare(String(b.id)));
+}
+let detGrupo=null;                    // las partes del pago que se está viendo (null = un movimiento normal)
 async function abrirDetalle(id){
-  const x=await traerMov(id); if(!x) return;
+  let x=await traerMov(id); if(!x) return;
+  detGrupo = x.pago_grupo ? await partesPago(x.pago_grupo) : null;
+  if(detGrupo&&detGrupo.length<2) detGrupo=null;
+  if(detGrupo) x=detGrupo.find(r=>r.billetes||r.monedas_det)||detGrupo.find(r=>String(r.id)===String(x.id))||detGrupo[0];
   detId=x.id;
   const entra=entraPlata(x);
   const el=document.getElementById('md-monto');
-  el.textContent=(entra?'+':'−')+money(Number(x.monto)).replace('-','');
+  const montoT=detGrupo?detGrupo.reduce((a,r)=>a+Number(r.monto),0):Number(x.monto);
+  el.textContent=(entra?'+':'−')+money(montoT).replace('-','');
   el.className='m '+(entra?'up':'down');
   document.getElementById('md-tipo').textContent=NOMT[x.tipo]||x.tipo;
 
@@ -5109,13 +5572,17 @@ async function abrirDetalle(id){
   const nc=id=>esc(ctaNom(id))+((cta(id)||{}).borrada?' <span class="eti">en la papelera</span>':'');
   if(x.tipo==='traslado')      filas.push(['De → a',`${nc(x.cuenta_origen)} → ${nc(x.cuenta)}`]);
   else if(x.tipo==='pago_tc')  filas.push(['Tarjeta',nc(x.cuenta)],['Pagada desde',nc(x.cuenta_origen)]);
+  else if(detGrupo)            filas.push([entra?`Entró a ${detGrupo.length} carteras`:`Pagado con ${detGrupo.length} carteras`,
+    `<div class="div-det pg-det">${detGrupo.map(r=>`<div class="dd"><span>${nc(r.cuenta)}${r.bolsillo&&bol(r.bolsillo)?`<small>${esc(bol(r.bolsillo).nombre)}</small>`:''}</span>
+      <b>${money(Number(r.monto))}<button type="button" class="lnk sm" data-editar-parte="${esc(r.id)}">✎</button></b></div>`).join('')}</div>
+      <span style="color:var(--muted);font-size:12px">La fecha, la categoría y la descripción son de todo el pago: si las cambias en una parte, cambian en todas.</span>`]);
   else                         filas.push([esTC(x.cuenta)?'Tarjeta':'Cuenta',nc(x.cuenta)]);
   const nbol=id=>{ const b=bol(id); return b?`${esc(b.icono)} ${esc(b.nombre)}`+(b.borrada?' <span class="eti">en la papelera</span>':''):''; };
   if(x.tipo==='traslado'){
     if(x.bolsillo_origen&&bol(x.bolsillo_origen)) filas.push(['Sale del bolsillo',nbol(x.bolsillo_origen)]);
     if(x.bolsillo&&bol(x.bolsillo)) filas.push(['Entra al bolsillo',nbol(x.bolsillo)]);
   } else if(x.tipo==='pago_tc'){ if(x.bolsillo_origen&&bol(x.bolsillo_origen)) filas.push(['Bolsillo',nbol(x.bolsillo_origen)]); }
-  else if(x.bolsillo&&bol(x.bolsillo)) filas.push(['Bolsillo',nbol(x.bolsillo)]);
+  else if(x.bolsillo&&bol(x.bolsillo)&&!detGrupo) filas.push(['Bolsillo',nbol(x.bolsillo)]);
   const pap=n=>CATS.some(c=>c.nombre===n&&c.borrada_en)?' <span class="eti">en la papelera</span>':'';
   const ps=partesDe(x);
   if(ps.length) filas.push([`Dividido en ${ps.length}`,`<div class="div-det">${ps.map(p=>
@@ -5133,8 +5600,10 @@ async function abrirDetalle(id){
     if(cuantosB(salB)+cuantosB(salM)) filas.push([dosCajas?'Pasaron':(sale?(x.tipo==='gasto'?'Pagaste con':'Entregaste'):'Diste de vuelto'),chipsBM(salB,salM)]);
     if(cuantosB(entB)+cuantosB(entM)) filas.push([sale?'Te devolvieron':'Te pagaron con',chipsBM(entB,entM)]);
     const nb=sumaB(x.billetes);
-    filas.push([esc(ctaNom(caja)), (nb?`<b class="${nb<0?'down':'up'}">${nb<0?'−':'+'}${money(Math.abs(nb))}</b> en billetes`:'no cambió')+
-      (x.monedas_det?'<br><span style="color:var(--muted);font-size:12px">las monedas no se guardan</span>':'')]);
+    filas.push([esc(ctaNom(caja))+(detGrupo?' <span style="font-weight:400">(su parte)</span>':''), (nb?`<b class="${nb<0?'down':'up'}">${nb<0?'−':'+'}${money(Math.abs(nb))}</b> en billetes`:'no cambió')+
+      (x.monedas_det?(Number(x.monedas)===0&&guardaMon(caja)
+        ? `<br><span style="color:var(--muted);font-size:12px">las monedas ${sumaB(x.monedas_det)>=0?'entraron a':'salieron de'} ${esc(ctaNom(caja))}</span>`
+        : '<br><span style="color:var(--muted);font-size:12px">las monedas no se guardan</span>'):'')]);
     if(dosCajas && nb) filas.push([esc(ctaNom(x.cuenta)),`<b class="up">+${money(Math.abs(nb))}</b> en billetes`]);
   }
   if(!x.monedas_det && Number(x.monedas)>0)
@@ -5148,21 +5617,32 @@ async function abrirDetalle(id){
 
   document.getElementById('md-filas').innerHTML=filas.map(([k,v])=>
     `<div class="dl"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  /* un pago con varias carteras se edita parte por parte (el ✎ de cada una) */
+  document.getElementById('md-editar').style.display=detGrupo?'none':'';
+  document.getElementById('md-borrar').textContent=detGrupo?'Eliminar el pago':'Eliminar';
   abrir('modal-detalle');
 }
+document.getElementById('md-filas').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-editar-parte]'); if(!b) return;
+  const x=await traerMov(b.dataset.editarParte); if(!x) return;
+  cerrar('modal-detalle'); abrirEditar(x);
+});
 document.getElementById('md-borrar').addEventListener('click',async()=>{
   const x=await traerMov(detId); if(!x) return;
   const ligados=PAGOS.filter(p=>p.movimiento_id===x.id);
   let aviso=ligados.length>1 ? `¿Borrar este movimiento? Queda como NO pagado en ${listaMeses(ligados.map(q=>q.mes))}.`
           : ligados.length ? '¿Borrar este movimiento? Queda como NO pagado ese mes.' : '¿Borrar este movimiento?';
   if(x.historico) aviso='Este viene de los extractos y sirve para que cuadre el historial. ¿Seguro que lo borras?';
+  const G=detGrupo&&detGrupo[0]&&detGrupo[0].pago_grupo===x.pago_grupo?detGrupo:null;
+  if(G) aviso=`¿Borrar este pago? Se borran sus ${G.length} partes (${G.map(r=>ctaNom(r.cuenta)).join(', ')}) y cada cartera vuelve a como estaba.`;
   if(!confirm(aviso)) return;
   const bb=document.getElementById('md-borrar'); ocupado(bb,true);
   if(ligados.length) await sb.from('pagos_suscripcion').delete().eq('movimiento_id',x.id);
-  const {error}=await sb.from('movimientos').delete().eq('id',x.id);
+  const {error}=G ? await sb.from('movimientos').delete().eq('pago_grupo',x.pago_grupo)
+                  : await sb.from('movimientos').delete().eq('id',x.id);
   ocupado(bb,false);
   if(error){ flash(bb,'fallo'); alert('No se pudo borrar: '+error.message); return; }
-  MOVS.delete(String(x.id));
+  (G||[x]).forEach(r=>MOVS.delete(String(r.id)));
   cerrar('modal-detalle'); cargar();
 });
 document.getElementById('md-editar').addEventListener('click',async()=>{
@@ -5199,6 +5679,16 @@ function baseSin(x,c){
   return b;
 }
 
+/* lo mismo con las monedas (solo si esa cuenta guarda monedas) */
+function monBaseSin(x,c){
+  if(!guardaMon(c)) return null;
+  const b={...monDe(c)}, quita=sg=>Object.entries(x.monedas_det||{}).forEach(([d,n])=>{ b[d]=Math.max((b[d]||0)-sg*Number(n),0); });
+  if(x.monedas_det && cuentaEn(x,c)){
+    if(cajaDe(x)===c) quita(1);
+    else if(x.tipo==='traslado' && x.cuenta===c && esCaja(x.cuenta_origen)) quita(-1);
+  }
+  return b;
+}
 const ED={x:null,tipo:'gasto',kind:'cta',cta:null,tc:null,destino:null,categoria:null};
 const OTRA=['otra','Otra cuenta'];
 /* cuentas en uso + la que tenía el movimiento si está en la papelera (para no cambiarla sin querer) */
@@ -5267,8 +5757,11 @@ function pintarEditar(){
     b.style.display = b.dataset.tipo==='pago_tc'&&!tcs.length ? 'none' : '';
     b.classList.toggle('on',b.dataset.tipo===ED.tipo); });
   document.getElementById('me-tipo').className=segClase(tcs.length?4:3);
+  /* una parte de un pago con varias carteras sigue siendo del mismo tipo y con una cuenta (no tarjeta) */
+  const enGrupo=!!ED.x.pago_grupo, mt=document.getElementById('me-tipo');
+  mt.style.display=enGrupo?'none':''; mt.previousElementSibling.style.display=enGrupo?'none':'';
   /* gasto (o un ingreso que ya era a una tarjeta, como una devolución): cuenta o tarjeta */
-  const puedeTC = tcs.length && (ED.tipo==='gasto' || (ED.tipo==='ingreso' && ED.x.tipo==='ingreso' && esTC(ED.x.cuenta)));
+  const puedeTC = !enGrupo && tcs.length && (ED.tipo==='gasto' || (ED.tipo==='ingreso' && ED.x.tipo==='ingreso' && esTC(ED.x.cuenta)));
   if(!puedeTC) ED.kind='cta';
   if(!tcs.some(o=>o[0]===ED.tc)) ED.tc=(tcs[0]||[null])[0];
   document.getElementById('me-wrap-kind').style.display = puedeTC?'block':'none';
@@ -5342,9 +5835,10 @@ function avisoEditar(){
         msgs.push('Se borran los billetes que tenía anotados, porque ya no cuadran con el cambio.');
     }
   }
+  if(x.pago_grupo) msgs.push('Es una parte de un pago con varias carteras: aquí cambias lo de esta cartera. La fecha, la categoría y la descripción cambian en todas las partes.');
   const lig=PAGOS.filter(p=>p.movimiento_id===x.id);
-  if(lig.length>1) msgs.push(`Es el pago de ${lig.length} meses de un cobro (${listaMeses(lig.map(q=>q.mes))}): si cambias el monto, cada mes queda con lo que tenía.`);
-  else if(lig.length) msgs.push('Es el pago de un cobro: si cambias el monto, el cobro queda con el monto nuevo.');
+  if(lig.length){ const per=PERSONAS.find(q=>q.id===lig[0].persona_id);
+    msgs.push(`Es ${lig.length>1?`el pago de ${lig.length} meses`:'el pago'} de un cobro${per?` (${esc(per.nombre)})`:''}. Cambia lo que quieras: el cobro sigue marcado como pagado y la lista de cobros y la persona quedan iguales.`); }
   el.innerHTML=msgs.map(m=>`<div class="mon" style="margin:0 0 10px">${m}</div>`).join('');
 }
 document.getElementById('me-tipo').addEventListener('click',e=>{
@@ -5403,7 +5897,7 @@ document.getElementById('me-guardar').addEventListener('click',()=>{
         const d=e1[caja], exacto=n.tipo==='traslado' && esCaja(n.cuenta) && esCaja(n.cuenta_origen) && cuentaEn(x,n.cuenta);
         const modo = n.tipo==='gasto'?'gasto':(n.tipo==='ingreso'?'ingreso':(d<0?'sale':'entra'));
         cerrar('modal-editar');
-        abrirBilletes({modo,dir:d<0?-1:1,monto:Math.abs(d),base:baseSin(x,caja),caja,exacto,
+        abrirBilletes({modo,dir:d<0?-1:1,monto:Math.abs(d),base:baseSin(x,caja),mbase:monBaseSin(x,caja),caja,exacto,
           destino:exacto?n.cuenta:null, baseDest:exacto?baseSin(x,n.cuenta):null,
           titulo:`${NOMT[n.tipo]} de ${money(n.monto)}`, sub:(n.nota||n.categoria||'En efectivo')+' · editado',
           cb:(billetes,monedas,det)=>guardarEdicion(x,{...n,billetes,monedas,monedas_det:det}),
@@ -5440,9 +5934,7 @@ async function guardarEdicion(x,n){
     abrir('modal-editar');
     msg.textContent='No se guardó: '+textoError(error||errPartes); msg.className='msg err'; return;
   }
-  const lig=PAGOS.filter(p=>p.movimiento_id===x.id);
-  if(lig.length===1 && Number(lig[0].monto)!==Number(n.monto))
-    await sb.from('pagos_suscripcion').update({monto:n.monto}).eq('id',lig[0].id);
+  /* un movimiento de un cobro se edita solo él: el cobro sigue pagado y con su valor (la lista no cambia) */
   MOVS.set(String(x.id),{...data,cobro_de:x.cobro_de,partes:nuevas.length?nuevas:null});
   cerrar('modal-editar');
   await cargar();
@@ -5477,6 +5969,10 @@ function abrirCobro(pid,meses){
   document.getElementById('mc-lab-fecha').textContent=pago?'¿Qué día lo pagaste?':'¿Qué día te pagó?';
   document.getElementById('mc-msg').textContent='';
   document.getElementById('mc-ok').textContent = meses.length>1 ? `Marcar ${meses.length} meses` : 'Marcar pagado';
+  /* si el valor fue otro: se marca igual y luego se edita el movimiento (el cobro y la persona no cambian) */
+  document.getElementById('mc-hint').innerHTML = pago
+    ? `¿Pagaste otro valor (con intereses, un descuento…)? Márcalo pagado igual y después, en <b>Movimientos</b>, edita ese gasto y cámbiale el valor: el cobro, la persona y la lista no cambian.`
+    : `¿No te pagaron esto exacto (te dieron menos, o de más)? Márcalo pagado igual y después, en <b>Movimientos</b>, edita ese ingreso y cámbiale el valor: el cobro, la persona y la lista no cambian.`;
   pintarCobroModal();
   abrir('modal-cobro');
 }
@@ -5541,22 +6037,24 @@ async function guardarCobro(cuenta,fecha,billetes,monedas,det){
 /* ---------- ajustes: cuánto hay hoy en cada cuenta ---------- */
 let AJB={};                            // {cuenta:{den:cantidad}} lo que se está contando
 const ajFilas=c=>DEN.slice().reverse().map(d=>filaB(d,(AJB[c]||{})[d]||0,null,'aj')).join('');
+const ajMon=c=>MON.slice().reverse().map(d=>filaM(d,(AJM[c]||{})[d]||0,'ajm',null,'moneda')).join('');
 function pintarAjustes(){
   const L=plataAct();
   document.getElementById('aj-cuentas').innerHTML = L.length ? L.map(k=>k.tipo==='efectivo'
-    ? `<div class="aj-cta" data-ajc="${esc(k.id)}"><label>Billetes que hay en ${esc(k.nombre)}</label>
+    ? `<div class="aj-cta" data-ajc="${esc(k.id)}"><label>Billetes ${guardaMon(k.id)?'y monedas ':''}que hay en ${esc(k.nombre)}</label>
         <div class="aj-filas">${ajFilas(k.id)}</div>
-        <div class="wtot"><span class="l">Suman</span><span class="v aj-tot">${money(sumaB(AJB[k.id]))}</span></div></div>`
+        ${guardaMon(k.id)?`<div class="aj-mon">${ajMon(k.id)}</div>`:''}
+        <div class="wtot"><span class="l">Suman</span><span class="v aj-tot">${money(sumaB(AJB[k.id])+(guardaMon(k.id)?sumaB(AJM[k.id]):0))}</span></div></div>`
     : `<div class="aj-cta"><div class="field" style="margin:0"><label for="aj-s-${esc(k.id)}">${esc(k.nombre)} ahora</label>
         <input id="aj-s-${esc(k.id)}" data-ajs="${esc(k.id)}" type="number" inputmode="decimal" value="${Math.round(k.saldo)}"></div></div>`).join('')
     : '<p class="vacio">No hay cuentas</p>';
 }
 document.getElementById('aj-cuentas').addEventListener('click',e=>{
   const b=e.target.closest('[data-d]'), box=e.target.closest('[data-ajc]'); if(!b||!box) return;
-  const c=box.dataset.ajc, o=AJB[c]=AJB[c]||{}, d=b.dataset.d, n=(o[d]||0)+Number(b.dataset.k);
+  const c=box.dataset.ajc, mo=b.dataset.lado==='ajm', T=mo?AJM:AJB, o=T[c]=T[c]||{}, d=b.dataset.d, n=(o[d]||0)+Number(b.dataset.k);
   if(n<=0) delete o[d]; else o[d]=n;
-  box.querySelector('.aj-filas').innerHTML=ajFilas(c);
-  box.querySelector('.aj-tot').textContent=money(sumaB(o));
+  if(mo) box.querySelector('.aj-mon').innerHTML=ajMon(c); else box.querySelector('.aj-filas').innerHTML=ajFilas(c);
+  box.querySelector('.aj-tot').textContent=money(sumaB(AJB[c])+(guardaMon(c)?sumaB(AJM[c]):0));
 });
 
 /* ================= DATOS =================
@@ -6240,9 +6738,24 @@ let INFO=null;                          // colbily_info(): cuántos movimientos 
 async function leerInfo(){
   if(!sb) return null;
   const {data,error}=await sb.rpc('colbily_info');
-  if(!error&&data) INFO=data;
+  if(!error&&data){ INFO=data; avisoV3(); }
   return INFO;
 }
+/* una base de COLBily 2 sin lo nuevo: se avisa en Cartera (sin esto no hay pago con varias carteras, intereses ni monedas) */
+function avisoV3(){
+  const el=document.getElementById('aviso-v3'), falta=INFO&&Number(INFO.version||0)<3;
+  el.hidden=!falta; if(!falta){ el.innerHTML=''; return; }
+  const ref=(()=>{ try{ return new URL(CONX.url).hostname.split('.')[0]; }catch(e){ return ''; } })();
+  el.innerHTML=`<b>Tu base necesita ponerse al día.</b> Para pagar con varias carteras, los intereses automáticos y contar monedas,
+    corre <b>actualizar.sql</b> en el SQL Editor de Supabase. No borra nada; después recarga la app.
+    <div class="row" style="margin:10px 0 0"><button class="cta ghost" type="button" id="v3-copiar">📋 Copiar el SQL</button>
+    <a class="cta ghost" target="_blank" rel="noopener" href="${ref?`https://supabase.com/dashboard/project/${esc(ref)}/sql/new`:'https://supabase.com/dashboard'}">Abrir SQL Editor</a></div>`;
+}
+document.getElementById('aviso-v3').addEventListener('click',async e=>{
+  const b=e.target.closest('#v3-copiar'); if(!b) return;
+  try{ const r=await fetch('sql/actualizar.sql'); if(!r.ok) throw 0; await navigator.clipboard.writeText(await r.text()); b.textContent='Copiado ✓'; }
+  catch(err){ b.textContent='No se pudo copiar'; }
+});
 function progresoExcel(){
   const n=Number(INFO&&INFO.movimientos)||0, f=INFO&&INFO.primer_movimiento;
   const d=f?Math.max(0,Math.floor((Date.now()-fechaD(f))/864e5)):0;
@@ -6315,6 +6828,7 @@ async function sincronizarApariencia(r){
   }
 }
 function pintarApariencia(){
+  pintarMonAjustes();
   AP_LOGO_NUEVO=undefined;
   document.getElementById('ap-app').value=AP.app_nombre;
   document.getElementById('ap-u').value=AP.usuario_nombre;
@@ -6482,6 +6996,9 @@ const PANELES=[
   [['🔁','Traslado Banco → Nequi','hace 2 días','+$80.000','up']]];
 const panelHtml=i=>PANELES[i].map(([ic,t,m,a,c])=>`<div class="mov"><span class="ico">${ic}</span>
   <span class="info"><div class="cat">${t}</div><div class="meta">${m}</div></span><span class="amt ${c}">${a}</span></div>`).join('');
+/* el pie de la vista previa: los mismos íconos del pie de verdad, sin navegar */
+const pieDemoHtml=()=>[...document.querySelectorAll('#pie>[data-pie]')].map((b,i)=>
+  `<button type="button" class="${i?'':'on'}" tabindex="-1">${b.innerHTML}</button>`).join('');
 function previaHtml(e,pid){
   return `<div class="pv" ${attrsHtml(e)} style="${varsHtml(e,pid)}"><div class="lienzo"><div class="pv-in anima entrando">
     <span class="pv-demo">Vista previa · cifras de ejemplo</span>
@@ -6496,6 +7013,8 @@ function previaHtml(e,pid){
     <h2>Movimientos<span class="cuenta-h">pestañas</span></h2>
     <div class="seg" data-pv="tabs"><button type="button" class="on" data-t="0">Gastos</button><button type="button" data-t="1">Ingresos</button><button type="button" data-t="2">Traslados</button></div>
     <div class="card"><div class="pv-panel" data-pv="panel">${panelHtml(0)}</div></div>
+    <h2>El pie<span class="cuenta-h">toca una pestaña</span></h2>
+    <nav class="pie pie-demo" data-pv="pie" aria-label="Pie de ejemplo">${pieDemoHtml()}</nav>
     <h2>Gráfica<button type="button" class="side" data-pv="repetir">repetir ↻</button></h2>
     <div class="card">${barrasHtml(10)}${lineaHtml(e)}</div>
     <h2>Botones</h2>
@@ -6532,6 +7051,8 @@ function alTocarPrevia(ev){
   const est=q('[data-pv="estados"] .chip'); if(est) return pvEstado(r,est.dataset.e);
   if(q('[data-pv="btn"]')){                       // guardar de mentira: espera, confirma y vuelve
     pvEstado(r,'busy'); pvLuego(()=>{ pvEstado(r,'hecho'); pvLuego(()=>pvEstado(r,'normal'),1300); },1300); return; }
+  const pb=q('[data-pv="pie"] button');
+  if(pb){ [...pb.parentElement.children].forEach(x=>{ if(x.tagName==='BUTTON') x.classList.toggle('on',x===pb); }); return; }
   const tab=q('[data-pv="tabs"] button');
   if(tab){
     [...tab.parentElement.children].forEach(x=>x.classList.toggle('on',x===tab));
@@ -6686,13 +7207,13 @@ document.getElementById('em-grid').addEventListener('click',e=>{
    El buscador no distingue tildes ni mayúsculas y resalta lo que encuentra. */
 const uiB=t=>`<span class="ui-b">${t}</span>`, uiG=t=>`<span class="ui-g">${t}</span>`, uiC=(t,on)=>`<span class="ui-c ${on?'on':''}">${t}</span>`;
 const AYUDA=[
- {tema:'Primeros pasos',ico:'🧭',t:'Qué hay en la app y cómo moverse',k:'inicio secciones paginas volver atras navegar',
-  h:`<p>En el <b>inicio</b> ves, de arriba a abajo:</p>
-  <ol><li><b>Tus saldos</b>: una tarjeta por cada cuenta, el <b>Total</b> y un bloque por cada tarjeta de crédito.</li>
-  <li><b>Secciones</b>: Movimientos, Datos, Cobros, Categorías, Cuentas y tarjetas y Ajustes. Cada una abre su página.</li>
-  <li><b>Anotar movimiento</b>: para anotar gastos, ingresos, pagos a la tarjeta y traslados.</li>
-  <li><b>Cuadrar saldos</b>: para dejar los saldos iguales a lo que tienes de verdad.</li></ol>
-  <p>En cualquier página, la flecha ${uiG('←')} (o el botón atrás del celular) te devuelve al inicio. El engrane ${uiG('⚙️')} de arriba abre los <b>Ajustes</b>.</p>`},
+ {tema:'Primeros pasos',ico:'🧭',t:'Qué hay en la app y cómo moverse',k:'inicio pie abajo pestañas cartera anotar movimientos mas secciones paginas volver atras navegar',
+  h:`<p>Abajo siempre está el <b>pie</b> con cuatro pestañas:</p>
+  <ol><li>${uiC('Cartera',1)}: el inicio. Tu saludo, <b>cuánto tienes en efectivo</b>, el saldo de cada cuenta, el <b>Total</b> y tus tarjetas de crédito.</li>
+  <li>${uiC('Anotar')}: para anotar gastos, ingresos, pagos a la tarjeta y traslados.</li>
+  <li>${uiC('Movimientos')}: los de este mes y el buscador.</li>
+  <li>${uiC('Más')}: Datos, Cobros, Categorías, Cuentas y tarjetas, Cómo funciona la app y <b>Cuadrar saldos</b>.</li></ol>
+  <p>Las páginas que abres desde Más tienen la flecha ${uiG('←')} (o el botón atrás del celular) para volver. El engrane ${uiG('⚙️')} de Cartera abre los <b>Ajustes</b>. El pie cambia con el estilo y los colores que escojas.</p>`},
  {tema:'Primeros pasos',ico:'📲',t:'Ponerla en el iPhone como una app',k:'instalar icono pantalla de inicio safari compartir añadir',
   h:`<ol><li>Abre la página en <b>Safari</b>.</li>
   <li>Toca <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li>
@@ -6716,14 +7237,14 @@ const AYUDA=[
   <p>Debajo dice cuándo <b>cortó</b> y cuándo <b>corta</b>. Si tienes compras a cuotas que caen en cortes futuros, sale cuánto suman y la deuda total.</p>
   <p>Lo que pagas cubre primero lo más viejo. Una compra hecha el mismo día del corte cuenta en el corte nuevo. El día de corte se cambia en <b>Cuentas y tarjetas</b>.</p>`},
  {tema:'Inicio',ico:'⚖️',t:'Cuadrar saldos (cuando algo no da)',k:'cuadrar ajustar saldo real banco billetes contar arranque',
-  h:`<p>Abajo del todo en el inicio está <b>Cuadrar saldos</b>. Sirve cuando el banco dice otra cifra o contaste los billetes y no da.</p>
-  <ol><li>Ábrelo: cada cuenta virtual trae una casilla con lo que la app muestra hoy, y cada cuenta en efectivo un contador de billetes.</li>
+  h:`<p>En ${uiC('Más')}, abajo, está <b>Cuadrar saldos</b>. Sirve cuando el banco dice otra cifra o contaste los billetes y no da.</p>
+  <ol><li>Ábrelo: cada cuenta virtual trae una casilla con lo que la app muestra hoy, y cada cuenta en efectivo un contador de billetes (y de monedas, si las cuentas).</li>
   <li>Escribe lo que hay <b>de verdad ahora mismo</b> (o cuenta los billetes con ${uiG('−')} ${uiG('+')}).</li>
   <li>Toca ${uiB('Cuadrar')}.</li></ol>
   <p>No se borra ni se cambia ningún movimiento: la app ajusta el saldo de arranque para que quede mostrando justo lo que escribiste. Una casilla que dejes vacía no se toca.</p>`},
 
  {tema:'Anotar',ico:'🛒',t:'Anotar un gasto',k:'gasto anotar pagar compra cuenta tarjeta categoria monto fecha resumen',
-  h:`<ol><li>En <b>Anotar movimiento</b> deja ${uiC('Gasto',1)}.</li>
+  h:`<ol><li>Abajo toca ${uiC('Anotar',1)} y deja ${uiC('Gasto',1)}.</li>
   <li>En <b>¿Con qué pagaste?</b> escoge ${uiC('💵 Cuenta',1)} o ${uiC('💳 Tarjeta')} y luego cuál.</li>
   <li>Si esa cuenta tiene bolsillos, escoge <b>de qué bolsillo sale</b> (o deja ${uiC('Sin dividir',1)}).</li>
   <li>Toca la <b>categoría</b>, escribe el <b>monto</b>, revisa la <b>fecha</b> y pon un <b>resumen corto</b> (ej. "almuerzo con Juanes").</li>
@@ -6737,6 +7258,14 @@ const AYUDA=[
   <li>Toca ${uiB('Guardar movimiento')}.</li></ol>
   <p>Queda <b>un solo movimiento</b> (un solo pago en tu cuenta), pero en <b>Datos</b>, en el buscador y en el <b>Excel</b> cada parte cuenta en su categoría. En la lista sale como ${uiC('➗ 2 categorías')}.</p>
   <p>Para cambiarlo, ábrelo y toca ${uiB('✎ Editar movimiento')}: puedes cambiar las partes, agregar otras o ${uiG('Quitar división')}. Si mandas una categoría a la papelera, las partes que la usan quedan iguales.</p>`},
+ {tema:'Anotar',ico:'🧩',t:'Pagar con varias carteras (una parte en cada una)',k:'varias carteras dos cuentas parte efectivo bancolombia nequi pasaje bus pagar mitad combinar',
+  h:`<p>Para cuando pagas algo con dos o más cuentas a la vez. Ej.: el pasaje del bus, una parte en efectivo y otra con Bancolombia.</p>
+  <ol><li>Anota el gasto como siempre: la cuenta de arriba, la categoría, el <b>monto total</b> y qué fue.</li>
+  <li>Toca ${uiG('＋ Pagar una parte con otra cartera')}. Escoge la otra cartera y cuánto pusiste con ella (${uiG('＋ Otra cartera')} para una tercera).</li>
+  <li>La cartera de arriba <b>pone el resto</b>: ahí ves cuánto. Toca ${uiB('Guardar movimiento')}. Si una parte es en efectivo, te pregunta con qué billetes.</li></ol>
+  <p>Queda como <b>un solo movimiento</b> en la lista y en Datos (cuenta una vez), pero cada parte sale de su cartera. En el detalle sale <b>Pagado con 2 carteras</b> y cada parte se edita con su ${uiG('✎')}: la fecha, la categoría y la descripción cambian en todas; el monto y la cuenta, solo en esa. ${uiG('Eliminar el pago')} borra todas las partes. En los ingresos es igual (${uiG('＋ Recibir una parte en otra cartera')}).</p>
+  <p>No se mezcla con <b>dividir en categorías</b>: es una cosa o la otra. En el Excel cada parte es una fila (columna <b>Pago</b>, ej. 1 de 2) y solo la primera cuenta como movimiento.</p>
+  <div class="ej">Pasaje de $5.000: Billetera $2.500 + Bancolombia $2.500 → un gasto de $5.000 en Transporte.</div>`},
  {tema:'Anotar',ico:'💵',t:'Anotar un ingreso',k:'ingreso entro plata sueldo nomina cuenta bolsillo',
   h:`<ol><li>Toca ${uiC('Ingreso')}.</li><li>Escoge <b>a dónde entró</b> la plata y, si la cuenta tiene bolsillos, <b>a qué bolsillo</b>.</li>
   <li>Categoría, monto, fecha y resumen, y ${uiB('Guardar movimiento')}.</li></ol>
@@ -6764,10 +7293,18 @@ const AYUDA=[
   <div class="ej">Ej.: pagas $47.000 con un billete de $50.000: te devuelven $3.000 = un billete de $2.000 y $1.000 en moneda. Como las monedas no se guardan, en la práctica te costó $48.000.</div>`},
  {tema:'Billetes',ico:'🪙',t:'Pagar o recibir con monedas',k:'monedas billetes y monedas bus pasaje no se guardan',
   h:`<p>Arriba de la ventana de billetes escoge ${uiC('Billetes y monedas',1)}. Ahí no se llena nada solo: dices uno por uno qué billetes y qué monedas ($50 a $1.000) entregaste y cuáles te devolvieron, y tiene que cuadrar exacto.</p>
-  <p>Las monedas <b>no entran ni salen</b> de la billetera, solo quedan anotadas:</p>
-  <div class="ej">Pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000 → el gasto es de $4.000 pero tus billetes bajan solo $2.000.</div>`},
+  <p>Si <b>no cuentas monedas</b> (lo normal), las monedas no entran ni salen de la billetera, solo quedan anotadas:</p>
+  <div class="ej">Pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000 → el gasto es de $4.000 pero tus billetes bajan solo $2.000.</div>
+  <p>Si activas <b>Contar monedas</b> (ver abajo), las monedas sí entran y salen de esa cuenta, como los billetes.</p>`},
+ {tema:'Billetes',ico:'🥫',t:'Contar monedas (guardarlas como los billetes)',k:'contar monedas guardar monedero alcancia vuelto ajustes cuenta efectivo',
+  h:`<p>En ${uiG('Ajustes › Efectivo')} escoge ${uiC('Sí, contar monedas',1)}. Desde ahí las cuentas en efectivo guardan sus monedas:</p>
+  <ul><li>Las que <b>te devuelven</b> entran a la cuenta (en ${uiC('Solo billetes')} te propone cuáles; si fueron otras, usa ${uiC('Billetes y monedas')}).</li>
+  <li>Puedes <b>pagar con las monedas</b> que tienes: en ${uiC('Billetes y monedas',1)} solo salen las que hay.</li>
+  <li>El saldo de la cuenta es <b>billetes + monedas</b>, y al tocarla ves cuántas tienes de cada una.</li></ul>
+  <p>Cuenta las monedas que tienes hoy en ${uiG('Más › Cuadrar saldos')} o al editar la cuenta (${uiG('Cuentas y tarjetas')}). Ahí mismo una cuenta puede dejar de guardar monedas (${uiC('No guarda monedas')}) sin apagarlo para las demás.</p>
+  <p>Si lo apagas en Ajustes, las monedas dejan de contarse y el saldo baja en lo que valen (te pregunta antes). Tus movimientos no cambian.</p>`},
  {tema:'Billetes',ico:'👛',t:'Ver los billetes que tengo',k:'billetera billetes ver cuantos tengo sin repartir',
-  h:`<p>Toca una cuenta <b>en efectivo</b> arriba en el inicio. Debajo de sus bolsillos salen los billetes que tienes de cada uno y cuánto suman.</p>
+  h:`<p>Toca una cuenta <b>en efectivo</b> en ${uiC('Cartera',1)} (o el resumen <b>En efectivo</b>). Debajo de sus bolsillos salen los billetes que tienes de cada uno (y las monedas, si las cuentas) y cuánto suman.</p>
   <p>Si dice que hay plata <b>sin repartir en billetes</b>, es porque se anotó efectivo sin decir con qué billetes fue. Lo arreglas contando en <b>Cuadrar saldos</b>.</p>`},
 
  {tema:'Bolsillos',ico:'🗂️',t:'Qué son los bolsillos',k:'bolsillos dividir plata sin dividir nequi separar mercado casa ahorro',
@@ -6791,6 +7328,13 @@ const AYUDA=[
   <li>Escoge si es ${uiC('🏦 Virtual')} (banco, Nequi, Daviplata: solo se lleva el saldo) o ${uiC('💵 En efectivo',1)} (se lleva por billetes).</li>
   <li>Nombre, color y con cuánto arranca: el saldo o los billetes que tiene. ${uiB('Guardar')}.</li></ol>
   <p>Sale arriba en el inicio y ya la puedes escoger al anotar.</p>`},
+ {tema:'Cuentas',ico:'📈',t:'Intereses automáticos de una cuenta',k:'intereses rendimientos tasa ea efectiva anual diaria mensual liquidacion nequi bancolombia ahorro rinde',
+  h:`<p>Si tu banco te paga intereses (ej. Bancolombia <b>0,005 % E.A.</b> con liquidación diaria), la app los anota sola para que tu saldo no se descuadre por esos pesitos.</p>
+  <ol><li>En ${uiG('Más › Cuentas y tarjetas')} toca la cuenta (o créala) y escoge ${uiC('📈 Genera intereses',1)}.</li>
+  <li>Escribe la <b>tasa</b> y di si es ${uiC('Diaria')}, ${uiC('Mensual')} o ${uiC('E.A. (anual)',1)}, y si el banco la paga ${uiC('Cada día',1)} o ${uiC('Al final del mes')}.</li>
+  <li><b>Desde</b>: el día desde el que cuenta (hoy, si la acabas de abrir). Toca ${uiB('Guardar')}.</li></ol>
+  <p>Cada día la app calcula con el saldo con que cerró la cuenta el día anterior y lo anota como <b>un ingreso por mes</b> en la categoría <b>Intereses</b> (ej. "Intereses de noviembre 2026"): si el banco paga cada día, ese ingreso va creciendo; si paga al mes, aparece cuando el mes termina.</p>
+  <p>Si <b>borras</b> ese ingreso, ese mes ya no se vuelve a anotar; si le <b>cambias el valor</b> (para que quede igual al extracto), la app ya no lo toca. Las cuentas en efectivo y las tarjetas no generan intereses, y un saldo negativo tampoco.</p>`},
  {tema:'Cuentas',ico:'💳',t:'Crear una tarjeta de crédito',k:'tarjeta nueva credito dia de corte crear',
   h:`<p>En <b>Cuentas y tarjetas</b> toca ${uiG('+ Nueva tarjeta')}, ponle nombre (ej. Nu), el <b>día de corte</b> (1 a 28) y un color. Sale arriba con su corte anterior, actual y total, y la escoges al anotar con ${uiC('💳 Tarjeta')}.</p>`},
  {tema:'Cuentas',ico:'↕️',t:'Renombrar, ordenar y mandar a la papelera',k:'renombrar ordenar subir bajar papelera recuperar cuenta tarjeta codigo atajo',
@@ -6812,7 +7356,8 @@ const AYUDA=[
  {tema:'Movimientos',ico:'✏️',t:'Ver el detalle, editar o borrar un movimiento',k:'detalle editar cambiar borrar eliminar movimiento tipo cuenta categoria monto fecha',
   h:`<p>Toca cualquier movimiento (en Movimientos o en Datos) para ver todo: cuenta, bolsillo, categoría, billetes, cuotas, de qué cobro es…</p>
   <p>${uiG('Editar movimiento')} deja cambiar tipo, cuenta o tarjeta, bolsillo, categoría, monto, fecha y resumen. Si el cambio mueve distinto el efectivo, vuelve a preguntar los billetes.</p>
-  <p>${uiG('Eliminar')} lo borra (te pregunta antes). Si era el pago de un cobro, esa persona queda sin pagar ese mes.</p>`},
+  <p>${uiG('Eliminar')} lo borra (te pregunta antes). Si era el pago de un cobro, esa persona queda sin pagar ese mes.</p>
+  <p>Editar el movimiento de un <b>cobro</b> no cambia el cobro: sigue pagado, con su valor, y la persona y la lista quedan iguales. Un pago con <b>varias carteras</b> se edita parte por parte con el ${uiG('✎')} de cada cartera.</p>`},
 
  {tema:'Datos',ico:'📊',t:'Las gráficas del mes o del año',k:'datos graficas circulo categorias dia a dia semana gastos grandes mes año',
   h:`<p>En <b>Datos</b> escoge ${uiC('Mes',1)} o ${uiC('Año')} y muévete con ${uiG('‹')} ${uiG('›')}. Ves:</p>
@@ -6827,6 +7372,9 @@ const AYUDA=[
   <ol><li>Escoge el mes con ${uiG('‹')} ${uiG('›')}.</li><li>Toca el cuadrito ${uiG('✓')} de la persona que pagó.</li>
   <li>Di <b>a qué cuenta entró</b> (y el bolsillo, si tiene) y <b>qué día</b>. ${uiB('Marcar pagado')}.</li></ol>
   <p>Se anota el ingreso solo. Arriba ves cuántos pagaron y cuánto falta. Si destildas a alguien, se quita el pago <b>y su movimiento</b> (te pregunta antes).</p>`},
+ {tema:'Cobros',ico:'🔧',t:'Te pagó otro valor (más, menos, con intereses)',k:'valor distinto menos mas editar movimiento cobro pagado cambiar monto persona',
+  h:`<p>Marca el cobro como pagado igual (${uiB('Marcar pagado')}). Después, en ${uiC('Movimientos')}, toca ese movimiento, ${uiG('Editar movimiento')} y cámbiale el valor.</p>
+  <p>Así tu plata queda con lo que de verdad entró (o salió), y el cobro <b>sigue marcado como pagado</b>, con su valor de siempre: la persona y la lista no cambian.</p>`},
  {tema:'Cobros',ico:'✖️',t:'Pagó varios meses de una (×n)',k:'varios meses adelantado x2 x3 x6 un solo movimiento',
   h:`<p>Toca ${uiG('×n')} y escoge ${uiG('×2')} ${uiG('×3')} o ${uiG('×6')}. Queda <b>un solo movimiento</b> por el total y cada mes marcado como pagado. Destildar cualquiera de esos meses quita el pago completo.</p>`},
  {tema:'Cobros',ico:'🗓️',t:'Grupos: "Día 1 del mes" y los demás',k:'grupo dia del mes renombrar crear borrar mover persona',
@@ -6889,7 +7437,10 @@ const AYUDA=[
   h:`<p>COLBily personal se llama COLBily y lleva su logo. Si tu empresa tiene licencia, en ${uiG('Ajustes')} escribe tu <b>código Business</b> y toca ${uiB('Activar')}: puedes ponerle a la app tu nombre y tu logo.</p>
   <p>Con ${uiG('Volver a COLBily personal')} la app vuelve a la marca COLBily; tu nombre y tu logo quedan guardados.</p>`},
  {tema:'Ajustes',ico:'🧭',t:'Repetir el tutorial',k:'tutorial recorrido guia ayuda empezar',
-  h:`<p>En ${uiG('Ajustes › Ver el tutorial otra vez')} vuelves a ver el recorrido por cada parte de la app. Puedes salir cuando quieras.</p>`}
+  h:`<p>En ${uiG('Ajustes › Ver el tutorial otra vez')} vuelves a ver el recorrido por cada parte de la app. Puedes salir cuando quieras.</p>`},
+ {tema:'Ajustes',ico:'🆙',t:'Poner tu base al día (COLBily 3)',k:'actualizar base sql actualizar.sql version 3 aviso ponerse al dia supabase',
+  h:`<p>Si en ${uiC('Cartera')} sale <b>Tu base necesita ponerse al día</b>, a tu base le falta lo de COLBily 3 (pagar con varias carteras, intereses y monedas).</p>
+  <ol><li>Toca ${uiG('📋 Copiar el SQL')} y luego ${uiG('Abrir SQL Editor')}.</li><li>Pega todo y toca <b>Run</b>. No borra ni cambia nada de lo que tienes.</li><li>Recarga la app.</li></ol>`}
 ];
 const TEMAS_AY=['Todos',...new Set(AYUDA.map(a=>a.tema))];
 let AY_TEMA='Todos';
@@ -6989,6 +7540,13 @@ function abrirCta(id,tipoNuevo){
   const k=id?cta(id):null;
   const libre=COLORES_CTA.find(c=>!enUso().some(x=>x.color===c))||COLORES_CTA[0];
   MK = k ? {id:k.id,tipo:k.tipo,color:k.color,bill:{}} : {id:null,tipo:tipoNuevo,color:libre,bill:{}};
+  /* intereses (cuentas virtuales) y monedas (en efectivo): como están ahora */
+  const ti=k&&Number(k.interes_tasa)>0;
+  MK.int={on:!!ti,tasa:ti?String(Number(k.interes_tasa)):'',per:(k&&k.interes_periodo)||'anio',liq:(k&&k.interes_liquida)||'diaria',
+          desde:(k&&k.interes_desde)||hoyISO()};
+  MK.int0=JSON.stringify(MK.int);
+  MK.mon={on:k?guardaMon(k.id):CONTAR_MON,cnt:k?{...monDe(k.id)}:{}}; MK.mon0=JSON.stringify(MK.mon);
+  document.getElementById('mk-int-tasa').value=MK.int.tasa; document.getElementById('mk-int-desde').value=MK.int.desde;
   const esT=MK.tipo==='tarjeta';
   document.getElementById('mk-tit').textContent = k ? (esT?'Editar tarjeta':'Editar cuenta') : (esT?'Nueva tarjeta de crédito':'Nueva cuenta o billetera');
   document.getElementById('mk-sub').textContent = k
@@ -7023,7 +7581,51 @@ function pintarCtaModal(){
     document.getElementById('mk-billetes').innerHTML=DEN.slice().reverse().map(d=>filaB(d,MK.bill[d]||0,null,'mk')).join('');
     document.getElementById('mk-total').textContent=money(sumaB(MK.bill));
   }
+  /* intereses: solo las cuentas virtuales (el efectivo y las tarjetas no rinden) */
+  const vInt=V3_OK&&MK.tipo==='virtual';
+  document.getElementById('mk-wrap-int').style.display=vInt?'block':'none';
+  if(vInt){
+    [...document.getElementById('mk-int-on').children].forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===MK.int.on));
+    document.getElementById('mk-int-cfg').style.display=MK.int.on?'block':'none';
+    [...document.getElementById('mk-int-per').children].forEach(b=>b.classList.toggle('on',b.dataset.v===MK.int.per));
+    [...document.getElementById('mk-int-liq').children].forEach(b=>b.classList.toggle('on',b.dataset.v===MK.int.liq));
+    pintarIntHint();
+  }
+  /* monedas: cuentas en efectivo, si en Ajustes se cuentan las monedas */
+  const vMon=V3_OK&&CONTAR_MON&&MK.tipo==='efectivo';
+  document.getElementById('mk-wrap-mon').style.display=vMon?'block':'none';
+  if(vMon){
+    [...document.getElementById('mk-mon-on').children].forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===MK.mon.on));
+    document.getElementById('mk-mon-cfg').style.display=MK.mon.on?'block':'none';
+    document.getElementById('mk-monedas').innerHTML=MON.slice().reverse().map(d=>filaM(d,MK.mon.cnt[d]||0,'mkm',null,'moneda')).join('');
+    document.getElementById('mk-mon-tot').textContent=money(sumaB(MK.mon.cnt));
+  }
 }
+/* cuánto daría al mes con el saldo de hoy, para que se entienda la tasa */
+function pintarIntHint(){
+  const el=document.getElementById('mk-int-hint'), t=Number(MK.int.tasa);
+  if(!(t>0)){ el.textContent='Escribe la tasa que te da el banco (ej. 0,005 % E.A.).'; return; }
+  const rd=tasaDia({interes_tasa:t,interes_periodo:MK.int.per}), base=MK.id?Math.max(saldoDe(MK.id),0):(Number(document.getElementById('mk-saldo').value)||0);
+  const mes=base*(Math.pow(1+rd,30)-1), ea=(Math.pow(1+rd,365)-1)*100;
+  el.innerHTML=`≈ <b>${pct(ea,ea<1?4:2)}% E.A.</b>${base?` · con ${money(base)} serían unos <b>${money(mes)}</b> al mes`:''}. `+
+    `Se anotan solos como un ingreso <b>Intereses de ${MESES_N[new Date().getMonth()]}</b>${MK.int.liq==='diaria'?' que crece cada día':' al final de cada mes'}. Si lo borras o le cambias el valor, la app ya no lo toca.`;
+}
+[['mk-int-on','on'],['mk-int-per','per'],['mk-int-liq','liq']].forEach(([id,k])=>document.getElementById(id).addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]'); if(!b) return;
+  MK.int[k]=k==='on'?b.dataset.v==='1':b.dataset.v; pintarCtaModal();
+}));
+document.getElementById('mk-int-tasa').addEventListener('input',e=>{ MK.int.tasa=e.target.value; pintarIntHint(); });
+document.getElementById('mk-int-desde').addEventListener('input',e=>{ MK.int.desde=e.target.value; });
+document.getElementById('mk-saldo').addEventListener('input',()=>{ if(MK&&MK.int&&MK.int.on) pintarIntHint(); });
+document.getElementById('mk-mon-on').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]'); if(!b) return; MK.mon.on=b.dataset.v==='1'; pintarCtaModal();
+});
+document.getElementById('mk-monedas').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]'); if(!b) return;
+  const d=b.dataset.d, n=(MK.mon.cnt[d]||0)+Number(b.dataset.k);
+  if(n<=0) delete MK.mon.cnt[d]; else MK.mon.cnt[d]=n;
+  pintarCtaModal();
+});
 document.getElementById('mk-tipo').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; MK.tipo=b.dataset.t; pintarCtaModal();
 });
@@ -7052,8 +7654,23 @@ document.getElementById('mk-guardar').addEventListener('click',async()=>{
   const {data,error}=await sb.rpc('guardar_cuenta',{p_id:MK.id,p_nombre:nombre,p_tipo:MK.tipo,p_color:MK.color,
     p_dia_corte:corte, p_saldo:nuevo&&MK.tipo==='virtual'?(Number(document.getElementById('mk-saldo').value)||0):null,
     p_billetes:nuevo&&MK.tipo==='efectivo'?limpiaB(MK.bill):null});
+  if(error){ ocupado(btn,false); return mal(error.message); }
+  const id=nuevo?data:MK.id;
+  /* COLBily 3: intereses (virtual) y monedas (efectivo) */
+  if(V3_OK&&MK.tipo==='virtual'&&JSON.stringify(MK.int)!==MK.int0){
+    const t=Number(MK.int.tasa);
+    if(MK.int.on&&!(t>0&&t<=100)){ ocupado(btn,false); return mal('Escribe la tasa de interés (mayor que 0)'); }
+    const r=await sb.from('cuentas').update(MK.int.on
+      ? {interes_tasa:t,interes_periodo:MK.int.per,interes_liquida:MK.int.liq,interes_desde:MK.int.desde||hoyISO()}
+      : {interes_tasa:null}).eq('id',id);
+    if(r.error){ ocupado(btn,false); return mal('La cuenta se guardó, pero los intereses no: '+textoError(r.error)); }
+    LIQ_DIA=null;                                   // que se calculen ya con la tasa nueva
+  }
+  if(V3_OK&&CONTAR_MON&&MK.tipo==='efectivo'&&(JSON.stringify(MK.mon)!==MK.mon0||(nuevo&&MK.mon.on))){
+    const r=await sb.rpc('guardar_monedas',{p_cuenta:id,p_guarda:MK.mon.on,p_monedas:MK.mon.on?limpiaB(MK.mon.cnt):null});
+    if(r.error){ ocupado(btn,false); return mal('La cuenta se guardó, pero las monedas no: '+textoError(r.error)); }
+  }
   ocupado(btn,false);
-  if(error) return mal(error.message);
   cerrar('modal-cta');
   if(nuevo){ if(MK.tipo==='tarjeta') selTc=data; else selCta=data; }
   cargar();
@@ -7088,12 +7705,13 @@ const CQE=crearCuotas(document.getElementById('me-cuotas'),()=>Number(document.g
 document.getElementById('i-monto').addEventListener('input',()=>CQI.recalc());
 DIVA=crearDivision({cont:document.getElementById('div-a'),chips:document.getElementById('chips-cat'),
   monto:document.getElementById('i-monto'),lab:document.getElementById('lab-monto'),
-  tipo:()=>tipo, cat:()=>categoria, cambio:()=>CQI.recalc(),
+  tipo:()=>tipo, cat:()=>categoria, cambio:()=>{ CQI.recalc(); PGA.pintar(); },
+  permitido:()=>!PGA.on,
   quitada:c=>{ if(c) categoria=c; pintarChips(); }});
 DIVE=crearDivision({cont:document.getElementById('div-e'),chips:document.getElementById('me-cats'),
   monto:document.getElementById('me-monto'),lab:document.getElementById('me-lab-monto'),
   tipo:()=>ED.tipo, cat:()=>ED.categoria, cambio:()=>{ CQE.recalc(); if(ED.x) avisoEditar(); },
-  permitido:()=>!(ED.x&&ED.x.categoria==='Ajuste de cuadre'),
+  permitido:()=>!(ED.x&&(ED.x.categoria==='Ajuste de cuadre'||ED.x.pago_grupo)),
   quitada:c=>{ if(c) ED.categoria=c; pintarEditar(); }});
 mostrar('main');            // la página del enlace (#movs…) se abre cuando la sesión está lista
 
@@ -7229,7 +7847,7 @@ const INI=(()=>{
   /* qué SQL le falta a la base: instalar (vacía), actualizar (COLBily 1) o migrar (la app Finanzas) */
   const SQLS={
     instalar:{f:'instalar.sql',t:'<b>Tu base está vacía.</b> Falta el SQL de instalación: cópialo, ábrelo en el SQL Editor de tu proyecto, pégalo y toca <b>Run</b>. Abajo sale tu <b>código de instalación</b>: cópialo. Luego vuelve y toca Conectar.'},
-    actualizar:{f:'actualizar-a-v2.sql',t:'<b>Tu base es de COLBily 1.</b> Para entrar con tu cuenta segura, corre <b>actualizar-a-v2.sql</b> en el SQL Editor (no borra nada). Abajo sale tu <b>código de instalación</b>: cópialo. Luego vuelve y toca Conectar.'},
+    actualizar:{f:'actualizar.sql',t:'<b>Tu base es de COLBily 1.</b> Para entrar con tu cuenta segura, corre <b>actualizar.sql</b> en el SQL Editor (no borra nada). Abajo sale tu <b>código de instalación</b>: cópialo. Luego vuelve y toca Conectar.'},
     migrar:{f:'migrar-a-colbily.sql',t:'<b>Esta base es de la app Finanzas.</b> Para usarla en COLBily corre <b>migrar-a-colbily.sql</b> en el SQL Editor: no borra ni cambia tus movimientos. Lee antes la guía docs/migrar.md. Luego vuelve y toca Conectar.'}};
   function avisoSql(ref,cual){
     const q=SQLS[cual||'instalar'];
@@ -7386,8 +8004,8 @@ const INI=(()=>{
   function pantallaVieja(){
     caja('entrar',`<h2 class="ini-t">Tu base necesita ponerse al día</h2>
       <p class="tx">Esta versión de COLBily entra con cuenta segura (correo, contraseña y código de 2 pasos) y tu base todavía no lo tiene.</p>
-      <div class="ini-sql"><p>Corre <b>actualizar-a-v2.sql</b> (si tu base es de COLBily) o <b>migrar-a-colbily.sql</b> (si es de la app Finanzas) en el SQL Editor de Supabase. No borran nada. Abajo sale tu código de instalación: cópialo y vuelve.</p>
-        <div class="row"><button class="cta ghost" type="button" id="ini-sql-copiar" data-sql="actualizar-a-v2.sql">📋 SQL de COLBily 1</button>
+      <div class="ini-sql"><p>Corre <b>actualizar.sql</b> (si tu base es de COLBily) o <b>migrar-a-colbily.sql</b> (si es de la app Finanzas) en el SQL Editor de Supabase. No borran nada. Abajo sale tu código de instalación: cópialo y vuelve.</p>
+        <div class="row"><button class="cta ghost" type="button" id="ini-sql-copiar" data-sql="actualizar.sql">📋 SQL de COLBily 1</button>
         <button class="cta ghost" type="button" id="ini-sql-copiar2" data-sql="migrar-a-colbily.sql">📋 SQL de Finanzas</button></div></div>
       <button class="cta" type="button" data-ini-acc="reintentar" style="margin-top:12px">Ya lo corrí</button><p class="msg" id="ini-msg"></p>${pie()}`);
   }
@@ -7689,14 +8307,16 @@ const INI=(()=>{
        tx:'Ponle nombre y el <b>día de corte</b> (el que dice tu extracto). Toca <b>Guardar</b>.'}],
      hecho:p=>NT()>p.b0},
     {id:'movimiento',tit:'Registra tu movimiento',sub:[
-      {sel:()=>abierta('modal-billetes')?'#modal-billetes .sheet':'#anotar',libre:()=>abierta('modal-billetes'),pag:'main',
+      {sel:'#pie [data-pie="anotar"]',tocar:1,listo:()=>PAGINA==='anotar',
+       tx:'Abajo tienes el pie con lo de todos los días: <b>Cartera</b> (tu plata), <b>Anotar</b>, <b>Movimientos</b> y <b>Más</b>. Toca <b>Anotar</b>.'},
+      {sel:()=>abierta('modal-billetes')?'#modal-billetes .sheet':'#anotar',libre:()=>abierta('modal-billetes'),pag:'anotar',
        tx:()=>abierta('modal-billetes')
          ? 'Como fue en efectivo, dinos con qué billetes pagaste y cuáles te devolvieron. Las monedas no entran a la billetera.'
-         : 'Anota un gasto o un ingreso de hoy: escoge el tipo, la cuenta, la categoría, el monto y escribe qué fue (ej. <b>almuerzo</b>). Toca <b>Guardar movimiento</b>.'}],
+         : 'Anota un gasto o un ingreso de hoy: escoge el tipo, la cuenta, la categoría, el monto y escribe qué fue (ej. <b>almuerzo</b>). Toca <b>Guardar movimiento</b>.<span class="ej">¿Pagaste una parte con otra cuenta? Toca <b>＋ Pagar una parte con otra cartera</b>: queda como un solo movimiento.</span>'}],
      hecho:()=>!!ULT},
     {id:'movs',tit:'Tus movimientos',sub:[
-      {sel:'#page-main [data-ir="movs"]',tocar:1,listo:()=>PAGINA==='movs',pag:'main',
-       tx:'Toca <b>Movimientos</b>.'},
+      {sel:'#pie [data-pie="movs"]',tocar:1,listo:()=>PAGINA==='movs',
+       tx:'Toca <b>Movimientos</b> en el pie.'},
       {sel:()=>{ const l=$('mes-lista'); return l&&l.closest('.card'); },ver:1,pag:'movs',
        tx:'Aquí están los movimientos de este mes. Toca cualquiera para ver el detalle, editarlo o borrarlo.'}]},
     {id:'buscar',tit:'Busca un movimiento',sub:[
@@ -7705,11 +8325,13 @@ const INI=(()=>{
       {sel:'#res-wrap',ver:1,pag:'movs',
        tx:'Ahí está. Puedes buscar por fecha (día, mes, año o rango), tipo, cuenta, categoría o descripción, y ver de 5 en 5 o todos.'}]},
     {id:'datos',tit:'Tus datos',sub:[
-      {sel:'#page-main [data-ir="datos"]',tocar:1,listo:()=>PAGINA==='datos',pag:'main',tx:'Toca <b>Datos</b>.'},
+      {sel:'#pie [data-pie="mas"]',tocar:1,listo:()=>PAGINA==='mas',
+       tx:'Toca <b>Más</b> en el pie: ahí están Datos, Cobros, Categorías, Cuentas y Cuadrar.'},
+      {sel:'#page-mas [data-ir="datos"]',tocar:1,listo:()=>PAGINA==='datos',pag:'mas',tx:'Toca <b>Datos</b>.'},
       {sel:()=>[...document.querySelectorAll('#page-datos .card')].find(c=>c.offsetParent&&c.getBoundingClientRect().height>60),ver:1,pag:'datos',
        tx:'Aquí ves en qué se va tu plata: por categoría, día a día, con qué pagas y cómo cambia en el tiempo. Escoge mes o año arriba.'}]},
     {id:'cobro',tit:'Agrega un cobro',omitible:1,base:()=>PERSONAS.length,sub:[
-      {sel:'#page-main [data-ir="cobros"]',tocar:1,listo:()=>PAGINA==='cobros',pag:'main',
+      {sel:'#page-mas [data-ir="cobros"]',tocar:1,listo:()=>PAGINA==='cobros',pag:'mas',
        tx:'¿Alguien te paga cada mes (una suscripción compartida, un préstamo) o tú pagas una deuda? Toca <b>Cobros</b>.'},
       {sel:'#btn-nueva-persona',tocar:1,listo:()=>abierta('modal'),pag:'cobros',
        tx:'Toca <b>+ Agregar persona</b>. Cada mes la marcas como pagada y el ingreso se anota solo.'},
@@ -7717,19 +8339,21 @@ const INI=(()=>{
        tx:'Escribe el nombre, el servicio y cuánto paga. Toca <b>Guardar</b>.'}],
      hecho:p=>PERSONAS.length>p.b0},
     {id:'categoria',tit:'Crea una categoría',omitible:1,base:()=>CATS.length,sub:[
-      {sel:'#page-main [data-ir="cats"]',tocar:1,listo:()=>PAGINA==='cats',pag:'main',tx:'Toca <b>Categorías</b>.'},
+      {sel:'#page-mas [data-ir="cats"]',tocar:1,listo:()=>PAGINA==='cats',pag:'mas',tx:'Toca <b>Categorías</b>.'},
       {sel:'#cat-nueva',tocar:1,listo:()=>abierta('modal-cat'),pag:'cats',tx:'Toca <b>+ Nueva categoría</b>.'},
       {sel:'#modal-cat .sheet',libre:1,req:()=>abierta('modal-cat'),atras:1,
        tx:'Ponle nombre e ícono, y di si es de gasto o de ingreso. Toca <b>Guardar</b>.'}],
      hecho:p=>CATS.length>p.b0},
     {id:'cuadrar',tit:'Ajusta tu plata',sub:[
-      {sel:'#cuadrar',ver:1,pag:'main',prep:()=>{ $('cuadrar').open=true; },
+      {sel:'#cuadrar',ver:1,pag:'mas',prep:()=>{ $('cuadrar').open=true; },
        tx:'<b>Muy importante.</b> Si un día lo que dice el banco o lo que tienes en la mano no es igual a lo que muestra COLBily, aquí escribes lo que hay de verdad y tocas <b>Cuadrar</b>. La app queda mostrando esa cifra sin borrar ni cambiar ningún movimiento.<span class="ej">En las cuentas en efectivo cuentas los billetes que tienes y el saldo queda igual a lo que suman.</span>'}]},
     {id:'efectivo',tit:'Cómo funciona una cuenta en efectivo',sub:[
       {ver:1,pag:'main',tx:'Una cuenta <b>en efectivo</b> se lleva por billetes: COLBily sabe cuántos tienes de $2.000, $5.000, $10.000, $20.000, $50.000 y $100.000. Así el saldo siempre es plata que de verdad puedes armar. Tocando la cuenta ves cuántos hay de cada uno.'},
       {ver:1,tx:'<b>Pagar y recibir las vueltas.</b> Al anotar un gasto en efectivo te pregunta con qué billetes pagaste y te propone la forma más probable. Si sobró, escoges cómo te dieron las vueltas.<span class="ej">Pagas $47.000 con un billete de $50.000 → te devuelven $3.000: un billete de $2.000 y $1.000 en moneda.</span>'},
-      {ver:1,tx:'<b>Las monedas.</b> Las monedas no entran a la billetera: quedan anotadas en el movimiento. Con <b>Billetes y monedas</b> dices una por una lo que entregaste y lo que recibiste, y tiene que cuadrar exacto.<span class="ej">Un pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000: el gasto es de $4.000, pero tus billetes bajan solo $2.000.</span>'},
-      {ver:1,tx:'<b>Entre cuentas en efectivo</b> un traslado pide los billetes exactos que pasaron. Y si un día no cuadra, en <b>Cuadrar saldos</b> cuentas los billetes que tienes de verdad.'}]},
+      {ver:1,tx:'<b>Las monedas.</b> Normalmente las monedas no entran a la billetera: quedan anotadas en el movimiento. Con <b>Billetes y monedas</b> dices una por una lo que entregaste y lo que recibiste, y tiene que cuadrar exacto.<span class="ej">Un pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000: el gasto es de $4.000, pero tus billetes bajan solo $2.000.</span>Si guardas las monedas, en <b>Ajustes › Efectivo</b> activa <b>Contar monedas</b>: entran y salen como los billetes.'},
+      {ver:1,tx:'<b>Entre cuentas en efectivo</b> un traslado pide los billetes exactos que pasaron. Y si un día no cuadra, en <b>Más › Cuadrar saldos</b> cuentas los billetes que tienes de verdad.'}]},
+    {id:'intereses',tit:'Tus cuentas que rinden',sub:[
+      {ver:1,pag:'main',tx:'Si tu banco te paga <b>intereses</b> (ej. 0,005 % E.A.), en <b>Más › Cuentas y tarjetas</b> abre la cuenta y escoge <b>Genera intereses</b>: pones la tasa (diaria, mensual o E.A.) y si el banco la paga cada día o al final del mes.<span class="ej">La app los anota sola como un ingreso "Intereses de este mes", para que tu saldo no se descuadre por esos pesitos.</span>'}]},
     {id:'excel',tit:'Descarga tu Excel',sub:[
       {sel:()=>progresoExcel().ok?'[data-excel="1"]':'#x-bloqueo',ver:1,pag:'apariencia',prep:()=>{ leerInfo().then(pintarBloqueoExcel); },
        tx:()=>progresoExcel().ok
@@ -7737,7 +8361,7 @@ const INI=(()=>{
          : `En Ajustes vas a poder descargar tus movimientos en Excel, con tablas y gráficas. Se desbloquea cuando lleves <b>${EXCEL_MIN.movs} movimientos y ${EXCEL_MIN.dias} días</b> anotando, para que traiga datos que de verdad te sirvan. Te avisamos cuando esté listo.`}]},
     {id:'fin',tit:'¡Listo!',sub:[
       {ver:1,pag:'main',boton:'Empezar a usar COLBily',
-       tx:()=>`Tus cuentas están al día${AP.usuario_nombre?', '+esc(AP.usuario_nombre):''}. Ya puedes usar la app como quieras. Si algo no te queda claro, en <b>Ajustes › Cómo funciona la app</b> está todo explicado, y ahí mismo puedes repetir este recorrido.`}]}
+       tx:()=>`Tus cuentas están al día${AP.usuario_nombre?', '+esc(AP.usuario_nombre):''}. Ya puedes usar la app como quieras. Si algo no te queda claro, en <b>Más › Cómo funciona la app</b> está todo explicado, y en <b>Ajustes</b> puedes repetir este recorrido.`}]}
   ];
   const T={pasos:PASOS,i:0,j:0,b0:0,t0:0,falla:0,activo:false,raf:0,repaso:false};
   const card=$('tour-card');

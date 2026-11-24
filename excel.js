@@ -82,10 +82,13 @@ async function crear(o){
     r.cuenta=limpio(r.cuenta||''); r.desde=limpio(r.desde||''); r.bolsillo=limpio(r.bolsillo||'');
     r.origen=r.extracto?'Extracto':'Anotado';
     /* un movimiento dividido llega como varias filas (una por categoría): solo la primera cuenta como movimiento */
-    r.uno=r.uno===0?0:1; r.parte=limpio(r.parte||'');
+    r.uno=r.uno===0?0:1; r.parte=limpio(r.parte||''); r.pago=limpio(r.pago||'');
     return r;
   });
   const hayDiv=det&&F.some(r=>r.parte);
+  /* un pago con varias carteras llega como una fila por cartera (columna Pago): igual, solo la primera cuenta */
+  const hayPago=F.some(r=>r.pago);
+  const hayUno=hayDiv||hayPago;
   const nMov=F.reduce((a,r)=>a+r.uno,0);
   const hay=t=>F.some(r=>r.tipoL===t);
   const hayG=hay('Gasto'), hayI=hay('Ingreso'), hayP=hay('Pago a tarjeta'), hayT=hay('Traslado');
@@ -100,7 +103,9 @@ async function crear(o){
     ...(hayP||hayT?[{k:'desde',h:'Desde',w:18,v:r=>r.desde}]:[]),
     ...(det&&F.some(r=>r.bolsillo)?[{k:'bolsillo',h:'Bolsillo',w:16,v:r=>r.bolsillo}]:[]),
     ...(det?[{k:'cat',h:'Categoría',w:24,v:r=>r.cat},{k:'nota',h:'Descripción',w:42,v:r=>limpio(r.nota||'')}]:[]),
-    ...(hayDiv?[{k:'parte',h:'Parte',w:9,v:r=>r.parte},{k:'uno',h:'Mov.',w:7,s:S.ent,v:r=>r.uno,n:true}]:[]),
+    ...(hayDiv?[{k:'parte',h:'Parte',w:9,v:r=>r.parte}]:[]),
+    ...(hayPago?[{k:'pago',h:'Pago',w:9,v:r=>r.pago}]:[]),
+    ...(hayUno?[{k:'uno',h:'Mov.',w:7,s:S.ent,v:r=>r.uno,n:true}]:[]),
     {k:'monto',h:'Monto',w:14,s:S.pesos,v:r=>r.monto,n:true},
     ...(det&&F.some(r=>r.cuotas>1)?[{k:'cuotas',h:'Cuotas',w:8,s:S.ent,v:r=>r.cuotas>1?r.cuotas:null,n:true}]:[]),
     ...(F.some(r=>r.extracto)?[{k:'origen',h:'De dónde',w:11,v:r=>r.origen}]:[])
@@ -124,7 +129,7 @@ async function crear(o){
   const filtra=conds=>F.filter(r=>conds.every(c=>cumple(r,c)));
   const SUMA=conds=>({f:`SUMIFS(${M('monto')},${conds.flatMap(pares).join(',')})`,v:filtra(conds).reduce((a,r)=>a+r.monto,0)});
   /* cuántos movimientos: con divididos se suma la columna Mov. (1 en la primera parte, 0 en las demás) */
-  const CUENTA=conds=>hayDiv
+  const CUENTA=conds=>hayUno
     ? {f:`SUMIFS(${M('uno')},${conds.flatMap(pares).join(',')})`,v:filtra(conds).reduce((a,r)=>a+r.uno,0)}
     : {f:`COUNTIFS(${conds.flatMap(pares).join(',')})`,v:filtra(conds).length};
   /* cuántas filas de una categoría (una parte cuenta en su categoría) */
@@ -177,7 +182,9 @@ async function crear(o){
     h.txt(0,2,`Descargado el ${limpio(o.generado||'')} · ${nMov} movimiento${nMov===1?'':'s'}`,S.nota);
     h.txt(0,3,'Las tablas y gráficas salen de la hoja Movimientos: si cambias un monto allá, se actualizan.'+
       (hayCuadre?' Los cuadres de saldo no cuentan como ingreso ni gasto.':'')+
-      (hayDiv?' Un movimiento dividido ocupa una fila por categoría (columna Parte); la columna Mov. vale 1 solo en la primera, para contarlo una vez.':''),S.nota);
+      (hayDiv?' Un movimiento dividido ocupa una fila por categoría (columna Parte).':'')+
+      (hayPago?' Un pago con varias carteras ocupa una fila por cartera (columna Pago).':'')+
+      (hayUno?' La columna Mov. vale 1 solo en la primera fila de cada movimiento, para contarlo una vez.':''),S.nota);
     /* los números grandes */
     const K=[['Ingresos',SUMA([T('Ingreso')]),S.kpiPesos],['Gastos',SUMA([T('Gasto')]),S.kpiPesos]];
     K.push(['Neto (ingresos − gastos)',{f:`${REF(0,6)}-${REF(1,6)}`,v:K[0][1].v-K[1][1].v},S.kpiNeto]);
@@ -185,7 +192,7 @@ async function crear(o){
     if(hayT) K.push(['Traslados',SUMA([T('Traslado')]),S.kpiPesos]);
     if(hayCuadre) K.push(['Cuadres (neto)',{f:`${SUMA([T('Cuadre (sube)')]).f}-${SUMA([T('Cuadre (baja)')]).f}`,
       v:SUMA([T('Cuadre (sube)')]).v-SUMA([T('Cuadre (baja)')]).v},S.kpiNeto]);
-    K.push(['Movimientos',hayDiv?{f:`SUM(${M('uno')})`,v:nMov}:{f:`COUNTA(${M('fecha')})-1`,v:F.length},S.kpiEnt]);
+    K.push(['Movimientos',hayUno?{f:`SUM(${M('uno')})`,v:nMov}:{f:`COUNTA(${M('fecha')})-1`,v:F.length},S.kpiEnt]);
     K.forEach(([l,x,s],i)=>{ h.txt(i,5,l,S.kpiLab); h.fx(i,6,x,s); });
     h.altos[5]=27; h.altos[6]=24;
 
@@ -362,7 +369,7 @@ async function crear(o){
       const tot=r=>r.total!=null?r2(r.total):r.monto;
       F.filter(r=>r.tipoL==='Gasto'&&r.uno).sort((a,b)=>tot(b)-tot(a)||(a.fecha<b.fecha?1:-1)).slice(0,10).forEach((r,i)=>{
         const rr=fila+1+i;
-        h.num(0,rr,serial(r.fecha),S.fecha); h.num(1,rr,tot(r)); h.txt(2,rr,r.np>1?`➗ ${r.np} categorías`:r.cat); h.txt(3,rr,r.cuenta);
+        h.num(0,rr,serial(r.fecha),S.fecha); h.num(1,rr,tot(r)); h.txt(2,rr,r.np>1?`➗ ${r.np} categorías`:r.cat); h.txt(3,rr,limpio(r.cuentasPago||r.cuenta));
         h.txt(4,rr,limpio(r.np>1?(r.notaMov||''):(r.nota||'')));
       });
     }

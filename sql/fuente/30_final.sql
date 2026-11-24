@@ -4,7 +4,7 @@ returns jsonb
 language sql stable set search_path = public as $$
   select jsonb_build_object(
     'app', 'COLBily',
-    'version', 2,
+    'version', 3,
     'cuentas', (select count(*) from cuentas where borrada_en is null),
     'movimientos', (select count(*) from movimientos where not historico),
     'primer_movimiento', (select min(fecha) from movimientos where not historico));
