@@ -26,7 +26,7 @@ Sin esas tres cosas nadie ve ni cambia nada, aunque tenga la llave pública de l
 2. [Instalación: crea tu base de datos y tu cuenta](#2-instalación-crea-tu-base-de-datos-y-tu-cuenta)
 3. [El primer uso: la configuración y el tutorial](#3-el-primer-uso-la-configuración-y-el-tutorial)
 4. [Dónde usar COLBily: colbily.com o tu propio servidor](#4-dónde-usar-colbily-colbilycom-o-tu-propio-servidor)
-5. [Movimientos divididos, varias carteras, intereses y monedas](#5-movimientos-divididos-varias-carteras-intereses-y-monedas)
+5. [Movimientos divididos, varias carteras, préstamos, intereses, monedas y notificaciones](#5-movimientos-divididos-varias-carteras-préstamos-intereses-monedas-y-notificaciones)
 6. [COLBily Business](#6-colbily-business)
 7. [Seguridad](#7-seguridad)
 8. [¿Ya tenías COLBily 1 o la app Finanzas?](#8-ya-tenías-colbily-1-o-la-app-finanzas)
@@ -353,7 +353,7 @@ encabezados de `cloudflare/sitio/_headers`. Ejemplos en
 
 ---
 
-## 5. Movimientos divididos, varias carteras, intereses y monedas
+## 5. Movimientos divididos, varias carteras, préstamos, intereses, monedas y notificaciones
 
 ### Cómo se mueve uno por la app: el pie
 
@@ -457,6 +457,55 @@ efectivo es solo billetes. Si tú sí las guardas, en **Ajustes › Efectivo** e
 ese movimiento en **Movimientos** y cámbiale el valor. Editar el movimiento de un cobro no
 toca el cobro: **sigue pagado, con su valor**, y la persona y la lista quedan iguales.
 
+### Préstamos: quién te debe
+
+En **Más › Préstamos** anotas la plata que le prestas a alguien y cuándo te la devuelve.
+
+1. **＋ Prestar plata**: a quién (te sugiere las personas que ya tienes), cuánto, la fecha y
+   **de dónde salió**. Esa cuenta baja con un gasto en la categoría *Préstamos* (en
+   efectivo, te pregunta con qué billetes).
+2. **Me pagó**: cuánto y **a dónde entró la plata**. Siempre lo pregunta, porque puede ser
+   otra cuenta (le prestaste por Bancolombia y te pagó en efectivo). Entra un ingreso en
+   *Préstamos que me pagan*. Si te paga menos, escoges si **te lo sigue debiendo** o **se lo
+   regalas**.
+3. **A cuotas:** si le compraste algo con la tarjeta a cuotas, escoge la tarjeta al prestar
+   (cuotas y tasa, como una compra). Al pagarte escoges cuántas cuotas te pagó y el valor
+   sale solo, con los intereses.
+
+- Arriba sale **Te deben** en total y por persona, y en **Cartera** el mismo resumen.
+- **Sin mover plata** sirve para anotar algo que ya estaba en tus movimientos.
+- Las **personas** son como las categorías (para escribir rápido): quitarlas no toca nada.
+  Quitar un pago o eliminar un préstamo **no borra sus movimientos**.
+
+### Montos: el punto se pone solo
+
+Escribe solo los números: al pasar de tres cifras aparece el punto de miles (3000 → **3.000**).
+En las cuentas virtuales y las tarjetas puedes poner **centavos** con la coma
+(**1.019.916,64**); si el teclado trae punto, el punto al final se vuelve coma. El efectivo va
+sin centavos. Los saldos y los intereses se ven con sus centavos cuando los hay.
+
+### Notificaciones
+
+En **Ajustes › Notificaciones** activas las notificaciones en cada aparato (en iPhone, con
+COLBily en la pantalla de inicio) y escoges cuáles te llegan, aunque la app esté cerrada:
+
+- **Tus recordatorios**, con una nota (links, números de crédito…): cada mes (del 1 al
+  **último día**), cada semana, cada día o una vez, a la hora que digas. Se pueden **repetir**
+  cada 15 minutos, cada hora, cada 2 horas… hasta que toques **Listo**.
+- **Avisos de la app**: el pago de la tarjeta (días antes de su día límite de pago), cobros y
+  pagos del mes, cuotas y deudas de préstamos, el resumen del mes, anotar y seguridad.
+
+Al tocar una notificación se abre COLBily con el motivo y la nota (cada línea se copia, los
+links se abren). Las manda tu Supabase con la función `colbily-avisos`: instalarla toma dos
+minutos y está explicado en **[docs/notificaciones.md](docs/notificaciones.md)**.
+
+### Cobros que se marcan solos y días del 1 al 31
+
+En **Más › Cobros**, un cobro o un pago puede **⚡ marcarse solo** su día, a su hora, en la
+cuenta que digas (ej. la nómina del 15 a las 8 a. m.). Si un mes fue distinto, editas o
+borras el movimiento y no se vuelve a crear. Los días van del 1 al 31: si el mes es más
+corto, se toma el último (**Último día del mes** siempre es el último).
+
 ---
 
 ## 6. COLBily Business
@@ -522,11 +571,13 @@ No necesitas una base nueva: tus datos se quedan donde están.
 
 | Tu base es de… | Corre en el SQL Editor | Qué hace |
 |---|---|---|
-| **COLBily 2** (ya entras con correo y código de 2 pasos) | [`sql/actualizar.sql`](sql/actualizar.sql) | Agrega lo de COLBily 3: pagar con varias carteras, intereses automáticos y contar monedas. No borra nada. Tu cuenta sigue igual. |
+| **COLBily 4** | [`sql/actualizar.sql`](sql/actualizar.sql) | Agrega las **notificaciones**, los cobros que se marcan solos y los días del 1 al 31 (COLBily 5). No borra nada. Después instala la función de notificaciones: [docs/notificaciones.md](docs/notificaciones.md). |
+| **COLBily 3** | [`sql/actualizar.sql`](sql/actualizar.sql) | Agrega los **préstamos** (COLBily 4) y lo de COLBily 5. No borra nada. Tu cuenta sigue igual. |
+| **COLBily 2** (ya entras con correo y código de 2 pasos) | [`sql/actualizar.sql`](sql/actualizar.sql) | Agrega lo de COLBily 3, 4 y 5: pagar con varias carteras, intereses automáticos, contar monedas, préstamos y notificaciones. No borra nada. Tu cuenta sigue igual. |
 | **COLBily 1** (la instalaste antes de la versión 2) | [`sql/actualizar.sql`](sql/actualizar.sql) | Lo mismo, más los movimientos divididos y la seguridad. |
 | **La app Finanzas** (la original) | [`sql/migrar-a-colbily.sql`](sql/migrar-a-colbily.sql) | Todo lo de arriba más lo que COLBily necesita en la configuración. No borra ni cambia tus movimientos. |
 
-Si tu base es de COLBily 2, la app te avisa en **Cartera** (*Tu base necesita ponerse al
+Si tu base es de COLBily 2, 3 o 4, la app te avisa en **Cartera** (*Tu base necesita ponerse al
 día*) con un botón para copiar el SQL. Al correrlo dice *Esta base ya tiene cuenta dueña*:
 entra como siempre.
 
@@ -542,6 +593,7 @@ que entre solo con la llave pública deja de funcionar (eso es lo que la hace se
 ```
 COLBily/
 ├── index.html              # la app completa (un solo archivo)
+├── sw.js                   # recibe las notificaciones y abre la app al tocarlas
 ├── excel.js                # arma el Excel de "Descargar en Excel" (se baja solo al pedirlo)
 ├── emojis.json             # todos los emojis con nombres en español (se baja solo al pedirlo)
 ├── manifest.webmanifest    # para instalarla como app en Android
@@ -549,19 +601,22 @@ COLBily/
 ├── icons/                  # ícono de la app y favicons
 ├── sql/
 │   ├── instalar.sql        # proyecto NUEVO de Supabase: crea todo y te da el código de instalación
-│   ├── actualizar.sql      # una base de COLBily 1 o 2 → COLBily 3 (sin borrar nada)
-│   ├── migrar-a-colbily.sql# una base de la app Finanzas → COLBily 3 (sin borrar nada)
+│   ├── actualizar.sql      # una base de COLBily 1, 2, 3 o 4 → COLBily 5 (sin borrar nada)
+│   ├── migrar-a-colbily.sql# una base de la app Finanzas → COLBily 5 (sin borrar nada)
 │   └── fuente/             # las piezas con que se arman los tres de arriba
 ├── cloudflare/
 │   ├── sitio/              # carpeta lista para subir (con _headers de seguridad)
 │   ├── sitio.zip           # lo mismo en un .zip
 │   └── worker.js           # la app en un solo archivo para un Worker
+├── supabase/functions/colbily-avisos/
+│   └── index.ts            # la función de Supabase que manda las notificaciones
 ├── herramientas/
 │   ├── empacar.py          # sella la página (CSP y SRI) y arma cloudflare/
 │   └── armar_sql.py        # arma los tres SQL desde sql/fuente/
 └── docs/
     ├── configuracion.md    # cómo está armado el código y cómo se configura
-    ├── migrar.md           # pasar tu base de COLBily 1, 2 o de Finanzas a COLBily 3
+    ├── migrar.md           # pasar tu base de COLBily 1, 2, 3, 4 o de Finanzas a COLBily 5
+    ├── notificaciones.md   # instalar y entender las notificaciones y los cobros automáticos
     └── img/                # logos, colores e imágenes de esta guía
 ```
 
@@ -603,7 +658,7 @@ cuenta nueva con ese código.
 debería tener su propio proyecto de Supabase. Si comparten la cuenta, comparten los datos.
 
 **Corrí el SQL y salió un error.** Revisa que el proyecto sea nuevo y que hayas pegado
-**todo** el archivo (empieza con `-- COLBily 3 · instalación de la base` y termina con el
+**todo** el archivo (empieza con `-- COLBily 5 · instalación de la base` y termina con el
 código de instalación). Si el proyecto ya tenía tablas, crea uno nuevo.
 
 **La app dice "Tu base está vacía".** La llave es correcta pero falta el paso 2.

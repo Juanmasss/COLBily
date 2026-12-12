@@ -24,7 +24,7 @@ SITIO = f'{APP}/cloudflare/sitio'
 #      CONEXIONES_EXTRA = ['https://supabase.midominio.com', 'wss://supabase.midominio.com']
 CONEXIONES_EXTRA = []
 
-ARCH = ['index.html', 'excel.js', 'emojis.json', 'manifest.webmanifest',
+ARCH = ['index.html', 'sw.js', 'excel.js', 'emojis.json', 'manifest.webmanifest',
         'sql/instalar.sql', 'sql/actualizar.sql', 'sql/migrar-a-colbily.sql',
         'icons/icon-512.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
         'icons/favicon-32.png', 'icons/favicon-16.png', 'icons/favicon.ico']
@@ -57,7 +57,7 @@ def sellar():
     conex = ' '.join(['https://*.supabase.co', 'wss://*.supabase.co'] + CONEXIONES_EXTRA)
     csp = ("default-src 'self'; script-src 'self' " + hs + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
            "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' " + conex + "; "
-           "manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; "
+           "manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; "
            "form-action 'none'")
     h, n = re.subn(r'(<meta http-equiv="Content-Security-Policy" id="csp" content=")[^"]*(">)',
                    lambda m: m.group(1) + csp + m.group(2), h)
@@ -103,7 +103,7 @@ def armar(csp):
     H = encabezados(csp)
     # Cloudflare Pages: los encabezados de seguridad para todo, y caché larga para vendor/ (tienen versión y SRI)
     hdr = ('/*\n' + ''.join(f'  {k}: {v}\n' for k, v in H.items()) +
-           '/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n'
+           '/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n'
            '/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n')
     open(f'{SITIO}/_headers', 'w', encoding='utf-8').write(hdr)
     # el mismo, en la raíz: lo usa el Worker conectado a GitHub (wrangler.jsonc + .assetsignore)
@@ -119,7 +119,7 @@ def armar(csp):
         else: fs['/' + a] = {'t': TIPOS[ext], 'd': raw.decode('utf-8')}
     w = '''/* COLBily · Toda tu plata en un solo lugar.
    Worker de Cloudflare de un solo archivo: trae la app completa adentro
-   (index.html, excel.js, librerías, emojis, íconos y los SQL).
+   (index.html, sw.js, excel.js, librerías, emojis, íconos y los SQL).
    Cómo subirlo: Cloudflare › Workers & Pages › Create › Worker › Edit code,
    borra lo que trae, pega TODO este archivo y toca Deploy.
    No guarda datos ni llaves: cada persona conecta su propio Supabase desde la app.
@@ -142,7 +142,7 @@ export default {
     return new Response(request.method === 'HEAD' ? null : cuerpo, { headers: {
       ...SEGURIDAD,
       'content-type': f.t,
-      'cache-control': ruta === '/index.html' ? 'no-cache'
+      'cache-control': (ruta === '/index.html' || ruta === '/sw.js') ? 'no-cache'
         : ruta.startsWith('/vendor/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'
     } });
   }

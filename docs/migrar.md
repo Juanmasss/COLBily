@@ -1,16 +1,19 @@
-# Pasar tu base a COLBily 3
+# Pasar tu base a COLBily 5
 
 Para quien ya tiene datos: una base de **COLBily 2**, **COLBily 1** o de la app **Finanzas**
 (la original).
 
-## Si ya tienes COLBily 2
+## Si ya tienes COLBily 2, 3 o 4
 
 Es corto: en Supabase › *SQL Editor › New query* pega **todo**
 [`sql/actualizar.sql`](../sql/actualizar.sql) y toca **Run**. Al final dice *Esta base ya
 tiene cuenta dueña*: recarga COLBily y entra como siempre. (La app te avisa en Cartera
 cuando le falta, con un botón para copiar el SQL.)
 
-Agrega pagar con varias carteras, los intereses automáticos y contar monedas. No borra ni
+Agrega las notificaciones, los cobros que se marcan solos y los días del 1 al 31 (y, si venías
+de antes, los préstamos, pagar con varias carteras, los intereses automáticos y contar
+monedas). Para que lleguen las notificaciones, después instala la función de Supabase:
+[notificaciones.md](notificaciones.md). No borra ni
 cambia movimientos, cuentas, saldos, billetes ni cobros, y tu cuenta y tu código de 2 pasos
 siguen iguales. Se probó con una base de COLBily 2 de 570 movimientos: tablas, saldos y todos
 los resultados de Datos, categorías y buscador dieron idénticos antes y después.

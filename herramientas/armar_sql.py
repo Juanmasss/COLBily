@@ -2,8 +2,8 @@
 """COLBily · arma los tres SQL de sql/ a partir de las piezas de sql/fuente/.
    Uso:  python herramientas/armar_sql.py
    Si cambias algo de la base, cámbialo en la pieza que toca (sql/fuente/) y corre esto:
-   sql/instalar.sql          proyecto nuevo de Supabase (base en blanco + divididos + v3 + seguridad)
-   sql/actualizar.sql        una base de COLBily 1 o 2 que ya tiene datos (la deja en COLBily 3)
+   sql/instalar.sql          proyecto nuevo de Supabase (base en blanco + divididos + v3 + préstamos + avisos + seguridad)
+   sql/actualizar.sql        una base de COLBily 1, 2, 3 o 4 que ya tiene datos (la deja en COLBily 5)
    sql/migrar-a-colbily.sql  una base de "Finanzas" (la app original) que pasa a COLBily sin perder nada
 """
 import pathlib, sys
@@ -15,11 +15,11 @@ leer = lambda n: (AQUI / n).read_text(encoding='utf-8')
 base = leer('00_base_v1.sql').replace('\r\n', '\n')
 div, v3, seg, fin, marca = (leer('10_divididos.sql'), leer('15_v3.sql'), leer('20_seguridad.sql'),
                             leer('30_final.sql'), leer('05_marca.sql'))
-div = div + '\n' + v3          # lo de COLBily 3 va siempre después de los divididos (reemplaza algunas funciones)
+div = div + '\n' + v3 + '\n' + leer('16_prestamos.sql') + '\n' + leer('17_avisos.sql')   # COLBily 3, 4 y 5 van después de los divididos (reemplazan algunas funciones)
 
 # ---------- instalar.sql ----------
 CAB_INSTALAR = """-- =====================================================================
---  COLBily 3 · instalación de la base (Supabase)
+--  COLBily 5 · instalación de la base (Supabase)
 --  Toda tu plata en un solo lugar.
 --
 --  Cómo se usa:
@@ -53,19 +53,21 @@ instalar = CAB_INSTALAR + '\n' + cuerpo + '\n' + div + '\n' + seg + '\n' + fin
 
 # ---------- actualizar.sql ----------
 CAB_ACT = """-- =====================================================================
---  COLBily · actualizar una base de COLBily 1 o 2 a COLBily 3
+--  COLBily · actualizar una base de COLBily 1, 2, 3 o 4 a COLBily 5
 --  Para quien ya instaló COLBily antes y tiene datos. NO borra nada.
 --  Agrega (lo que le falte a tu base):
 --    · movimientos divididos en varias categorías            (COLBily 2)
 --    · inicio de sesión con correo, contraseña y 2 pasos      (COLBily 2)
 --    · un pago con varias carteras, intereses automáticos
 --      de las cuentas que rinden y contar monedas             (COLBily 3)
+--    · préstamos: a quién le prestaste y cuánto te debe       (COLBily 4)
+--    · días del 1 al 31, cobros automáticos y notificaciones  (COLBily 5)
 --
 --  Cómo se usa:
 --    1. Supabase › SQL Editor › New query: pega TODO este archivo y toca Run.
 --    2. Si tu base era de COLBily 1: abajo, en Results, sale TU CÓDIGO DE
 --       INSTALACIÓN. Cópialo y crea tu cuenta en COLBily con él.
---       Si ya tenías COLBily 2: dice que la base ya tiene cuenta. Entra como siempre.
+--       Si ya tenías COLBily 2, 3 o 4: dice que la base ya tiene cuenta. Entra como siempre.
 --  Se puede correr varias veces.
 -- =====================================================================
 do $$
@@ -80,7 +82,7 @@ actualizar = CAB_ACT + '\n' + div + '\n' + seg + '\n' + fin
 
 # ---------- migrar-a-colbily.sql ----------
 CAB_MIG = """-- =====================================================================
---  COLBily · pasar una base de la app "Finanzas" (la original) a COLBily 3
+--  COLBily · pasar una base de la app "Finanzas" (la original) a COLBily 5
 --  NO borra ni cambia tus movimientos, cuentas, categorías, bolsillos ni cobros.
 --  Lee primero docs/migrar.md: después de correrlo, la app vieja y cualquier
 --  atajo que use la llave pública dejan de entrar (eso es justo lo que lo

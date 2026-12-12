@@ -50,6 +50,9 @@ Dentro de `index.html` el código está por bloques, cada uno con un título as�
 | `páginas` | `PAGS`, `RAIZ` (las cuatro del pie: `main`, `anotar`, `movs`, `mas`), `PIE_DE` (a qué pestaña pertenece cada página), `mostrar()` e `irA()`. Ver la sección 7. |
 | `DIVIDIR UN MOVIMIENTO…` | `crearDivision()` (el editor de partes, se usa en Anotar y en Editar) y `partesDe()`. |
 | `pagar con varias carteras` | `PGA` (el editor de Anotar), `billetesEnCadena()`, `guardarFilas()`, `agrupar()` (une las partes en la lista) y `partesPago()` (el detalle). |
+| `PRÉSTAMOS` | `pTotal()`, `pSaldo()`, `deudores()`, `pintarPrestamos()`, `abrirPrestamo()` / `guardarPrestamo()`, `abrirPPago()` / `guardarPPago()`, `abrirPDet()`, `pintarTeDeben()` (Cartera). |
+| `COLBily 5` | Días: `diaEn()`, `opcionesDia()`, `diaTxt()`. Cobros automáticos: `autoDe()`, `pintarAutoPersona()`, `autoSiToca()`. Notificaciones: `pushIniciar()`, `activarPush()`, `probarPush()`, `funcionAvisos()`, `pintarAvisos()`, `abrirAviso()`, `verAviso()`, `avisoDeURL()`, `pintarAvPend()` (Cartera). |
+| `montos en pesos` | `pesoCampo()` (los `<input class="pesos">`, con `data-dec="1"` para centavos), `pesoTexto()`, `pesoLimpio()`, `pesoDec()` y `money()` con centavos. |
 | `intereses` / `monedas` | `liquidarSiToca()`, `tasaDia()`, `guardaMon()`, `monDe()`, `pintarMonAjustes()`; en el modal de billetes, `BM.gm` y `MW()`. |
 | `ARRANQUE` (al final) | Sin base: la bienvenida. Con base: primero `INI.sesion()`; cuando hay sesión de 2 pasos, `cargar()`. |
 
@@ -131,6 +134,8 @@ con `python herramientas/armar_sql.py` a partir de:
 | `00_base_v1.sql` | Todas las tablas y funciones de la app (la base de Finanzas) y la parte *BASE EN BLANCO* de COLBily (categorías generales, marca, tutorial). | instalar |
 | `05_marca.sql` | Solo las columnas de configuración que COLBily necesita, **sin borrar nada**. | migrar |
 | `10_divididos.sql` | Tabla `movimiento_partes`, vista `v_lineas`, `guardar_partes()` y las funciones de categorías, Datos y buscador que cuentan por partes. | los tres |
+| `16_prestamos.sql` | COLBily 4: `prestamo_personas`, `prestamos`, `prestamo_pagos` y `prestamos_estado()`. | los tres |
+| `17_avisos.sql` | COLBily 5: días 1–31 (`colbily_dia_en()`), cobros automáticos (`personas.auto_*`, `cobro_auto_hechos`, `cobros_auto_ejecutar()`), `cuentas.dia_pago`, notificaciones (`avisos`, `aviso_envios`, `push_suscripciones`, `avisos_revisar()`, `avisos_tomar()`, `colbily_privado.push`, `colbily_privado.tic()` con `pg_cron`/`pg_net`). | los tres |
 | `15_v3.sql` | COLBily 3: `movimientos.pago_grupo` (pago con varias carteras) y las versiones de `datos_periodo`, `buscar_movimientos`, `usos_categoria` y `gastos_por_categoria` que lo cuentan una vez; los intereses (`cuentas.interes_*`, `intereses_liq`, `liquidar_intereses()`); las monedas (`config.contar_monedas`, `cuentas.guarda_monedas`, `monedero_inicial`, `monederos()`, `guardar_monedas()`, `contar_monedas()`). | los tres |
 | `20_seguridad.sql` | El dueño, el código de instalación, las reglas RLS, los permisos y las herramientas de recuperación. | los tres |
 | `30_final.sql` | `colbily_info()` y la línea final que muestra el código de instalación. | los tres |
@@ -265,6 +270,50 @@ con sesión ──▶ getUser() la confirma con Supabase ──▶ aal2: app · 
 - `guardar_monedas(cuenta, guarda, monedas)` y `contar_monedas(on)` ajustan
   `saldos_iniciales` en lo que valen las monedas al prender o apagar, para que el saldo siga
   siendo lo que hay en la mano.
+
+## 7f. Préstamos
+
+- `prestamo_personas`: los nombres (como las categorías, se borran con `borrada_en`; quitar
+  una persona no toca nada). `prestamos.persona` guarda el nombre por si se borra.
+- `prestamos`: monto, fecha, cuenta y `movimiento_id` (el gasto *Préstamos* que la sacó; null si
+  fue "sin mover plata"). A cuotas: `cuotas`, `cuota_valor`, `tasa_mensual` (los de la compra).
+  `perdonado` = lo que se le regaló.
+- `prestamo_pagos`: monto, fecha, `cuotas` pagadas, cuenta y `movimiento_id` (el ingreso
+  *Préstamos que me pagan*).
+- Lo que debe = (cuotas × cuota si hay intereses, si no el monto) − pagos − perdonado
+  (`prestamos_estado()` y `pSaldo()` en la app).
+- Todo con `on delete set null` hacia `movimientos`: borrar un movimiento no borra el
+  préstamo, y borrar un préstamo (o un pago) no borra sus movimientos.
+
+## 7g. Montos en pesos
+
+- `<input class="pesos">` muestra el punto de miles mientras se escribe; con `data-dec="1"`
+  deja dos decimales con coma. Un `MutationObserver` prepara los campos que se crean después.
+- Por dentro, `.value` devuelve el número sin formato (`"1019916.64"`) y acepta números al
+  escribirlo, así que el resto del código no cambió.
+- `pesoDec(campo, sí/no)` prende o apaga los centavos (Anotar y Editar: solo si no es efectivo).
+- `money()` muestra centavos solo cuando los hay: `$1.019.916,64`, `$3.000`.
+
+## 7h. Notificaciones y cobros automáticos
+
+Todo está en **[notificaciones.md](notificaciones.md)**. En corto:
+
+- La base decide qué avisar: `avisos_revisar()` (cada 5 minutos con `pg_cron`, desde
+  `colbily_privado.tic()`) deja filas en `aviso_envios` con `pendiente = true`. Cada fila es
+  una vez de un aviso (`clave`: la fecha, el mes, la cuota…); `avisos_tocar()` la repite cada
+  `repetir_min` hasta `listo_en`.
+- Si hay pendientes, `tic()` llama con `pg_net` a la Edge Function `colbily-avisos`
+  (`supabase/functions/colbily-avisos/index.ts`) con el secreto de `colbily_privado.push`;
+  la función toma los pendientes (`avisos_tomar()`) y los manda con Web Push a cada fila de
+  `push_suscripciones`. Las llaves VAPID las crea la función (acción `activar`, solo la cuenta
+  dueña con 2 pasos) y quedan en `colbily_privado.push`.
+- `sw.js` (service worker) muestra la notificación y al tocarla abre `./?aviso=<id>`;
+  `avisoDeURL()` abre `verAviso()`. La CSP tiene `worker-src 'self'` por eso.
+- `cobros_auto_ejecutar()` marca los cobros con `auto_cuenta`: crea el movimiento y el
+  `pagos_suscripcion` y deja la marca en `cobro_auto_hechos` (por eso borrar el movimiento no
+  lo vuelve a crear). La app la llama al cargar por si la base no tiene cron.
+- Las funciones del servidor (`avisos_revisar`, `avisos_tomar`, `avisos_llaves`,
+  `avisos_guardar_llaves`) revisan `avisos_es_servidor()`: solo `postgres` o `service_role`.
 
 <a id="publicar-en-otro-servidor"></a>
 ## 8. Publicar en otro servidor

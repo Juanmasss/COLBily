@@ -20,3 +20,6 @@ cloudflare/
 
 # las piezas de la base (la app solo ofrece los tres SQL completos de sql/)
 sql/fuente/
+
+# la función de Supabase que manda las notificaciones (se instala en Supabase, no aquí)
+supabase/

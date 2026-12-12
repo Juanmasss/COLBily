@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
      scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
-<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-mXHXdp5oANVH7lNPi44AwgcM+e08gxXJJ9pR29hNInE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-22JGaUDWzepsV65Uvcz2o1LmZM0A4aM53zFX3OGBCsA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
@@ -530,6 +530,59 @@ input.calc{color:var(--acc-text);border-style:dashed;}
 .div-pie .lnk{margin:0;}
 .div-tot{margin:0;font-size:12.5px;color:var(--muted2);}
 .div-tot b{color:var(--text);font-family:var(--f-m);}
+.pr-resumen .grande{font-family:var(--f-d);font-size:30px;font-weight:700;margin:2px 0 4px;letter-spacing:-.01em;}
+.pr-resumen .det{font-family:var(--f-m);font-size:11px;color:var(--muted);margin:0 0 10px;}
+.pr-per{margin:0 0 12px;}
+.pr-cab{display:flex;align-items:center;gap:11px;margin:0 0 8px;}
+.pr-cab .pr-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-weight:700;
+  background:rgba(var(--c,244,114,182),.16);color:rgb(var(--c,244,114,182));font-family:var(--f-d);}
+.pr-cab b{flex:1;font-size:16px;}
+.pr-cab .cu{font-family:var(--f-m);font-size:15px;font-weight:700;}
+.pr-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:var(--sw) solid var(--sep);}
+.pr-fila .fl{flex:1;min-width:0;cursor:pointer;}
+.pr-fila .t{font-weight:600;font-size:14px;}
+.pr-fila .s{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45;}
+.pr-fila .barra{height:5px;border-radius:99px;background:var(--sep);margin-top:6px;overflow:hidden;}
+.pr-fila .barra i{display:block;height:100%;background:var(--up);border-radius:inherit;}
+.pr-fila.ok .t{color:var(--muted);}
+.pr-pagados summary{font-size:12.5px;color:var(--muted);padding:8px 0 2px;}
+.tedeben{display:flex;align-items:center;gap:13px;margin:0 0 11px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;}
+.tedeben .fl{flex:1;min-width:0;}
+.tedeben .val{font-size:22px;}
+.tedeben .det{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin:5px 0 0;line-height:1.5;}
+/* COLBily 5: notificaciones y cobros automáticos */
+.av-estado{margin:0;font-family:var(--f-d);font-weight:600;font-size:16px;}
+.av-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:var(--sw) solid var(--sep);}
+.av-row:first-child{border-top:0;padding-top:2px;}
+.av-row .fl{flex:1;min-width:0;cursor:pointer;}
+.av-row .t{font-family:var(--f-d);font-weight:600;font-size:15px;}
+.av-row .s{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.av-row.off .t,.av-row.off .nico,.av-row.off .s{opacity:.5;}
+.av-row .edit{flex-shrink:0;}
+.swt{width:46px;height:28px;border-radius:99px;border:var(--bw) solid var(--ctl-bd);background:var(--ctl-bg);position:relative;
+  cursor:pointer;flex-shrink:0;padding:0;transition:background .2s,border-color .2s;}
+.swt::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);
+  transition:transform .2s,background .2s;}
+.swt.on{background:var(--up);border-color:var(--up);}
+.swt.on::after{transform:translateX(18px);background:#fff;}
+.swt:disabled{opacity:.4;cursor:default;}
+.avv-cuerpo{font-size:15px;line-height:1.5;margin:0 0 12px;color:var(--text);white-space:pre-line;}
+.avv-nota{display:flex;flex-direction:column;gap:7px;margin:0 0 6px;}
+.avv-l{display:flex;align-items:center;gap:10px;background:var(--ctl-bg);border:var(--bw) solid var(--ctl-bd);
+  border-radius:calc(12px*var(--rk));padding:10px 12px;}
+.avv-l span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.4;color:var(--text);}
+.avv-l a{color:inherit;text-decoration:underline;}
+.avv-l .lnk{margin:0;flex-shrink:0;}
+.avv-l.titulo span{font-weight:700;}
+.auto-dia{margin:0;padding:13px 0 0;font-size:14px;color:var(--text);}
+.per .s .auto{color:var(--warn);}
+.av-hist-f{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:var(--sw) solid var(--sep);cursor:pointer;width:100%;
+  text-align:left;font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;}
+.av-hist-f:first-child{border-top:0;}
+.av-hist-f .fl{flex:1;min-width:0;}
+.av-hist-f .t{font-size:14px;font-weight:600;}
+.av-hist-f .s{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin-top:3px;}
+.av-hist-f .ok{font-size:11px;color:var(--up);font-family:var(--f-m);flex-shrink:0;}
 .pg-prin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:var(--sw) solid var(--sep);font-size:14px;color:var(--text);}
 .pg-prin small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
 .pg-prin b{font-family:var(--f-m);font-size:15px;}
@@ -1809,6 +1862,8 @@ try{
 
   <div id="aviso-v3" class="aviso" hidden></div>
   <div id="efec"></div>
+  <div id="te-deben"></div>
+  <div id="av-pend"></div>
   <div class="saldos" id="saldos"><p class="vacio" style="grid-column:1/-1">Cargando…</p></div>
   <div class="lnk-fila"><button class="lnk" data-ir="ctas">＋ Cuentas y tarjetas ›</button></div>
 
@@ -1869,7 +1924,7 @@ try{
     <div id="div-a"></div>
   </div>
   <div class="row">
-    <div><label for="i-monto" id="lab-monto">Monto</label><input id="i-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="50.000"></div>
+    <div><label for="i-monto" id="lab-monto">Monto</label><input id="i-monto" class="pesos" type="text" inputmode="numeric" autocomplete="off" placeholder="50.000"></div>
     <div><label for="i-fecha">Fecha</label><input id="i-fecha" type="date"></div>
   </div>
   <div id="pago-a"></div>
@@ -1883,7 +1938,7 @@ try{
 
 <!-- ================= MÁS (pestaña del pie) ================= -->
 <div id="page-mas" class="page">
-  <div class="topbar raiz"><div><h1>Más</h1><p class="sb">Datos, cobros, categorías, cuentas y cuadrar</p></div></div>
+  <div class="topbar raiz"><div><h1>Más</h1><p class="sb">Datos, cobros, préstamos, categorías, cuentas y cuadrar</p></div></div>
   <div class="card nav-list" style="--accent:#3B9EFF">
     <button class="nav-card" data-ir="datos">
       <span class="nico" style="--c:139,92,246">📊</span>
@@ -1895,6 +1950,12 @@ try{
       <span class="nico" style="--c:52,211,153">💰</span>
       <span class="fl"><span class="t" style="display:block">Cobros</span>
         <span class="s" id="cobros-resumen">—</span></span>
+      <span class="ch">›</span>
+    </button>
+    <button class="nav-card" data-ir="prestamos" id="nav-prest-card">
+      <span class="nico" style="--c:244,114,182">🤝</span>
+      <span class="fl"><span class="t" style="display:block">Préstamos</span>
+        <span class="s" id="nav-prest">A quién le prestaste y quién te debe</span></span>
       <span class="ch">›</span>
     </button>
     <button class="nav-card" data-ir="cats">
@@ -1940,6 +2001,54 @@ try{
   </details>
 
 </div><!-- /page-mas -->
+
+<!-- ================= PRÉSTAMOS (Más) ================= -->
+<div id="page-prestamos" class="page">
+  <div class="topbar">
+    <button class="atras" data-volver aria-label="Volver">←</button>
+    <div><h1>Préstamos</h1><p class="sb">A quién le prestaste y quién te debe</p></div>
+  </div>
+  <div class="card pr-resumen" id="pr-resumen"></div>
+  <button class="cta" type="button" id="pr-nuevo" style="margin:0 0 14px">＋ Prestar plata</button>
+  <div id="pr-lista"></div>
+  <details class="card" id="pr-personas" style="margin-top:14px">
+    <summary>Personas</summary>
+    <div class="body">
+      <p class="hint-s" style="margin:0 0 10px">Como las categorías: sirven para escribir rápido. Si borras a alguien, sus préstamos y sus movimientos se quedan como están.</p>
+      <div class="row" style="grid-template-columns:1fr auto;align-items:end">
+        <div><label for="pr-per-nueva">Agregar persona</label><input id="pr-per-nueva" type="text" maxlength="40" autocomplete="off" placeholder="ej. Hannah"></div>
+        <button class="lnk" type="button" id="pr-per-add" style="margin-bottom:2px">＋ Agregar</button>
+      </div>
+      <div class="chips" id="pr-per-chips" style="margin-top:10px"></div>
+      <p class="msg" id="pr-per-msg"></p>
+    </div>
+  </details>
+</div><!-- /page-prestamos -->
+
+<!-- ================= NOTIFICACIONES (Ajustes) ================= -->
+<div id="page-avisos" class="page">
+  <div class="topbar">
+    <button class="atras" data-volver aria-label="Volver">←</button>
+    <div><h1>Notificaciones</h1><p class="sb">Recordatorios y avisos en tu celular</p></div>
+  </div>
+  <div class="card" id="av-aparato">
+    <p class="av-estado" id="av-estado">—</p>
+    <p class="hint-s" id="av-estado-s" style="margin:4px 0 12px"></p>
+    <div class="sheet-btns" style="margin:0">
+      <button class="cta" type="button" id="av-activar">🔔 Activar en este aparato</button>
+      <button class="cta ghost" type="button" id="av-probar">Probar</button>
+    </div>
+    <button class="lnk sm" type="button" id="av-desactivar" style="margin-top:10px;display:none">Apagar en este aparato</button>
+    <p class="msg" id="av-msg"></p>
+  </div>
+  <h2>Tus recordatorios<span class="cuenta-h">con nota · hasta que los marques listos</span></h2>
+  <div class="card nav-list" id="av-recos"></div>
+  <button class="cta" type="button" id="av-nuevo" style="margin:0 0 6px">＋ Nuevo recordatorio</button>
+  <h2>Avisos de la app<span class="cuenta-h">préndelos o apágalos</span></h2>
+  <div class="card nav-list" id="av-sis"></div>
+  <h2>Últimos avisos<span class="cuenta-h">toca uno para verlo</span></h2>
+  <div class="card" id="av-hist"></div>
+</div><!-- /page-avisos -->
 
 <div id="page-cobros" class="page">
   <div class="topbar">
@@ -2209,10 +2318,16 @@ try{
     <button class="atras" data-volver>←</button>
     <div>
       <h1>Ajustes</h1>
-      <p class="sb">Ayuda · Excel · estilo y colores</p>
+      <p class="sb">Notificaciones · ayuda · Excel · estilo y colores</p>
     </div>
   </div>
   <div class="card nav-list" style="margin-bottom:6px">
+    <button class="nav-card" data-ir="avisos" id="nav-avisos-card">
+      <span class="nico" style="--c:251,146,60">🔔</span>
+      <span class="fl"><span class="t" style="display:block">Notificaciones</span>
+        <span class="s" id="nav-avisos">Recordatorios y avisos en tu celular</span></span>
+      <span class="ch">›</span>
+    </button>
     <button class="nav-card" data-ir="ayuda">
       <span class="nico" style="--c:59,158,255">📖</span>
       <span class="fl"><span class="t" style="display:block">Cómo funciona la app</span>
@@ -2377,14 +2492,78 @@ try{
     <div class="field"><label for="m-nombre">Nombre</label><input id="m-nombre" type="text" maxlength="40"></div>
     <div class="field"><label for="m-grupo">Grupo</label><select id="m-grupo"></select></div>
     <div class="field"><label for="m-cat">Categoría del movimiento</label><select id="m-cat"></select></div>
+    <div class="field" id="m-wrap-dia"><label for="m-dia">Día del mes</label><select id="m-dia"></select>
+      <p class="hint-s" style="margin:6px 0 0" id="m-dia-hint"></p></div>
     <label id="m-svc-lab">Servicios que paga</label>
     <div id="m-servicios"></div>
     <button class="cta ghost" id="m-add-svc" style="margin-top:6px">+ Agregar servicio</button>
+    <div class="field" id="m-wrap-auto" style="margin-top:14px">
+      <label>¿Marcarlo solo cada mes?</label>
+      <div class="seg dos" id="m-auto-on"><button type="button" data-v="0">No, lo marco yo</button><button type="button" data-v="1">⚡ Marcar solo</button></div>
+      <div id="m-auto-cfg">
+        <label id="m-auto-cta-lab">¿En qué cuenta?</label>
+        <div class="seg" id="m-auto-cta"></div>
+        <div class="row">
+          <div><label for="m-auto-hora">¿A qué hora?</label><input id="m-auto-hora" type="time" value="08:00"></div>
+          <div><label>¿Qué día?</label><p class="auto-dia" id="m-auto-dia">—</p></div>
+        </div>
+      </div>
+      <p class="hint-s" id="m-auto-hint" style="margin:6px 0 0"></p>
+    </div>
     <div class="sheet-btns">
       <button class="cta ghost" id="m-cancelar">Cancelar</button>
       <button class="cta" id="m-guardar">Guardar</button>
     </div>
     <button class="cta ghost" id="m-borrar" style="margin-top:10px;color:var(--down)">Quitar persona de aquí en adelante</button>
+  </div>
+</div>
+
+<!-- Modal: un recordatorio o un aviso de la app -->
+<div class="modal" id="modal-aviso">
+  <div class="sheet">
+    <h3 id="av-tit">Nuevo recordatorio</h3>
+    <p class="sub" id="av-sub"></p>
+    <div class="field" id="av-w-titulo"><label for="av-titulo">¿Qué te recuerdo?</label>
+      <input id="av-titulo" type="text" maxlength="80" autocomplete="off" placeholder="ej. Pagar la moto"></div>
+    <div class="field" id="av-w-nota"><label for="av-nota">Nota (sale al abrir la notificación)</label>
+      <textarea id="av-nota" rows="5" maxlength="2000" placeholder="Links, números de cuenta o de crédito… lo que necesites a mano. Cada línea se puede copiar."></textarea></div>
+    <div class="field" id="av-w-cada"><label>¿Cada cuánto?</label>
+      <div class="seg cuatro" id="av-cada"><button type="button" data-v="mes">Cada mes</button><button type="button" data-v="semana">Cada semana</button><button type="button" data-v="dia">Cada día</button><button type="button" data-v="una">Una vez</button></div></div>
+    <div class="field" id="av-w-dia"><label for="av-dia">¿Qué día del mes?</label><select id="av-dia"></select></div>
+    <div class="field" id="av-w-sem"><label>¿Qué día de la semana?</label><div class="chips sm" id="av-sem"></div></div>
+    <div class="field" id="av-w-fecha"><label for="av-fecha">¿Qué día?</label><input id="av-fecha" type="date"></div>
+    <div class="field" id="av-w-antes"><label for="av-antes" id="av-antes-lab">¿Cuántos días antes?</label><select id="av-antes"></select></div>
+    <div class="field" id="av-w-hora"><label for="av-hora">¿A qué hora?</label><input id="av-hora" type="time" value="09:00"></div>
+    <div class="field" id="av-w-rep"><label for="av-rep">¿Repetir hasta que lo marques listo?</label>
+      <select id="av-rep">
+        <option value="">No, avisar una vez</option><option value="15">Cada 15 minutos</option><option value="30">Cada 30 minutos</option>
+        <option value="60">Cada hora</option><option value="120">Cada 2 horas</option><option value="240">Cada 4 horas</option>
+        <option value="1440">Cada día</option>
+      </select>
+      <p class="hint-s" style="margin:6px 0 0">Se repite desde su hora hasta las 10 de la noche. Al tocar la notificación sale el botón <b>Listo</b>.</p></div>
+    <p class="hint-s" id="av-resumen" style="margin:0"></p>
+    <p class="msg" id="av-msg2"></p>
+    <div class="sheet-btns">
+      <button class="cta ghost" type="button" data-cerrar>Cancelar</button>
+      <button class="cta" type="button" id="av-ok">Guardar</button>
+    </div>
+    <button class="cta ghost danger-txt" type="button" id="av-borrar" style="margin-top:10px">Borrar recordatorio</button>
+  </div>
+</div>
+
+<!-- Modal: lo que sale al tocar una notificación -->
+<div class="modal" id="modal-avver">
+  <div class="sheet">
+    <h3 id="avv-tit">Recordatorio</h3>
+    <p class="sub" id="avv-sub"></p>
+    <p class="avv-cuerpo" id="avv-cuerpo"></p>
+    <div class="avv-nota" id="avv-nota"></div>
+    <p class="msg" id="avv-msg"></p>
+    <div class="sheet-btns">
+      <button class="cta ghost" type="button" data-cerrar>Cerrar</button>
+      <button class="cta" type="button" id="avv-listo">✓ Listo</button>
+    </div>
+    <button class="cta ghost" type="button" id="avv-ir" style="margin-top:10px;display:none"></button>
   </div>
 </div>
 
@@ -2395,9 +2574,9 @@ try{
     <p class="sub" id="mg-sub"></p>
     <div class="field"><label for="mg-nombre">Nombre del grupo</label>
       <input id="mg-nombre" type="text" maxlength="40" autocomplete="off" placeholder="ej. Día 5 del mes"></div>
-    <div class="field"><label for="mg-dia">Día del mes (opcional, 1 a 28)</label>
-      <input id="mg-dia" type="number" inputmode="numeric" min="1" max="28" placeholder="—">
-      <p class="hint-s" style="margin:6px 0 0">Es el día que se propone cuando marcas un mes que ya pasó.</p></div>
+    <div class="field"><label for="mg-dia">Día del mes</label>
+      <select id="mg-dia"></select>
+      <p class="hint-s" style="margin:6px 0 0">Del 1 al 31. Si el mes no tiene ese día, se toma el último (el 31 en febrero es el 28). Es el día de los cobros automáticos y de los avisos, y el que se propone cuando marcas un mes que ya pasó.</p></div>
     <label>¿Quién está en este grupo?</label>
     <p class="hint-s" style="margin:0 0 8px">Toca para meter o sacar. Si estaba en otro grupo, se pasa a este.</p>
     <div class="chips sm" id="mg-miembros"></div>
@@ -2449,6 +2628,70 @@ try{
 </div>
 
 <!-- Modal: cómo me pagó -->
+<!-- prestar plata -->
+<div class="modal" id="modal-prestamo">
+  <div class="sheet">
+    <h3>Prestar plata</h3>
+    <p class="sub">Sale de tu cuenta y queda anotado quién te debe.</p>
+    <div class="field"><label for="pr-persona">¿A quién?</label>
+      <input id="pr-persona" type="text" list="pr-dl" maxlength="40" autocomplete="off" placeholder="ej. Hannah">
+      <datalist id="pr-dl"></datalist>
+      <div class="chips sm" id="pr-chips" style="margin-top:8px"></div></div>
+    <div class="row">
+      <div><label for="pr-monto">¿Cuánto?</label><input id="pr-monto" class="pesos" type="text" inputmode="numeric" autocomplete="off" placeholder="30.000"></div>
+      <div><label for="pr-fecha">Fecha</label><input id="pr-fecha" type="date"></div>
+    </div>
+    <div class="field"><label>¿De dónde salió la plata?</label><div class="seg" id="pr-de"></div>
+      <p class="hint-s" id="pr-de-hint" style="margin:6px 0 0"></p></div>
+    <div class="field" id="pr-wrap-cuotas" style="display:none"><label>¿A cuántas cuotas fue la compra?</label><div id="pr-cuotas"></div>
+      <p class="hint-s" style="margin:6px 0 0">Te paga por cuotas, con los mismos intereses de la tarjeta.</p></div>
+    <div class="field"><label for="pr-nota">¿Para qué? <span style="font-weight:400">(opcional)</span></label>
+      <input id="pr-nota" type="text" maxlength="120" autocomplete="off" placeholder="ej. para pedir un carro"></div>
+    <p class="msg" id="pr-msg"></p>
+    <div class="sheet-btns">
+      <button class="cta ghost" type="button" data-cerrar>Cancelar</button>
+      <button class="cta" type="button" id="pr-ok">Prestar</button>
+    </div>
+  </div>
+</div>
+
+<!-- te pagó -->
+<div class="modal" id="modal-ppago">
+  <div class="sheet">
+    <h3 id="pp-tit">¿Te pagó?</h3>
+    <p class="sub" id="pp-sub"></p>
+    <div class="field" id="pp-wrap-cuotas" style="display:none"><label>¿Cuántas cuotas te pagó?</label>
+      <div class="chips sm" id="pp-cuotas"></div></div>
+    <div class="row">
+      <div><label for="pp-monto">¿Cuánto te pagó?</label><input id="pp-monto" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="pp-fecha">Fecha</label><input id="pp-fecha" type="date"></div>
+    </div>
+    <div class="field"><label>¿A dónde entró la plata?</label><div class="seg" id="pp-a"></div>
+      <p class="hint-s" style="margin:6px 0 0">Puede ser otra cuenta distinta a la que le prestaste.</p></div>
+    <div class="field" id="pp-wrap-falta" style="display:none"><label id="pp-lab-falta"></label>
+      <div class="seg dos" id="pp-falta"><button type="button" data-v="debe">Me lo sigue debiendo</button><button type="button" data-v="regalo">Se lo regalo</button></div></div>
+    <p class="msg" id="pp-msg"></p>
+    <div class="sheet-btns">
+      <button class="cta ghost" type="button" data-cerrar>Cancelar</button>
+      <button class="cta" type="button" id="pp-ok">Listo</button>
+    </div>
+  </div>
+</div>
+
+<!-- un préstamo: sus pagos -->
+<div class="modal" id="modal-pdet">
+  <div class="sheet">
+    <h3 id="pd-tit"></h3>
+    <p class="sub" id="pd-sub"></p>
+    <div id="pd-filas"></div>
+    <p class="hint-s" style="margin:10px 0 0">Quitar un pago o el préstamo no borra sus movimientos: tu plata queda como está. Si quieres, los borras en Movimientos.</p>
+    <div class="sheet-btns">
+      <button class="cta danger" type="button" id="pd-borrar">Eliminar préstamo</button>
+      <button class="cta" type="button" id="pd-pagar">Me pagó</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="modal-cobro">
   <div class="sheet">
     <h3 id="mc-titulo">¿Ya te pagó?</h3>
@@ -2520,7 +2763,7 @@ try{
     <div class="emojis" id="bk-emojis"></div>
     <button class="cta ghost" type="button" id="bk-todos" style="margin:-4px 0 14px;padding:11px">😀 Ver todos los emojis</button>
     <div class="field" id="bk-wrap-monto"><label for="bk-monto">¿Cuánto le pasas ahora?</label>
-      <input id="bk-monto" type="number" inputmode="decimal" placeholder="0">
+      <input id="bk-monto" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
       <p class="hint-s" id="bk-disp" style="margin:6px 0 0"></p></div>
     <p class="msg" id="bk-msg"></p>
     <div class="sheet-btns">
@@ -2542,7 +2785,7 @@ try{
     <div class="seg" id="bp-hacia"></div>
     <div class="field"><div class="lab-row"><label for="bp-monto">¿Cuánto?</label>
       <button class="lnk sm" type="button" id="bp-todo">Todo</button></div>
-      <input id="bp-monto" type="number" inputmode="decimal" placeholder="0"></div>
+      <input id="bp-monto" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
     <p class="hint-s" id="bp-hint"></p>
     <p class="msg" id="bp-msg"></p>
     <div class="sheet-btns">
@@ -2614,7 +2857,7 @@ try{
       <div id="me-cuotas"></div>
     </div>
     <div class="row">
-      <div><label for="me-monto" id="me-lab-monto">Monto</label><input id="me-monto" type="number" inputmode="decimal" min="0" step="1"></div>
+      <div><label for="me-monto" id="me-lab-monto">Monto</label><input id="me-monto" class="pesos" type="text" inputmode="numeric" autocomplete="off"></div>
       <div><label for="me-fecha">Fecha</label><input id="me-fecha" type="date"></div>
     </div>
     <div class="field"><label for="me-nota">Resumen corto — ¿qué fue?</label><input id="me-nota" type="text"></div>
@@ -2640,10 +2883,13 @@ try{
     <div class="field"><label for="mk-nombre">Nombre</label><input id="mk-nombre" type="text" maxlength="30" autocomplete="off"></div>
     <div class="field" id="mk-wrap-corte"><label for="mk-corte">Día de corte (1 a 28)</label>
       <input id="mk-corte" type="number" inputmode="numeric" min="1" max="28" placeholder="ej. 14"></div>
+    <div class="field" id="mk-wrap-pago"><label for="mk-pago">Día límite de pago</label>
+      <select id="mk-pago"></select>
+      <p class="hint-s" style="margin:6px 0 0">Para avisarte antes de que se venza (Ajustes › Notificaciones).</p></div>
     <label>Color</label>
     <div class="colores" id="mk-colores"></div>
     <div class="field" id="mk-wrap-saldo"><label for="mk-saldo">¿Cuánto tiene ahora?</label>
-      <input id="mk-saldo" type="number" inputmode="decimal" placeholder="0"></div>
+      <input id="mk-saldo" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
     <div id="mk-wrap-billetes" style="margin-bottom:12px">
       <label>¿Qué billetes tiene ahora?</label>
       <div id="mk-billetes"></div>
@@ -2808,8 +3054,72 @@ const ALMACEN={
 };
 const sb=CONX?supabase.createClient(CONX.url,CONX.key,{auth:{storage:ALMACEN,storageKey:'colbily.sesion',
   persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
-const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('es-CO');
+/* pesos colombianos: $1.019.916,64 (los centavos solo si los hay) */
+const money=n=>{ n=Number(n)||0; const a=Math.abs(n), c=Math.abs(a-Math.round(a))>=0.005;
+  return (n<0&&a>=0.005?'-$':'$')+(c?a.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})
+                                     :Math.round(a).toLocaleString('es-CO')); };
 /* $1,2M / $850k para los ejes y lugares apretados */
+/* ---------- montos en pesos: el punto de miles se pone solo ----------
+   <input class="pesos">: al escribir 3000 se ve 3.000 (el punto aparece al pasar de 3 cifras).
+   data-dec="1" deja centavos con coma: 1.019.916,64 (en el celular el punto del teclado
+   también sirve como coma). Por dentro .value sigue siendo el número sin formato
+   ("1019916.64"), así el resto de la app lee y escribe montos como siempre. */
+const VNAT=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const pesoMiles=t=>t.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+/* un número (o "1019916.64") → "1.019.916,64" */
+function pesoTexto(v,dec){
+  if(v===''||v==null) return '';
+  let s=String(v).trim();
+  if(typeof v!=='number' && !/^-?\d+(\.\d+)?$/.test(s)) return pesoLimpio(s,dec).t;     // ya viene escrito "a la colombiana"
+  let n=Number(s); if(!isFinite(n)) return '';
+  n=dec?Math.round(n*100)/100:Math.round(n);
+  const [e,f]=Math.abs(n).toFixed(dec?2:0).split('.');
+  return (n<0?'-':'')+pesoMiles(e)+(f&&f!=='00'?','+f:'');
+}
+/* lo escrito (puntos de miles, coma decimal) → {t: texto con formato, n: "1019916.64"} */
+function pesoLimpio(s,dec){
+  s=String(s||'');
+  const neg=/^\s*-/.test(s);
+  let [e,...f]=s.replace(/[^\d,]/g,'').split(',');
+  e=e||''; f=dec&&s.includes(',')?f.join('').slice(0,2):null;
+  if(f!==null&&!e) e='0';
+  const t=(neg?'-':'')+pesoMiles(e)+(f!==null?','+f:'');
+  const n=e===''&&f===null?'':(neg?'-':'')+(e.replace(/^0+(?=\d)/,'')||'0')+(f?'.'+f:'');
+  return {t,n};
+}
+function pesoCampo(el){
+  if(el._peso) return; el._peso=true;
+  const dec=()=>el.dataset.dec==='1';
+  const crudo=VNAT.get.call(el);
+  Object.defineProperty(el,'value',{configurable:true,
+    get(){ return pesoLimpio(VNAT.get.call(el),dec()).n; },
+    set(v){ VNAT.set.call(el,pesoTexto(v,dec())); }});
+  el.setAttribute('inputmode',dec()?'decimal':'numeric');
+  if(el.type!=='text') el.type='text';
+  VNAT.set.call(el,pesoTexto(crudo,dec()));
+  el.addEventListener('input',e=>{
+    let raw=VNAT.get.call(el), pos=el.selectionStart==null?raw.length:el.selectionStart;
+    /* en el celular el teclado decimal a veces trae punto: si se escribe un punto al final, es la coma */
+    if(dec()&&e.data==='.'&&pos===raw.length&&!raw.includes(',')){ raw=raw.slice(0,-1)+','; }
+    const sig=raw.slice(0,pos).replace(/[^\d,]/g,'').length;
+    const {t}=pesoLimpio(raw,dec());
+    if(t===VNAT.get.call(el)) return;
+    VNAT.set.call(el,t);
+    let k=0,i=0; while(i<t.length&&k<sig){ if(/[\d,]/.test(t[i])) k++; i++; }
+    try{ el.setSelectionRange(i,i); }catch(err){}
+  });
+}
+/* cambiar si un campo deja centavos (ej. el monto según la cuenta) sin perder lo escrito */
+function pesoDec(el,on){
+  if(!el) return; const v=el.value; el.dataset.dec=on?'1':'';
+  el.setAttribute('inputmode',on?'decimal':'numeric'); el.value=on?v:(v===''?'':Math.round(Number(v)));
+}
+document.querySelectorAll('input.pesos').forEach(pesoCampo);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(nd=>{
+  if(nd.nodeType!==1) return;
+  if(nd.matches&&nd.matches('input.pesos')) pesoCampo(nd);
+  nd.querySelectorAll&&nd.querySelectorAll('input.pesos').forEach(pesoCampo);
+}))).observe(document.documentElement,{childList:true,subtree:true});
 const moneyK=n=>{const a=Math.abs(n), s=n<0?'-$':'$';
   if(a>=1e6) return s+(a/1e6).toLocaleString('es-CO',{maximumFractionDigits:a>=1e7?0:1})+'M';
   if(a>=1e3) return s+Math.round(a/1e3)+'k';
@@ -3171,6 +3481,10 @@ let BOLS=[], BOLS_OK=false;         // bolsillos_saldos(): los bolsillos de cada
 let V3_OK=false;                    // la base ya tiene lo de COLBily 3 (intereses, monedas, pago con varias carteras)
 let MONEDEROS={};                   // {cuenta:{1000:2,…}} las monedas de cada cuenta en efectivo que guarda monedas
 let CONTAR_MON=false;               // Ajustes › Contar monedas
+let PREST_OK=false, PPERS=[], PRESTAMOS=[], PPAGOS=[];   // Más › Préstamos
+let V5_OK=false, AVISOS=[], ENVIOS=[];  // Ajustes › Notificaciones (COLBily 5)
+let ME={};                          // el "marcar solo" del cobro que se está editando
+const PUSH={ok:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window, reg:null, sub:null, publica:null};
 let COB_OK=false;                   // si se pudieron leer las listas y grupos de cobros
 let PRIMER_ANIO=new Date().getFullYear();
 let CARGADO=false;                  // ya llegó la primera carga (antes de eso se ven skeletons)
@@ -3183,7 +3497,7 @@ const mesKey=d=>iso(new Date(d.getFullYear(),d.getMonth(),1));
    y cada lista pide solo lo que va a mostrar. */
 async function cargar(){
   const hoy=hoyISO();
-  const [sc,cat,per,svc,pag,bw,bi,ap,bo,cl,cg,cx,mo,cm]=await Promise.all([
+  const [sc,cat,per,svc,pag,bw,bi,ap,bo,cl,cg,cx,mo,cm,pp,pr,pq,av,ae,cdp,cpk]=await Promise.all([
     sb.rpc('saldos_cuentas',{p_hoy:hoy}),
     sb.from('categorias').select('*').order('orden').order('nombre'),
     sb.from('personas').select('*').order('dia_cobro').order('orden'),
@@ -3197,7 +3511,14 @@ async function cargar(){
     sb.from('cobro_grupos').select('*').order('orden'),
     sb.from('cuentas').select('id,interes_tasa,interes_periodo,interes_liquida,interes_desde,guarda_monedas'),
     sb.rpc('monederos'),
-    sb.from('config').select('contar_monedas').eq('id',1)
+    sb.from('config').select('contar_monedas').eq('id',1),
+    sb.from('prestamo_personas').select('*').order('orden').order('nombre'),
+    sb.from('prestamos').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false}),
+    sb.from('prestamo_pagos').select('*').order('fecha').order('created_at'),
+    sb.from('avisos').select('*').is('borrado_en',null).order('orden').order('creado_en'),
+    sb.from('aviso_envios').select('id,aviso_id,clave,titulo,cuerpo,primero,ultimo,veces,listo_en').order('ultimo',{ascending:false}).limit(60),
+    sb.from('cuentas').select('id,dia_pago'),
+    sb.from('config').select('push_publica').eq('id',1)
   ]);
   const err=[sc,cat,per,svc,pag].find(x=>x.error);
   if(err){
@@ -3230,6 +3551,20 @@ async function cargar(){
   const EXT={}; ((V3_OK&&cx.data)||[]).forEach(r=>EXT[r.id]=r);
   CTAS.forEach(k=>Object.assign(k,{interes_tasa:null,interes_periodo:null,interes_liquida:null,interes_desde:null,guarda_monedas:false},EXT[k.id]||{}));
   CONTAR_MON=!!(cm&&!cm.error&&cm.data&&cm.data[0]&&cm.data[0].contar_monedas);
+  /* COLBily 4: préstamos (una base sin la actualización no los tiene) */
+  PREST_OK=!!(pr&&!pr.error);
+  PPERS=(PREST_OK&&pp&&pp.data)||[]; PRESTAMOS=(PREST_OK&&pr.data)||[]; PPAGOS=(PREST_OK&&pq&&pq.data)||[];
+  pintarTeDeben();
+  if(PAGINA==='prestamos') pintarPrestamos();
+  /* COLBily 5: notificaciones, día de pago de las tarjetas y cobros automáticos */
+  V5_OK=!!(av&&!av.error);
+  AVISOS=(V5_OK&&av.data)||[]; ENVIOS=(V5_OK&&ae&&!ae.error&&ae.data)||[];
+  const DP={}; ((cdp&&!cdp.error&&cdp.data)||[]).forEach(r=>DP[r.id]=r.dia_pago);
+  CTAS.forEach(k=>k.dia_pago=DP[k.id]||null);
+  PUSH.publica=(cpk&&!cpk.error&&cpk.data&&cpk.data[0]&&cpk.data[0].push_publica)||null;
+  document.getElementById('nav-avisos-card').style.display=V5_OK?'':'none';
+  pintarAvPend();
+  if(PAGINA==='avisos') pintarAvisos();
   MONEDEROS={}; ((mo&&!mo.error)?(mo.data||[]):[]).forEach(r=>{
     if(r.cantidad) (MONEDEROS[r.cuenta]=MONEDEROS[r.cuenta]||{})[r.denominacion]=Number(r.cantidad); });
   BILL_OK=!!(bw&&!bw.error&&bi&&!bi.error);
@@ -3261,6 +3596,8 @@ async function cargar(){
   if(CATS_USO) cargarCatsUso();
   leerInfo().then(()=>{ if(PAGINA==='apariencia') pintarBloqueoExcel(); INI.revisarExcel(); });
   liquidarSiToca();
+  autoSiToca();
+  avisoDeURL();
 }
 /* ---------- intereses: una vez al día se calculan los de las cuentas que rinden ---------- */
 let LIQ_DIA=null;
@@ -3943,6 +4280,8 @@ function pintarCuentas(){
     segBotones(document.getElementById('seg-destino'),opsDe(dest),destino,'destino');
   }
   pintarBolAnotar(conTC);
+  /* centavos (1.019.916,64) solo en las cuentas virtuales y tarjetas: el efectivo va en billetes */
+  pesoDec(document.getElementById('i-monto'), conTC || !(esCaja(selCta)||(tipo==='traslado'&&esCaja(destino))));
   if(typeof PGA!=='undefined') PGA.pintar();
 }
 /* si la cuenta tiene bolsillos: de cuál sale (o a cuál entra) la plata */
@@ -4031,7 +4370,7 @@ const PGA=(()=>{
       <div class="pg-prin"><span>${esc(ctaNom(selCta))}<small>${ing?'la de arriba: recibe el resto':'la de arriba: pone el resto'}</small></span><b id="pg-resto"></b></div>
       ${P.otras.map((o,i)=>`<div class="div-fila pg-fila" data-i="${i}">
         <select class="pg-cta" aria-label="Cartera ${i+2}">${libres(i).map(k=>`<option value="${esc(k.id)}"${k.id===o.cuenta?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select>
-        <input class="pg-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="Monto"
+        <input class="pg-monto pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="Monto"
           value="${o.monto===''||o.monto==null?'':esc(String(o.monto))}" aria-label="Monto con la cartera ${i+2}">
         <button type="button" class="div-x" aria-label="Quitar esta cartera">✕</button></div>`).join('')}
       <div class="div-pie"><button type="button" class="lnk pg-mas"${libres(-1).length?'':' disabled'}>＋ Otra cartera</button>
@@ -4163,11 +4502,12 @@ function pintarCobros(){
     const juntos=pg?pagosDelMov(pg.movimiento_id):[];
     if(juntos.length>1) svcs+=` · ${juntos.length} meses juntos`;
     if(p.baja_mes) svcs+=` · se va en ${MESES_N[fechaD(p.baja_mes).getMonth()]}`;
+    const auto = !pg && !p.baja_mes && autoDe(p) ? ` · ⚡ se marca solo ${autoTxt(p,mk)}` : '';
     const solo = pg && !pg.movimiento_id;   // marcado a mano, sin movimiento
     const tip  = solo ? `title="Marcado como pagado, sin movimiento de ${T.mov}"` : '';
     return `<div class="per ${pg?'pagado':''}">
       <button class="tick ${pg?'on':''} ${solo?'solo':''}" data-pid="${p.id}" ${tip}>✓</button>
-      <span class="nom"><div class="n">${esc(p.nombre)}</div><div class="s">${esc(svcs)}</div></span>
+      <span class="nom"><div class="n">${esc(p.nombre)}</div><div class="s">${esc(svcs)}${auto?`<span class="auto">${esc(auto)}</span>`:''}</div></span>
       <span class="mt ${pg?(solo?'solo':(pago?'down':'up')):''}" ${tip}>${money(t)}</span>
       ${p.baja_mes?'':`<button class="mas" data-multi="${p.id}">×n</button>`}
       ${p.baja_mes?'':`<button class="edit" data-edit="${p.id}">✎</button>`}
@@ -4331,6 +4671,13 @@ function abrirPersona(pid){
   document.getElementById('m-cat').innerHTML=ops;
   document.getElementById('m-cat').value=p&&p.categoria?p.categoria:'';
   document.getElementById('m-svc-lab').textContent=T.svc;
+  /* COLBily 5: día propio (si no tiene grupo con día) y "marcar solo" */
+  const ac=p?autoDe(p):null;
+  ME={dia:p?(Number(p.dia_cobro)||1):((gAct&&gAct.dia)||1), auto:!!ac, cta:ac?p.auto_cuenta:null,
+      hora:(p&&p.auto_hora?String(p.auto_hora).slice(0,5):'08:00'), desde:ac?p.auto_desde:null, pago:esPagoL(l)};
+  document.getElementById('m-dia').innerHTML=opcionesDia();
+  document.getElementById('m-auto-hora').value=ME.hora;
+  pintarAutoPersona();
   document.getElementById('m-borrar').textContent=T.quitar;
   document.getElementById('m-borrar').style.display=p?'block':'none';
   pintarSvcEditor();
@@ -4341,7 +4688,7 @@ function pintarSvcEditor(){
   document.getElementById('m-servicios').innerHTML=editSvc.map((s,i)=>
     `<div class="svc">
       <input type="text" placeholder="${esc(ph)}" value="${esc(s.servicio||'')}" data-si="${i}" data-f="servicio">
-      <input type="number" placeholder="8500" value="${s.monto||''}" data-si="${i}" data-f="monto">
+      <input class="pesos" type="text" inputmode="numeric" autocomplete="off" placeholder="8.500" value="${s.monto||''}" data-si="${i}" data-f="monto">
       <button class="rm" data-rm="${i}">×</button>
     </div>`).join('');
 }
@@ -4362,15 +4709,32 @@ document.getElementById('m-guardar').addEventListener('click',async()=>{
   if(!nombre){ alert('Ponle un nombre'); return; }
   const servicios=editSvc.filter(s=>String(s.servicio).trim())
     .map(s=>({servicio:String(s.servicio).trim(),monto:Number(s.monto)||0}));
-  const btn=document.getElementById('m-guardar'); ocupado(btn,true);
+  const btn=document.getElementById('m-guardar');
   const grupo=document.getElementById('m-grupo').value||null;
-  const {error}= COB_OK
+  if(V5_OK&&ME.auto){
+    const k=cta(ME.cta);
+    if(!k||k.borrada) return alert('Escoge la cuenta en la que se marca solo');
+    if(!document.getElementById('m-auto-hora').value) return alert('Escoge a qué hora se marca');
+  }
+  ocupado(btn,true);
+  const {data:pidNuevo,error}= COB_OK
     ? await sb.rpc('guardar_item_cobro',{p_id:editPid,p_lista:editLista,p_grupo:grupo,p_nombre:nombre,
         p_desde:editDesde||mesKey(mesVista),p_servicios:servicios,p_categoria:document.getElementById('m-cat').value||null})
     : await sb.rpc('guardar_persona',{p_id:editPid,p_nombre:nombre,p_dia:(GRUPOS.find(g=>g.id===grupo)||{}).dia||1,
         p_desde:editDesde||mesKey(mesVista),p_servicios:servicios});
+  if(error){ ocupado(btn,false); alert('No se pudo guardar: '+error.message); return; }
+  const id=editPid||pidNuevo;
+  if(V5_OK&&id){
+    const g=GRUPOS.find(x=>x.id===grupo), cambios={};
+    if(!(g&&g.dia)) cambios.dia_cobro=Number(document.getElementById('m-dia').value)||1;
+    if(ME.auto){ cambios.auto_cuenta=ME.cta; cambios.auto_hora=document.getElementById('m-auto-hora').value||'08:00';
+                 cambios.auto_desde=ME.desde||hoyISO(); }
+    else cambios.auto_cuenta=null;
+    const r=await sb.from('personas').update(cambios).eq('id',id);
+    if(r.error){ ocupado(btn,false); alert('Se guardó, pero no el día o el "marcar solo": '+textoError(r.error)); return; }
+    if(ME.auto) await sb.rpc('cobros_auto_ejecutar');          // si ya le tocaba hoy, que se marque ya
+  }
   ocupado(btn,false);
-  if(error){ alert('No se pudo guardar: '+error.message); return; }
   cerrar('modal');
   cargar();
 });
@@ -4388,6 +4752,412 @@ document.getElementById('m-borrar').addEventListener('click',async()=>{
   cargar();
 });
 
+/* =====================================================================
+   COLBily 5 · días del mes, cobros automáticos y notificaciones
+   · Días del 1 al 31: si el mes no tiene ese día, se toma el último
+     (31 = "último día del mes", 30 en febrero = 28 o 29).
+   · Un cobro o pago de Cobros puede marcarse solo: su día, a su hora, en
+     una cuenta virtual (o tarjeta, si es un pago). Lo hace el servidor (cron)
+     aunque la app esté cerrada; si no hay cron, se hace al abrir la app.
+     Borrar el movimiento o desmarcar el mes no lo vuelve a crear.
+   · Notificaciones: las manda la función colbily-avisos de Supabase a los
+     aparatos que las activaron aquí (push del navegador). Tocar una abre la
+     app con su detalle y el botón Listo (deja de repetirse).
+   ===================================================================== */
+const diasMes=(y,m)=>new Date(y,m+1,0).getDate();
+const diaEn=(y,m,d)=>new Date(y,m,Math.min(Math.max(Number(d)||1,1),diasMes(y,m)));
+const nombreDia=d=>Number(d)>=31?'Último día del mes':`Día ${d} del mes`;
+const diaTxt=d=>Number(d)>=31?'el último día de cada mes':(Number(d)===1?'el primero de cada mes':`el ${d} de cada mes`);
+function opcionesDia(){
+  let h='<option value="1">Día 1 (el primero del mes)</option>';
+  for(let d=2;d<=30;d++) h+=`<option value="${d}">Día ${d}</option>`;
+  return h+'<option value="31">Último día del mes</option>';
+}
+const horaTxt=h=>{ if(!h) return ''; const [H,M]=String(h).split(':').map(Number);
+  return `${((H+11)%12)+1}:${String(M||0).padStart(2,'0')} ${H<12?'a. m.':'p. m.'}`; };
+const SEMANA=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const cuandoFue=ts=>{ const d=new Date(ts);
+  return d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})+' · '+horaTxt(`${d.getHours()}:${d.getMinutes()}`); };
+
+/* ---------- cobros automáticos ---------- */
+const autoDe=p=>{ const k=p&&p.auto_cuenta&&cta(p.auto_cuenta); return k&&!k.borrada&&p.auto_desde ? k.id : null; };
+const diaDe=p=>{ const g=grupoDe(p); return (g&&g.dia)||Number(p.dia_cobro)||1; };
+function autoTxt(p,mk){
+  const d=fechaD(mk), f=diaEn(d.getFullYear(),d.getMonth(),diaDe(p));
+  return `el ${f.getDate()} a las ${horaTxt(String(p.auto_hora||'08:00').slice(0,5))} en ${ctaNom(p.auto_cuenta)}`;
+}
+function pintarAutoPersona(){
+  const g=GRUPOS.find(x=>x.id===document.getElementById('m-grupo').value), conDia=!!(g&&g.dia);
+  document.getElementById('m-wrap-dia').style.display=V5_OK&&!conDia?'':'none';
+  document.getElementById('m-wrap-auto').style.display=V5_OK?'':'none';
+  if(!V5_OK) return;
+  document.getElementById('m-dia').value=String(ME.dia||1);
+  document.getElementById('m-dia-hint').textContent = g
+    ? `El grupo “${g.nombre}” no tiene día: este es el de ${ME.pago?'este pago':'este cobro'}. Del 1 al 31 (si el mes es más corto, el último).`
+    : 'Del 1 al 31 (si el mes es más corto, el último). Es el día de los avisos y de “marcar solo”.';
+  const dia=conDia?g.dia:ME.dia;
+  [...document.getElementById('m-auto-on').children].forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===ME.auto));
+  document.getElementById('m-auto-cfg').style.display=ME.auto?'block':'none';
+  const ops=[...plataAct().filter(k=>k.tipo==='virtual'),...(ME.pago?tarjAct():[])];
+  if(ME.auto&&!ops.some(k=>k.id===ME.cta)) ME.cta=(ops[0]||{}).id||null;
+  const seg=document.getElementById('m-auto-cta');
+  seg.className='seg'+(ops.length===2?' dos':(ops.length===1?' uno':''));
+  seg.innerHTML=ops.length ? ops.map(k=>`<button type="button" data-c="${esc(k.id)}" class="${k.id===ME.cta?'on':''}">${icoCta(k.id)} ${esc(k.nombre)}</button>`).join('')
+    : '<p class="hint-s" style="margin:0">No tienes cuentas virtuales (banco, Nequi…).</p>';
+  document.getElementById('m-auto-cta-lab').textContent=ME.pago?'¿De qué cuenta sale?':'¿A qué cuenta entra?';
+  document.getElementById('m-auto-dia').textContent=cap(diaTxt(dia));
+  const hora=document.getElementById('m-auto-hora').value||'08:00';
+  document.getElementById('m-auto-hint').innerHTML = ME.auto
+    ? `${esc(cap(diaTxt(dia)))}, a las ${horaTxt(hora)}, queda ${ME.pago?'pagado':'como que te pagaron'} y se anota el ${ME.pago?'gasto':'ingreso'} en <b>${esc(ME.cta?ctaNom(ME.cta):'—')}</b>, aunque no abras la app. Si un mes fue distinto, edita o borra ese movimiento: no se vuelve a crear. El efectivo no se puede (pide billetes).`
+    : `Si lo prendes, COLBily lo marca solo ${esc(diaTxt(dia))}: la nómina, una cuota fija…`;
+}
+document.getElementById('m-auto-on').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ME.auto=b.dataset.v==='1'; pintarAutoPersona(); });
+document.getElementById('m-auto-cta').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; ME.cta=b.dataset.c; pintarAutoPersona(); });
+document.getElementById('m-auto-hora').addEventListener('input',()=>pintarAutoPersona());
+document.getElementById('m-dia').addEventListener('change',e=>{ ME.dia=Number(e.target.value)||1; pintarAutoPersona(); });
+document.getElementById('m-grupo').addEventListener('change',()=>{ if(V5_OK) pintarAutoPersona(); });
+/* respaldo: si la base no tiene cron, se marcan al abrir la app (cada 10 minutos como mucho) */
+let AUTO_T=0;
+async function autoSiToca(){
+  if(!V5_OK||!PERSONAS.some(p=>p.auto_cuenta)||Date.now()-AUTO_T<6e5) return;
+  AUTO_T=Date.now();
+  const {data,error}=await sb.rpc('cobros_auto_ejecutar');
+  if(error){ console.error(error); return; }
+  if(data>0) cargar();
+}
+
+/* ---------- notificaciones: este aparato ---------- */
+const IOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const b64u=s=>{ const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+const b64e=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function aparatoTxt(){
+  const u=navigator.userAgent;
+  const so=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Otro';
+  const nav=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';
+  return (so+(nav?' · '+nav:'')+(STANDALONE()?' · app':'')).slice(0,60);
+}
+let PUSH_INI=false;
+async function pushIniciar(){
+  if(PUSH_INI||!PUSH.ok||!V5_OK) return; PUSH_INI=true;
+  navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.aviso) verAviso(e.data.aviso); });
+  try{
+    PUSH.reg=await navigator.serviceWorker.register('sw.js');
+    PUSH.sub=await PUSH.reg.pushManager.getSubscription();
+    if(PUSH.sub&&Notification.permission==='granted') guardarSub(PUSH.sub);    // por si la base no lo tenía
+  }catch(e){ console.warn('notificaciones:',e); }
+  pintarAparato();
+}
+function guardarSub(sub){
+  const j=sub.toJSON();
+  return sb.from('push_suscripciones').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparato:aparatoTxt()},{onConflict:'endpoint'});
+}
+/* la función de Supabase que manda las notificaciones */
+async function funcionAvisos(accion){
+  const {data,error}=await sb.functions.invoke('colbily-avisos',{body:{accion}});
+  if(error){
+    const res=error.context, st=res&&res.status;
+    let det=''; try{ if(res&&typeof res.json==='function') det=(await res.json()).error||''; }catch(_){}
+    if(st===404||error.name==='FunctionsFetchError'||error.name==='FunctionsRelayError') throw new Error('FALTA_FUNCION');
+    throw new Error(det||error.message);
+  }
+  return data||{};
+}
+const FALTA_FN='A tu Supabase le falta la función colbily-avisos, que es la que manda las notificaciones. Instalarla toma 2 minutos: está explicado en docs/notificaciones.md (en GitHub).';
+function pintarAparato(){
+  const est=document.getElementById('av-estado'); if(!est) return;
+  const s=document.getElementById('av-estado-s'), act=document.getElementById('av-activar'),
+        pro=document.getElementById('av-probar'), des=document.getElementById('av-desactivar');
+  const on=!!PUSH.sub&&PUSH.ok&&Notification.permission==='granted';
+  act.style.display=on?'none':''; des.style.display=on?'':'none';
+  if(IOS()&&!STANDALONE()){
+    est.textContent='📱 Primero, COLBily en tu pantalla de inicio';
+    s.textContent='En iPhone las notificaciones solo llegan si abres COLBily desde su ícono: en Safari toca Compartir › “Agregar a inicio”, ábrela desde ahí y vuelve a esta página (iOS 16.4 o más nuevo).';
+    act.disabled=true;
+  } else if(!PUSH.ok){
+    est.textContent='Este navegador no recibe notificaciones';
+    s.textContent='Prueba con Chrome, Edge, Firefox o Safari (en iPhone, desde la pantalla de inicio).'; act.disabled=true;
+  } else if(Notification.permission==='denied'){
+    est.textContent='🔕 Bloqueadas en este aparato';
+    s.textContent='Le dijiste que no a las notificaciones de COLBily. Actívalas en los ajustes del celular o del navegador (Notificaciones › COLBily) y vuelve a tocar Activar.';
+    act.disabled=false;
+  } else if(on){
+    est.textContent='✓ Activadas en este aparato';
+    s.textContent='Te llegan aunque la app esté cerrada. Para que lleguen a otro celular o computador, entra ahí a COLBily y actívalas también.';
+  } else {
+    est.textContent='🔕 Apagadas en este aparato';
+    s.textContent='Actívalas para que te lleguen los recordatorios y los avisos de abajo, aunque no tengas la app abierta.';
+    act.disabled=false;
+  }
+  pro.style.display=on?'':'none';
+  act.parentElement.style.gridTemplateColumns=on?'':'1fr';
+  const n=AVISOS.filter(a=>a.activo).length;
+  document.getElementById('nav-avisos').textContent=`${on?'Activadas':'Apagadas'} en este aparato · ${n} ${n===1?'aviso prendido':'avisos prendidos'}`;
+}
+async function activarPush(){
+  const msg=document.getElementById('av-msg'), b=document.getElementById('av-activar');
+  const mal=t=>{ msg.textContent=t; msg.className='msg err'; };
+  msg.textContent=''; msg.className='msg';
+  if(IOS()&&!STANDALONE()) return mal('En iPhone primero agrega COLBily a la pantalla de inicio y ábrela desde ahí.');
+  if(!PUSH.ok) return mal('Este navegador no puede recibir notificaciones.');
+  ocupado(b,true);
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted') throw new Error(perm==='denied'
+      ? 'Bloqueaste las notificaciones. Actívalas en los ajustes del celular (o del navegador) para COLBily y vuelve a intentar.'
+      : 'No se dio el permiso. Toca Activar otra vez y escoge “Permitir”.');
+    if(!PUSH.reg) PUSH.reg=await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    const r=await funcionAvisos('activar');
+    if(!r.publica) throw new Error('La función no devolvió la llave de las notificaciones.');
+    PUSH.publica=r.publica;
+    let sub=await PUSH.reg.pushManager.getSubscription();
+    if(sub){ const k=sub.options&&sub.options.applicationServerKey; if(k&&b64e(k)!==r.publica){ await sub.unsubscribe(); sub=null; } }
+    if(!sub) sub=await PUSH.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(r.publica)});
+    const g=await guardarSub(sub); if(g.error) throw new Error(textoError(g.error));
+    PUSH.sub=sub;
+    msg.textContent='Listo: este aparato recibe las notificaciones ✓ Toca “Probar” para ver una.'; msg.className='msg ok';
+  }catch(e){ console.error(e); mal(e.message==='FALTA_FUNCION'?FALTA_FN:(e.message||'No se pudo activar')); }
+  ocupado(b,false); pintarAparato();
+}
+async function probarPush(){
+  const msg=document.getElementById('av-msg'), b=document.getElementById('av-probar');
+  ocupado(b,true); msg.textContent=''; msg.className='msg';
+  try{
+    const r=await funcionAvisos('probar');
+    msg.textContent = r.enviadas>0 ? `Enviada a ${r.enviadas} ${r.enviadas===1?'aparato':'aparatos'}: debe llegarte en unos segundos.`
+      : 'No hay aparatos con las notificaciones activadas.';
+    msg.className = r.enviadas>0 ? 'msg ok' : 'msg err';
+  }catch(e){ msg.textContent=e.message==='FALTA_FUNCION'?FALTA_FN:e.message; msg.className='msg err'; }
+  ocupado(b,false);
+}
+async function desactivarPush(){
+  if(!confirm('¿Apagar las notificaciones en este aparato? En los otros siguen llegando.')) return;
+  const sub=PUSH.sub; PUSH.sub=null;
+  if(sub){ await sb.from('push_suscripciones').delete().eq('endpoint',sub.endpoint); try{ await sub.unsubscribe(); }catch(_){} }
+  const msg=document.getElementById('av-msg'); msg.textContent='Listo: en este aparato ya no llegan.'; msg.className='msg ok';
+  pintarAparato();
+}
+document.getElementById('av-activar').addEventListener('click',activarPush);
+document.getElementById('av-probar').addEventListener('click',probarPush);
+document.getElementById('av-desactivar').addEventListener('click',desactivarPush);
+
+/* ---------- la página ---------- */
+const AV_INFO={
+  tarjeta:{ico:'💳',c:'139,92,246',d:a=>`${(a.dias_antes??3)===0?'El mismo día':`${a.dias_antes??3} ${(a.dias_antes??3)===1?'día':'días'} antes`} del día de pago, ${horaTxt(a.hora)}${a.repetir_min?' · '+repTxt(a.repetir_min):''}`
+      +(tarjAct().length&&!tarjAct().some(k=>k.dia_pago)?' · falta el día de pago de tu tarjeta (Cuentas y tarjetas)':''),
+    sub:'Te avisa antes del día límite de pago con lo que debes del corte. Cada tarjeta necesita su “día límite de pago” (Más › Cuentas y tarjetas).'},
+  cobros:{ico:'💰',c:'52,211,153',d:a=>`Desde el día de cada cobro o pago, ${horaTxt(a.hora)}, un aviso al día hasta que lo marques`,
+    sub:'Un aviso al día por lista con lo que falta: quién no te ha pagado y qué no has pagado (desde su día). Los que se marcan solos no cuentan.'},
+  prestamos:{ico:'🤝',c:'244,114,182',d:a=>`El día de cada cuota y, si alguien lleva ${a.dias_antes??30} días sin pagarte, una vez por semana · ${horaTxt(a.hora)}`,
+    sub:'Te recuerda cobrar: el día de cada cuota (préstamos a cuotas) y, una vez por semana, a quien ya lleva un tiempo debiéndote.'},
+  automaticos:{ico:'⚡',c:'251,191,36',d:()=>'Cuando un cobro o un pago se marca solo'},
+  resumen:{ico:'📊',c:'59,158,255',d:a=>`El último día del mes, ${horaTxt(a.hora)}: gastos, ingresos e intereses`,
+    sub:'El último día de cada mes: cuánto gastaste, cuánto entró y cuánto te dieron de intereses.'},
+  anotar:{ico:'✍️',c:'34,211,238',d:a=>`Todos los días, ${horaTxt(a.hora)}, si ese día no anotaste nada`,
+    sub:'En la noche, solo si ese día no anotaste ningún movimiento.'},
+  seguridad:{ico:'🔐',c:'248,113,113',d:()=>'Cuando alguien entra a tu cuenta (correo, contraseña y código)'},
+};
+const SIN_EDITAR=['automaticos','seguridad'];
+const repTxt=m=>!m?'':m<60?`se repite cada ${m} min`:m===60?'se repite cada hora':m<1440?`se repite cada ${m/60} horas`:'se repite cada día';
+function cuandoTxt(a){
+  const h=horaTxt(String(a.hora||'09:00').slice(0,5));
+  if(a.cada==='dia') return `Todos los días, ${h}`;
+  if(a.cada==='semana') return `Cada ${SEMANA[(a.dia||1)-1]}, ${h}`;
+  if(a.cada==='una') return a.fecha?`El ${fechaD(a.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}, ${h}`:'Una vez';
+  return `${cap(diaTxt(a.dia||1))}, ${h}`;
+}
+function filaAviso(a){
+  const sis=a.tipo!=='recordatorio', I=AV_INFO[a.tipo]||{ico:'🔔',c:'251,146,60'};
+  const sub=sis ? I.d(a) : `${cuandoTxt(a)}${a.repetir_min?' · '+repTxt(a.repetir_min):''}${a.nota?' · con nota':''}`;
+  const edita=!SIN_EDITAR.includes(a.tipo);
+  return `<div class="av-row ${a.activo?'':'off'}">
+    <span class="nico" style="--c:${I.c}">${I.ico}</span>
+    <span class="fl" ${edita?`data-ave="${a.id}"`:''}><span class="t" style="display:block">${esc(a.titulo)}</span><span class="s" style="display:block">${esc(sub)}</span></span>
+    ${edita?`<button type="button" class="lnk sm" data-ave="${a.id}" style="margin:0">Editar</button>`:''}
+    <button type="button" class="swt ${a.activo?'on':''}" role="switch" aria-checked="${a.activo}" aria-label="${esc(a.titulo)}" data-avsw="${a.id}"></button>
+  </div>`;
+}
+function pintarAvisos(){
+  pintarAparato();
+  const R=AVISOS.filter(a=>a.tipo==='recordatorio'), S=AVISOS.filter(a=>a.tipo!=='recordatorio');
+  document.getElementById('av-recos').innerHTML = R.length ? R.map(filaAviso).join('')
+    : '<p class="hint-s" style="margin:0">Todavía no tienes recordatorios. Ej.: “Pagar la moto”, el último día de cada mes, con el link de pago y el número del crédito en la nota.</p>';
+  document.getElementById('av-sis').innerHTML = S.map(filaAviso).join('');
+  const H=ENVIOS.slice(0,15);
+  document.getElementById('av-hist').innerHTML = H.length ? H.map(e=>`<button type="button" class="av-hist-f" data-avver="${e.id}">
+      <span class="fl"><span class="t" style="display:block">${esc(e.titulo)}</span><span class="s" style="display:block">${esc(cuandoFue(e.ultimo))}${e.veces>1?` · ${e.veces} veces`:''}</span></span>
+      ${e.listo_en?'<span class="ok">✓ listo</span>':''}</button>`).join('')
+    : '<p class="hint-s" style="margin:0">Aquí salen los avisos que te van llegando.</p>';
+}
+document.getElementById('page-avisos').addEventListener('click',async e=>{
+  const sw=e.target.closest('[data-avsw]');
+  if(sw){
+    const a=AVISOS.find(x=>x.id===sw.dataset.avsw); if(!a) return;
+    const on=!a.activo; sw.disabled=true;
+    const {error}=await sb.from('avisos').update({activo:on}).eq('id',a.id);
+    sw.disabled=false;
+    if(error) return alert('No se pudo cambiar: '+textoError(error));
+    a.activo=on; pintarAvisos(); return;
+  }
+  const ed=e.target.closest('[data-ave]'); if(ed) return abrirAviso(ed.dataset.ave);
+  const vv=e.target.closest('[data-avver]'); if(vv) return verAviso(vv.dataset.avver);
+});
+document.getElementById('av-nuevo').addEventListener('click',()=>abrirAviso(null));
+
+/* ---------- crear o editar un recordatorio (o un aviso de la app) ---------- */
+let AE=null;
+function abrirAviso(id){
+  const a=id?AVISOS.find(x=>x.id===id):null; if(id&&!a) return;
+  const sis=!!a&&a.tipo!=='recordatorio';
+  AE={id:a?a.id:null,tipo:a?a.tipo:'recordatorio',cada:(a&&a.cada)||'mes',sem:(a&&a.cada==='semana'&&a.dia)||1};
+  document.getElementById('av-tit').textContent = a ? (sis?a.titulo:'Editar recordatorio') : 'Nuevo recordatorio';
+  document.getElementById('av-sub').textContent = sis ? (AV_INFO[a.tipo]||{}).sub||''
+    : 'Te llega al celular a su hora. Al tocarlo ves la nota (con botones para copiar) y lo marcas listo.';
+  document.getElementById('av-titulo').value=a?a.titulo:'';
+  document.getElementById('av-nota').value=(a&&a.nota)||'';
+  document.getElementById('av-dia').innerHTML=opcionesDia();
+  document.getElementById('av-dia').value=String((a&&a.cada==='mes'&&a.dia)||1);
+  document.getElementById('av-fecha').value=(a&&a.fecha)||hoyISO();
+  document.getElementById('av-hora').value=a?String(a.hora).slice(0,5):'09:00';
+  document.getElementById('av-rep').value=a?(a.repetir_min?String(a.repetir_min):''):'120';
+  const an=document.getElementById('av-antes');
+  if(AE.tipo==='tarjeta'){
+    an.innerHTML=[0,1,2,3,4,5,7,10].map(n=>`<option value="${n}">${n===0?'El mismo día':`${n} ${n===1?'día':'días'} antes`}</option>`).join('');
+    an.value=String(a.dias_antes??3);
+    document.getElementById('av-antes-lab').textContent='¿Cuántos días antes del día de pago?';
+  } else if(AE.tipo==='prestamos'){
+    an.innerHTML=[7,15,30,45,60,90].map(n=>`<option value="${n}">${n} días</option>`).join('');
+    an.value=String(a.dias_antes??30);
+    document.getElementById('av-antes-lab').textContent='¿Avisar cuando alguien lleve cuántos días sin pagarte?';
+  }
+  document.getElementById('av-msg2').textContent='';
+  document.getElementById('av-borrar').style.display=a&&!sis?'block':'none';
+  pintarAvisoModal();
+  abrir('modal-aviso');
+  if(!a) setTimeout(()=>document.getElementById('av-titulo').focus(),150);
+}
+function pintarAvisoModal(){
+  const rec=AE.tipo==='recordatorio', ver=(id,on)=>document.getElementById(id).style.display=on?'':'none';
+  ver('av-w-titulo',rec); ver('av-w-nota',rec); ver('av-w-cada',rec);
+  ver('av-w-dia',rec&&AE.cada==='mes'); ver('av-w-sem',rec&&AE.cada==='semana'); ver('av-w-fecha',rec&&AE.cada==='una');
+  ver('av-w-antes',AE.tipo==='tarjeta'||AE.tipo==='prestamos');
+  ver('av-w-rep',rec||AE.tipo==='tarjeta');
+  [...document.getElementById('av-cada').children].forEach(b=>b.classList.toggle('on',b.dataset.v===AE.cada));
+  document.getElementById('av-sem').innerHTML=SEMANA.map((d,i)=>`<button type="button" class="chip ${AE.sem===i+1?'on':''}" data-sem="${i+1}">${cap(d)}</button>`).join('');
+  if(rec){
+    const a={cada:AE.cada,dia:AE.cada==='mes'?Number(document.getElementById('av-dia').value):AE.sem,
+             fecha:document.getElementById('av-fecha').value,hora:document.getElementById('av-hora').value};
+    const rep=Number(document.getElementById('av-rep').value)||0;
+    document.getElementById('av-resumen').textContent=`${cuandoTxt(a)}${rep?' · '+repTxt(rep)+' hasta que lo marques listo':''}.`;
+  } else document.getElementById('av-resumen').textContent='';
+}
+document.getElementById('av-cada').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; AE.cada=b.dataset.v; pintarAvisoModal(); });
+document.getElementById('av-sem').addEventListener('click',e=>{ const b=e.target.closest('[data-sem]'); if(!b) return; AE.sem=Number(b.dataset.sem); pintarAvisoModal(); });
+['av-dia','av-fecha','av-hora','av-rep'].forEach(id=>document.getElementById(id).addEventListener('change',()=>pintarAvisoModal()));
+document.getElementById('av-ok').addEventListener('click',async()=>{
+  const rec=AE.tipo==='recordatorio', m=document.getElementById('av-msg2'), b=document.getElementById('av-ok');
+  const mal=t=>{ m.textContent=t; m.className='msg err'; };
+  const f={hora:document.getElementById('av-hora').value||'09:00'};
+  if(rec){
+    f.titulo=document.getElementById('av-titulo').value.trim(); if(!f.titulo) return mal('Escribe qué te recuerdo');
+    f.nota=document.getElementById('av-nota').value.trim()||null;
+    f.cada=AE.cada;
+    f.dia=AE.cada==='mes'?(Number(document.getElementById('av-dia').value)||1):(AE.cada==='semana'?AE.sem:null);
+    f.fecha=AE.cada==='una'?(document.getElementById('av-fecha').value||null):null;
+    if(AE.cada==='una'&&!f.fecha) return mal('Escoge el día');
+    f.repetir_min=Number(document.getElementById('av-rep').value)||null;
+  } else {
+    if(AE.tipo==='tarjeta'||AE.tipo==='prestamos') f.dias_antes=Number(document.getElementById('av-antes').value);
+    if(AE.tipo==='tarjeta') f.repetir_min=Number(document.getElementById('av-rep').value)||null;
+  }
+  ocupado(b,true);
+  const r = AE.id ? await sb.from('avisos').update(f).eq('id',AE.id)
+                  : await sb.from('avisos').insert({...f,tipo:'recordatorio',activo:true,orden:AVISOS.length+10});
+  ocupado(b,false);
+  if(r.error) return mal(textoError(r.error));
+  cerrar('modal-aviso'); cargar();
+  if(!PUSH.sub&&rec) setTimeout(()=>{ const x=document.getElementById('av-msg');
+    if(x&&!x.textContent){ x.textContent='Guardado. Para que te llegue al celular, toca “Activar en este aparato”.'; x.className='msg'; } },300);
+});
+document.getElementById('av-borrar').addEventListener('click',async()=>{
+  const a=AVISOS.find(x=>x.id===AE.id); if(!a) return;
+  if(!confirm(`¿Borrar el recordatorio “${a.titulo}”? Ya no te llega más. No toca ningún movimiento.`)) return;
+  const b=document.getElementById('av-borrar'); ocupado(b,true);
+  const {error}=await sb.from('avisos').update({borrado_en:new Date().toISOString(),activo:false}).eq('id',a.id);
+  ocupado(b,false);
+  if(error) return alert(textoError(error));
+  cerrar('modal-aviso'); cargar();
+});
+
+/* ---------- lo que sale al tocar una notificación ---------- */
+let AV=null;
+const IR_DE={tarjeta:['💳 Ver la tarjeta','main'],cobros:['💰 Abrir Cobros','cobros'],automaticos:['💰 Abrir Cobros','cobros'],
+             prestamos:['🤝 Abrir Préstamos','prestamos'],resumen:['📊 Ver Datos','datos'],anotar:['✍️ Anotar','anotar']};
+async function verAviso(id){
+  let e=ENVIOS.find(x=>x.id===id);
+  if(!e){ const r=await sb.from('aviso_envios').select('*').eq('id',id).maybeSingle(); if(r.error||!r.data) return; e=r.data; }
+  const a=AVISOS.find(x=>x.id===e.aviso_id)||{tipo:''};
+  AV={e,a};
+  document.getElementById('avv-tit').textContent=e.titulo;
+  document.getElementById('avv-sub').textContent=`${cuandoFue(e.ultimo)}${e.veces>1?` · te lo recordé ${e.veces} veces`:''}${e.listo_en?' · ✓ ya está listo':''}`;
+  const rec=a.tipo==='recordatorio';
+  const cu=document.getElementById('avv-cuerpo'); cu.textContent=rec?'':(e.cuerpo||''); cu.style.display=rec||!e.cuerpo?'none':'';
+  const lineas=rec?String(a.nota||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
+  document.getElementById('avv-nota').innerHTML=lineas.map((l,i)=>{
+    const url=/^https?:\/\/\S+$/i.test(l);
+    const val=url?l:(l.includes(':')?l.slice(l.indexOf(':')+1).trim():l);
+    return `<div class="avv-l">${url?`<span><a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(l.length>60?l.slice(0,57)+'…':l)}</a></span>`
+      :`<span>${esc(l)}</span>`}<button type="button" class="lnk sm" data-copiar="${i}">Copiar</button></div>`;
+  }).join('') + (rec&&!lineas.length?'<p class="hint-s" style="margin:0">Este recordatorio no tiene nota.</p>':'');
+  AV.copiar=lineas.map(l=>/^https?:\/\//i.test(l)?l:(l.includes(':')?l.slice(l.indexOf(':')+1).trim():l));
+  const lb=document.getElementById('avv-listo');
+  lb.style.display=e.listo_en?'none':''; lb.textContent=a.repetir_min?'✓ Listo, no recordar más':'✓ Listo';
+  const ir=IR_DE[a.tipo], bi=document.getElementById('avv-ir');
+  bi.style.display=ir?'block':'none'; if(ir) bi.textContent=ir[0];
+  document.getElementById('avv-msg').textContent='';
+  abrir('modal-avver');
+}
+document.getElementById('avv-nota').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copiar]'); if(!b) return;
+  try{ await navigator.clipboard.writeText(AV.copiar[Number(b.dataset.copiar)]); b.textContent='✓ Copiado'; setTimeout(()=>b.textContent='Copiar',1600); }
+  catch(_){ b.textContent='No se pudo'; }
+});
+document.getElementById('avv-listo').addEventListener('click',async()=>{
+  const b=document.getElementById('avv-listo'); ocupado(b,true);
+  const ts=new Date().toISOString();
+  const {error}=await sb.from('aviso_envios').update({listo_en:ts}).eq('id',AV.e.id);
+  ocupado(b,false);
+  if(error){ const m=document.getElementById('avv-msg'); m.textContent=textoError(error); m.className='msg err'; return; }
+  AV.e.listo_en=ts; const x=ENVIOS.find(y=>y.id===AV.e.id); if(x) x.listo_en=ts;
+  try{ if(PUSH.reg) (await PUSH.reg.getNotifications({tag:AV.e.id})).forEach(n=>n.close()); }catch(_){}
+  cerrar('modal-avver'); pintarAvPend(); if(PAGINA==='avisos') pintarAvisos();
+});
+document.getElementById('avv-ir').addEventListener('click',()=>{ const ir=IR_DE[AV.a.tipo]; cerrar('modal-avver'); if(ir) irA(ir[1]); });
+/* al abrir la app desde una notificación: ./?aviso=<id> */
+let AV_URL=false;
+function avisoDeURL(){
+  pushIniciar();
+  if(AV_URL) return; AV_URL=true;
+  const id=new URLSearchParams(location.search).get('aviso'); if(!id) return;
+  history.replaceState(history.state,'',location.pathname+location.hash);
+  if(V5_OK&&/^[0-9a-f-]{36}$/i.test(id)) verAviso(id);
+}
+/* en Cartera: los recordatorios que no has marcado listos */
+function pintarAvPend(){
+  const el=document.getElementById('av-pend'); if(!el) return;
+  const T={}; AVISOS.forEach(a=>T[a.id]=a.tipo);
+  const lim=Date.now()-40*864e5;
+  const P=ENVIOS.filter(e=>!e.listo_en&&['recordatorio','tarjeta'].includes(T[e.aviso_id])&&new Date(e.ultimo).getTime()>lim).slice(0,3);
+  el.innerHTML=P.map(e=>`<button type="button" class="card tap tedeben" data-avver="${e.id}" style="--accent:#FB923C">
+    <span class="nico" style="--c:251,146,60">🔔</span>
+    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>Recordatorio</span>
+      <span class="t" style="display:block;font-family:var(--f-d);font-weight:600;font-size:16px;margin-top:3px">${esc(e.titulo)}</span>
+      <span class="det" style="display:block">${esc(cuandoFue(e.ultimo))} · toca para verlo y marcarlo listo</span></span>
+    <span class="ch" style="color:var(--muted);font-size:22px">›</span></button>`).join('');
+}
+document.getElementById('av-pend').addEventListener('click',e=>{ const b=e.target.closest('[data-avver]'); if(b) verAviso(b.dataset.avver); });
+
 /* ---- grupos: nombre, día y quién está ---- */
 let GE=null;
 function abrirGrupo(id){
@@ -4397,7 +5167,8 @@ function abrirGrupo(id){
   document.getElementById('mg-tit').textContent=g?'Editar grupo':'Nuevo grupo';
   document.getElementById('mg-sub').textContent=`En ${l.nombre}`;
   document.getElementById('mg-nombre').value=g?g.nombre:'';
-  document.getElementById('mg-dia').value=g&&g.dia?g.dia:'';
+  document.getElementById('mg-dia').innerHTML='<option value="">— sin día</option>'+opcionesDia();
+  document.getElementById('mg-dia').value=g&&g.dia?String(g.dia):'';
   document.getElementById('mg-borrar').style.display=g?'block':'none';
   document.getElementById('mg-msg').textContent='';
   pintarMiembros();
@@ -4414,15 +5185,15 @@ document.getElementById('mg-miembros').addEventListener('click',e=>{
   GE.miembros.has(b.dataset.mp)?GE.miembros.delete(b.dataset.mp):GE.miembros.add(b.dataset.mp);
   pintarMiembros();
 });
-document.getElementById('mg-dia').addEventListener('input',e=>{
-  const d=Number(e.target.value); document.getElementById('mg-nombre').placeholder = d>=1&&d<=28 ? `Día ${d} del mes` : 'ej. Día 5 del mes';
+document.getElementById('mg-dia').addEventListener('change',e=>{
+  const d=Number(e.target.value); document.getElementById('mg-nombre').placeholder = d>=1&&d<=31 ? nombreDia(d) : 'ej. Día 5 del mes';
 });
 document.getElementById('btn-nuevo-grupo').addEventListener('click',()=>abrirGrupo(null));
 document.getElementById('mg-guardar').addEventListener('click',async()=>{
   const msg=document.getElementById('mg-msg'), btn=document.getElementById('mg-guardar');
   const dia=Number(document.getElementById('mg-dia').value)||null;
-  if(dia!=null&&(dia<1||dia>28)){ msg.textContent='El día va del 1 al 28'; msg.className='msg err'; return; }
-  const nombre=document.getElementById('mg-nombre').value.trim()||(dia?`Día ${dia} del mes`:'');
+  if(dia!=null&&(dia<1||dia>31)){ msg.textContent='El día va del 1 al 31'; msg.className='msg err'; return; }
+  const nombre=document.getElementById('mg-nombre').value.trim()||(dia?nombreDia(dia):'');
   if(!nombre){ msg.textContent='Ponle un nombre al grupo'; msg.className='msg err'; return; }
   ocupado(btn,true);
   const {error}=await sb.rpc('guardar_grupo',{p_id:GE.id,p_lista:GE.lista,p_nombre:nombre,p_dia:dia,p_miembros:[...GE.miembros]});
@@ -4515,7 +5286,10 @@ document.getElementById('ml-borrar').addEventListener('click',async()=>{
    A 1 cuota no hay intereses. */
 /* "15,28" o "15.28" → 15.28 ;  "88.000" o "88000" → 88000 */
 const numTasa=v=>{ const s=String(v??'').trim().replace(/\s/g,'').replace(',','.'); if(!s) return null; const n=Number(s); return isFinite(n)?n:null; };
-const numPesos=v=>{ const s=String(v??'').replace(/[^\d]/g,''); return s?Number(s):null; };
+/* "150166.67" (de un campo de pesos) o "88.000" / "88.000,50" (escrito) → número */
+const numPesos=v=>{ const s=String(v??'').trim(); if(!s) return null;
+  if(/^-?\d+(\.\d{1,2})?$/.test(s)) return Number(s);
+  const n=pesoLimpio(s,true).n; return n===''?null:Number(n); };
 const pct=(n,d=2)=>Number(n).toLocaleString('es-CO',{maximumFractionDigits:d});
 function cuotaDe(P,n,tasa){ const i=tasa/100; return i===0 ? P/n : P*i/(1-Math.pow(1+i,-n)); }
 /* la tasa mensual (%) que da esa cuota; null si la cuota no alcanza a pagar el monto */
@@ -4543,7 +5317,7 @@ function crearCuotas(el,getMonto){
       <p class="hint-s" style="margin-bottom:8px">Escribe <b>una</b> de las dos; la otra se calcula sola.</p>
       <div class="row" style="margin-bottom:8px">
         <div><label>Tasa mensual %</label><input class="cq-tasa" type="text" inputmode="decimal" placeholder="ej. 1,9"></div>
-        <div><label>Valor de cada cuota</label><input class="cq-valor" type="text" inputmode="numeric" placeholder="ej. 88000"></div>
+        <div><label>Valor de cada cuota</label><input class="cq-valor pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 88.000"></div>
       </div>
       <div class="cq-res"></div>
     </div>`;
@@ -4634,7 +5408,7 @@ function crearDivision(o){
       <div class="div-cab"><b>Dividido en ${n} partes</b><button type="button" class="lnk sm div-off">Quitar división</button></div>
       ${D.partes.map((p,i)=>`<div class="div-fila" data-i="${i}">
         <select class="div-cat" aria-label="Categoría de la parte ${i+1}">${opciones(p.categoria)}</select>
-        <input class="div-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="Monto"
+        <input class="div-monto pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" placeholder="Monto"
           value="${p.monto===''||p.monto==null?'':esc(String(p.monto))}" aria-label="Monto de la parte ${i+1}">
         <button type="button" class="div-x" aria-label="Quitar la parte ${i+1}"${n<=2?' disabled':''}>✕</button>
         <input class="div-nota" type="text" maxlength="60" placeholder="¿Qué fue? (opcional, ej. Claro)"
@@ -5390,11 +6164,11 @@ document.getElementById('bp-ok').addEventListener('click',async()=>{
 });
 
 /* ---------- páginas ---------- */
-const PAGS=['main','anotar','movs','mas','cobros','datos','cats','ctas','apariencia','ayuda','estilos','estilo'];
+const PAGS=['main','anotar','movs','mas','cobros','prestamos','avisos','datos','cats','ctas','apariencia','ayuda','estilos','estilo'];
 /* las cuatro del pie son la raíz: cambiar entre ellas no apila historial.
    Las demás se abren encima (pushState) y "atrás" vuelve a la que las abrió. */
 const RAIZ=['main','anotar','movs','mas'];
-const PIE_DE={cobros:'mas',datos:'mas',cats:'mas',ctas:'mas',ayuda:'mas',apariencia:'main',estilos:'main',estilo:'main'};
+const PIE_DE={cobros:'mas',prestamos:'mas',avisos:'main',datos:'mas',cats:'mas',ctas:'mas',ayuda:'mas',apariencia:'main',estilos:'main',estilo:'main'};
 const pieDe=p=>RAIZ.includes(p)?p:(PIE_DE[p]||'main');
 let PAGINA='main';
 const BAJADO={};                    // hasta dónde se había bajado en cada página (para volver a la galería de estilos)
@@ -5415,6 +6189,8 @@ function mostrar(p,dir){
   if(p==='datos') abrirDatos();
   if(p==='cats') cargarCatsUso();
   if(p==='ctas') pintarCtasPag();
+  if(p==='prestamos') pintarPrestamos();
+  if(p==='avisos') pintarAvisos();
   if(p==='apariencia') pintarApariencia();
   if(p==='ayuda') pintarAyuda();
   if(p==='estilos') pintarGaleria();
@@ -5617,12 +6393,19 @@ async function abrirDetalle(id){
 
   document.getElementById('md-filas').innerHTML=filas.map(([k,v])=>
     `<div class="dl"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  /* un préstamo (lo que salió o lo que te pagaron) */
+  const prP=PREST_OK&&PPAGOS.find(q=>q.movimiento_id===x.id);
+  const prX=PREST_OK&&(PRESTAMOS.find(p=>p.movimiento_id===x.id)||(prP&&PRESTAMOS.find(p=>p.id===prP.prestamo_id)));
+  if(prX) document.getElementById('md-filas').insertAdjacentHTML('beforeend',`<div class="dl"><div class="k">Préstamo</div><div class="v">${esc(prX.persona)} · ${
+    pSaldo(prX)>0?`te debe ${money(pSaldo(prX))}`:'al día ✓'} <button type="button" class="lnk sm" data-ver-prest="${esc(prX.id)}">Ver</button></div></div>`);
   /* un pago con varias carteras se edita parte por parte (el ✎ de cada una) */
   document.getElementById('md-editar').style.display=detGrupo?'none':'';
   document.getElementById('md-borrar').textContent=detGrupo?'Eliminar el pago':'Eliminar';
   abrir('modal-detalle');
 }
 document.getElementById('md-filas').addEventListener('click',async e=>{
+  const vp=e.target.closest('[data-ver-prest]');
+  if(vp){ const id=vp.dataset.verPrest; cerrar('modal-detalle'); irA('prestamos'); setTimeout(()=>abrirPDet(id),REDUCIDO()?0:300); return; }
   const b=e.target.closest('[data-editar-parte]'); if(!b) return;
   const x=await traerMov(b.dataset.editarParte); if(!x) return;
   cerrar('modal-detalle'); abrirEditar(x);
@@ -5741,6 +6524,7 @@ function abrirEditar(x){
   estadoOriginal();
   document.getElementById('me-sub').textContent=
     `${x.nota||nombreMov(x)} · ${fechaD(x.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'})}`;
+  document.getElementById('me-monto').dataset.dec='1';             // que no se pierdan los centavos; pintarEditar decide después
   document.getElementById('me-monto').value=Number(x.monto);
   document.getElementById('me-fecha').value=x.fecha;
   document.getElementById('me-nota').value=x.nota||'';
@@ -5799,6 +6583,8 @@ function pintarEditar(){
       `<button class="chip ${c.nombre===ED.categoria?'on':''}" data-cat="${esc(c.nombre??'')}">${esc(c.icono)} ${esc(c.nombre??'Sin categoría')}</button>`).join('');
     DIVE.repintar();
   }
+  /* centavos solo si no toca efectivo (el efectivo va en billetes) */
+  pesoDec(document.getElementById('me-monto'), conTC || !(esCaja(ED.cta)||(ED.tipo==='traslado'&&esCaja(ED.destino))));
   avisoEditar();
 }
 function filaEditada(){
@@ -5964,7 +6750,7 @@ function abrirCobro(pid,meses){
     : `${money(total)} · ${mesNombre(fechaD(meses[0]))} · ${l.nombre}`;
   const hoy=new Date(), m0=fechaD(meses[0]), g=grupoDe(p), dia=(g&&g.dia)||p.dia_cobro||1;
   const mismoMes = hoy.getFullYear()===m0.getFullYear() && hoy.getMonth()===m0.getMonth();
-  const d = (mismoMes||meses.length>1) ? hoy : new Date(m0.getFullYear(),m0.getMonth(),Math.min(dia,28));
+  const d = (mismoMes||meses.length>1) ? hoy : diaEn(m0.getFullYear(),m0.getMonth(),dia);
   document.getElementById('mc-fecha').value=iso(d);
   document.getElementById('mc-lab-fecha').textContent=pago?'¿Qué día lo pagaste?':'¿Qué día te pagó?';
   document.getElementById('mc-msg').textContent='';
@@ -6034,6 +6820,340 @@ async function guardarCobro(cuenta,fecha,billetes,monedas,det){
   cargar();
 }
 
+/* ================= PRÉSTAMOS =================
+   Más › Préstamos: a quién le prestaste y quién te debe.
+   · Prestar: sale un gasto de la cuenta que escojas (categoría Préstamos) y queda el préstamo.
+     Con la tarjeta y a cuotas, la persona te paga por cuotas (con los intereses de la compra).
+   · Te pagó: entra un ingreso (Préstamos que me pagan) a la cuenta que digas: siempre se
+     pregunta, porque puede ser otra distinta a la que le prestaste. Si paga menos, lo que
+     falta lo sigue debiendo o se lo regalas.
+   · Las personas son como las categorías: borrarlas no toca préstamos ni movimientos.
+   Borrar un préstamo o un pago nunca borra sus movimientos. */
+const pTotal=p=>(Number(p.cuotas)>1&&p.cuota_valor!=null&&Number(p.tasa_mensual)>0)
+  ? Math.round(Number(p.cuota_valor)*Number(p.cuotas)*100)/100 : Number(p.monto);
+const pPagos=p=>PPAGOS.filter(x=>x.prestamo_id===p.id);
+const pPagado=p=>Math.round(pPagos(p).reduce((a,x)=>a+Number(x.monto),0)*100)/100;
+const pSaldo=p=>Math.max(Math.round((pTotal(p)-pPagado(p)-Number(p.perdonado||0))*100)/100,0);
+const pCuotas=p=>Number(p.cuotas)>1&&p.cuota_valor!=null;                 // se paga por cuotas
+const pCuotasPagadas=p=>pPagos(p).reduce((a,x)=>a+(Number(x.cuotas)||0),0);
+const pCuotaValor=p=>Number(p.cuota_valor)||Math.round(Number(p.monto)/Math.max(Number(p.cuotas)||1,1)*100)/100;
+const persAct=()=>PPERS.filter(x=>!x.borrada_en);
+const clavePer=n=>String(n||'').trim().toLocaleLowerCase('es');
+const PCOL=['244,114,182','96,165,250','52,211,153','251,191,36','167,139,250','34,211,238','248,113,113','163,230,53'];
+const colPer=n=>{ let h=0; for(const ch of clavePer(n)) h=(h*31+ch.charCodeAt(0))>>>0; return PCOL[h%PCOL.length]; };
+const fCorta=f=>fechaD(f).toLocaleDateString('es-CO',{day:'numeric',month:'short'});
+/* quién te debe: {nombre, saldo, n} de mayor a menor */
+function deudores(){
+  const m={};
+  PRESTAMOS.forEach(p=>{ const sd=pSaldo(p); if(sd<=0) return; const k=clavePer(p.persona);
+    (m[k]=m[k]||{nombre:p.persona.trim(),saldo:0,n:0}); m[k].saldo+=sd; m[k].n++; });
+  return Object.values(m).map(x=>({...x,saldo:Math.round(x.saldo*100)/100})).sort((a,b)=>b.saldo-a.saldo);
+}
+/* las categorías de los movimientos (se crean si no están) */
+function catPrestamo(t){
+  const l=catsAct().filter(c=>c.tipo===t);
+  const c = t==='gasto' ? l.find(c=>/^pr[eé]stamos?$/i.test(c.nombre.trim()))||l.find(c=>/pr[eé]st/i.test(c.nombre)&&!/pagan/i.test(c.nombre))
+                        : l.find(c=>/pr[eé]stamos? que me pagan/i.test(c.nombre))||l.find(c=>/pr[eé]st/i.test(c.nombre));
+  return c?c.nombre:null;
+}
+async function asegurarCat(t){
+  const ya=catPrestamo(t); if(ya) return ya;
+  const nombre=t==='gasto'?'Préstamos':'Préstamos que me pagan';
+  const vieja=CATS.find(c=>c.borrada_en&&c.tipo===t&&c.nombre===nombre);
+  const r = vieja ? await sb.rpc('restaurar_categoria',{p_id:vieja.id})
+                  : await sb.rpc('guardar_categoria',{p_id:null,p_nombre:nombre,p_tipo:t,p_icono:'🤝'});
+  if(r.error) throw r.error;
+  const c=await sb.from('categorias').select('*').order('orden').order('nombre'); if(!c.error) CATS=c.data||CATS;
+  return nombre;
+}
+/* la persona (la crea, o la revive si estaba borrada) */
+async function asegurarPersona(nombre){
+  const k=clavePer(nombre);
+  let x=persAct().find(p=>clavePer(p.nombre)===k); if(x) return x;
+  const vieja=PPERS.find(p=>p.borrada_en&&clavePer(p.nombre)===k);
+  const r = vieja ? await sb.from('prestamo_personas').update({borrada_en:null}).eq('id',vieja.id).select().single()
+                  : await sb.from('prestamo_personas').insert({nombre:nombre.trim(),orden:PPERS.length}).select().single();
+  if(r.error) throw r.error;
+  PPERS=PPERS.filter(p=>p.id!==r.data.id).concat(r.data);
+  return r.data;
+}
+
+/* ---------- Cartera: te deben ---------- */
+function pintarTeDeben(){
+  const el=document.getElementById('te-deben'), L=deudores(), tot=L.reduce((a,x)=>a+x.saldo,0);
+  document.getElementById('nav-prest-card').style.display=PREST_OK?'':'none';
+  document.getElementById('nav-prest').textContent = !PREST_OK ? '' : tot>0
+    ? `Te deben ${money(tot)} · ${L.length} ${L.length===1?'persona':'personas'}` : 'Nadie te debe · prestar y cobrar';
+  if(!PREST_OK||!(tot>0)){ el.innerHTML=''; return; }
+  el.innerHTML=`<button type="button" class="card tap tedeben" data-ir="prestamos" style="--accent:#F472B6">
+    <span class="nico" style="--c:244,114,182">🤝</span>
+    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>Te deben</span>
+      <span class="val" style="display:block">${money(tot)}</span>
+      <span class="det" style="display:block">${L.slice(0,4).map(x=>`${esc(x.nombre)} ${money(x.saldo)}`).join(' · ')}${L.length>4?' · …':''}</span></span>
+    <span class="ch" style="color:var(--muted);font-size:22px">›</span></button>`;
+}
+
+/* ---------- la página ---------- */
+let PR_VER=null;                                   // persona filtrada (null = todas)
+function filaPrestamo(p){
+  const sd=pSaldo(p), tot=pTotal(p), pag=pPagado(p), ok=sd<=0, cu=pCuotas(p);
+  const de=p.cuenta?ctaNom(p.cuenta):'sin mover plata';
+  let s;
+  if(cu){ const n=Number(p.cuotas), v=pCuotasPagadas(p);
+    s=`${n} cuotas de ${money(pCuotaValor(p))}${Number(p.tasa_mensual)>0?` (con ${pct(Number(p.tasa_mensual))}% mensual)`:''} · van ${Math.min(v,n)} de ${n}`; }
+  else s = pag>0&&!ok ? `te ha pagado ${money(pag)} de ${money(tot)}` : '';
+  const ultimo=pPagos(p).slice(-1)[0];
+  const info=[fCorta(p.fecha), de, p.nota?esc(p.nota):''].filter(Boolean).join(' · ');
+  return `<div class="pr-fila${ok?' ok':''}" data-pr="${esc(p.id)}">
+    <div class="fl" data-pdet="${esc(p.id)}">
+      <div class="t">${ok?'✓ ':''}${money(tot)}${ok?'':` <span style="font-weight:400;color:var(--muted)">· debe ${money(sd)}</span>`}</div>
+      <div class="s">${info}${s?'<br>'+s:''}${ok&&ultimo?`<br>pagado el ${fCorta(ultimo.fecha)}${Number(p.perdonado)>0?` · le regalaste ${money(Number(p.perdonado))}`:''}`:''}</div>
+      ${!ok&&pag>0?`<div class="barra"><i style="width:${Math.min(100,Math.round(pag/tot*100))}%"></i></div>`:''}
+    </div>
+    ${ok?'':`<button type="button" class="lnk sm" data-ppagar="${esc(p.id)}">Me pagó</button>`}
+  </div>`;
+}
+function pintarPrestamos(){
+  const L=deudores(), tot=L.reduce((a,x)=>a+x.saldo,0);
+  document.getElementById('pr-resumen').innerHTML = `<p class="lab" style="display:flex;margin:0"><i class="dot" style="--accent:#F472B6"></i>Te deben</p>
+    <p class="grande ${tot>0?'':'muted'}">${money(tot)}</p>
+    <p class="det">${tot>0?`${L.length} ${L.length===1?'persona':'personas'} · ${PRESTAMOS.filter(p=>pSaldo(p)>0).length} préstamos sin pagar`:'Nadie te debe nada ✓'}</p>
+    ${L.length?`<div class="chips sm" id="pr-filtro"><button type="button" class="chip ${PR_VER?'':'on'}" data-per="">Todos</button>${
+      L.map(x=>`<button type="button" class="chip ${PR_VER===clavePer(x.nombre)?'on':''}" data-per="${esc(clavePer(x.nombre))}">${esc(x.nombre)} · ${money(x.saldo)}</button>`).join('')}</div>`:''}`;
+  /* por persona: primero las que deben */
+  const g={};
+  PRESTAMOS.forEach(p=>{ const k=clavePer(p.persona); (g[k]=g[k]||{nombre:p.persona.trim(),l:[]}).l.push(p); });
+  let G=Object.entries(g).map(([k,v])=>({k,...v,saldo:v.l.reduce((a,p)=>a+pSaldo(p),0)}))
+    .sort((a,b)=>(b.saldo>0)-(a.saldo>0)||b.saldo-a.saldo||a.nombre.localeCompare(b.nombre,'es'));
+  if(PR_VER) G=G.filter(x=>x.k===PR_VER);
+  document.getElementById('pr-lista').innerHTML = G.length ? G.map(x=>{
+    const deb=x.l.filter(p=>pSaldo(p)>0), pag=x.l.filter(p=>pSaldo(p)<=0);
+    return `<div class="card pr-per">
+      <div class="pr-cab" style="--c:${colPer(x.nombre)}"><span class="pr-av">${esc(x.nombre.slice(0,1).toUpperCase())}</span><b>${esc(x.nombre)}</b>
+        <span class="cu ${x.saldo>0?'down':'up'}">${x.saldo>0?money(x.saldo):'al día ✓'}</span></div>
+      ${deb.map(filaPrestamo).join('')}
+      ${pag.length?`<details class="pr-pagados"${deb.length?'':' open'}><summary>Pagados (${pag.length})</summary>${pag.map(filaPrestamo).join('')}</details>`:''}
+    </div>`; }).join('')
+    : `<p class="vacio">${PREST_OK?'Todavía no has anotado préstamos. Toca <b>＋ Prestar plata</b>.':'Tu base necesita ponerse al día (actualizar.sql) para usar los préstamos.'}</p>`;
+  /* las personas */
+  const P=persAct();
+  document.querySelector('#pr-personas summary').textContent=`Personas (${P.length})`;
+  document.getElementById('pr-per-chips').innerHTML = P.length ? P.map(x=>`<span class="chip on" style="cursor:default">${esc(x.nombre)}
+      <button type="button" class="lnk sm" data-per-borrar="${esc(x.id)}" aria-label="Borrar a ${esc(x.nombre)}" style="padding:0 0 0 6px;border:0;background:none">✕</button></span>`).join('')
+    : '<p class="vacio" style="margin:0">Todavía no hay personas: se agregan solas al prestar.</p>';
+  document.getElementById('pr-nuevo').disabled=!PREST_OK;
+}
+document.getElementById('pr-resumen').addEventListener('click',e=>{
+  const b=e.target.closest('[data-per]'); if(!b) return; PR_VER=b.dataset.per||null; pintarPrestamos();
+});
+document.getElementById('pr-lista').addEventListener('click',e=>{
+  const pg=e.target.closest('[data-ppagar]'); if(pg) return abrirPPago(pg.dataset.ppagar);
+  const d=e.target.closest('[data-pdet]'); if(d) return abrirPDet(d.dataset.pdet);
+});
+document.getElementById('pr-per-add').addEventListener('click',async()=>{
+  const i=document.getElementById('pr-per-nueva'), n=i.value.trim(), msg=document.getElementById('pr-per-msg');
+  if(!n){ msg.textContent='Escribe el nombre'; msg.className='msg err'; return; }
+  if(persAct().some(x=>clavePer(x.nombre)===clavePer(n))){ msg.textContent='Ya está'; msg.className='msg err'; return; }
+  try{ await asegurarPersona(n); i.value=''; msg.textContent=`${n} agregada ✓`; msg.className='msg ok'; pintarPrestamos(); }
+  catch(err){ msg.textContent='No se pudo: '+textoError(err); msg.className='msg err'; }
+});
+document.getElementById('pr-per-nueva').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('pr-per-add').click(); } });
+document.getElementById('pr-per-chips').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-per-borrar]'); if(!b) return;
+  const x=PPERS.find(p=>p.id===b.dataset.perBorrar); if(!x) return;
+  if(!confirm(`¿Borrar a ${x.nombre} de la lista?\nSus préstamos y sus movimientos se quedan como están.`)) return;
+  const {error}=await sb.from('prestamo_personas').update({borrada_en:new Date().toISOString()}).eq('id',x.id);
+  if(error){ alert('No se pudo: '+textoError(error)); return; }
+  x.borrada_en=new Date().toISOString(); pintarPrestamos();
+});
+
+/* ---------- prestar ---------- */
+const PR={de:null,cq:null};
+function abrirPrestamo(persona){
+  if(!PREST_OK) return;
+  PR.de=null;
+  document.getElementById('pr-persona').value=persona||'';
+  document.getElementById('pr-monto').value='';
+  document.getElementById('pr-nota').value='';
+  document.getElementById('pr-fecha').value=hoyISO();
+  document.getElementById('pr-msg').textContent='';
+  const L=deudores().map(x=>x.nombre), P=persAct().map(x=>x.nombre);
+  const orden=[...new Set([...L,...P])];
+  document.getElementById('pr-dl').innerHTML=orden.map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('pr-chips').innerHTML=orden.slice(0,8).map(n=>`<button type="button" class="chip" data-pn="${esc(n)}">${esc(n)}</button>`).join('');
+  if(!PR.cq) PR.cq=crearCuotas(document.getElementById('pr-cuotas'),()=>Number(document.getElementById('pr-monto').value));
+  PR.cq.reset();
+  pintarPrestamoModal();
+  abrir('modal-prestamo');
+  if(!persona) setTimeout(()=>document.getElementById('pr-persona').focus(),60);
+}
+function pintarPrestamoModal(){
+  const ops=[...plataAct().map(k=>[k.id,k.nombre]),...tarjAct().map(k=>[k.id,'💳 '+k.nombre]),['nada','Sin mover plata']];
+  segBotones(document.getElementById('pr-de'),ops,PR.de,'de');
+  const tc=PR.de&&esTC(PR.de);
+  document.getElementById('pr-wrap-cuotas').style.display=tc?'block':'none';
+  document.getElementById('pr-de-hint').textContent = !PR.de ? 'Escoge la cuenta de la que salió.'
+    : PR.de==='nada' ? 'Solo queda anotado que te debe (ej. si ya habías anotado el gasto).'
+    : tc ? 'Se anota como una compra con la tarjeta.' : esCaja(PR.de) ? 'Te pregunto con qué billetes.' : '';
+  pesoDec(document.getElementById('pr-monto'), !!PR.de && PR.de!=='nada' && !esCaja(PR.de));
+  [...document.getElementById('pr-chips').children].forEach(b=>b.classList.toggle('on',clavePer(b.dataset.pn)===clavePer(document.getElementById('pr-persona').value)));
+}
+document.getElementById('pr-nuevo').addEventListener('click',()=>abrirPrestamo(PR_VER?(deudores().find(x=>clavePer(x.nombre)===PR_VER)||{}).nombre:''));
+document.getElementById('pr-de').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; PR.de=b.dataset.de; document.getElementById('pr-msg').textContent=''; pintarPrestamoModal(); if(PR.cq) PR.cq.recalc(); });
+document.getElementById('pr-chips').addEventListener('click',e=>{ const b=e.target.closest('[data-pn]'); if(!b) return; document.getElementById('pr-persona').value=b.dataset.pn; pintarPrestamoModal(); });
+document.getElementById('pr-persona').addEventListener('input',pintarPrestamoModal);
+document.getElementById('pr-monto').addEventListener('input',()=>{ if(PR.cq&&PR.de&&esTC(PR.de)) PR.cq.recalc(); });
+document.getElementById('pr-ok').addEventListener('click',async()=>{
+  const msg=document.getElementById('pr-msg'), mal=t=>{ msg.textContent=t; msg.className='msg err'; };
+  const persona=document.getElementById('pr-persona').value.trim(), monto=Math.round(Number(document.getElementById('pr-monto').value)*100)/100;
+  const fecha=document.getElementById('pr-fecha').value, nota=document.getElementById('pr-nota').value.trim();
+  if(!persona) return mal('¿A quién le prestaste?');
+  if(!(monto>0)) return mal('Escribe cuánto le prestaste');
+  if(!fecha) return mal('Escoge la fecha');
+  if(!PR.de) return mal('¿De dónde salió la plata?');
+  let cq={cuotas:null,cuota_valor:null,tasa_mensual:null};
+  if(esTC(PR.de)){ const d=PR.cq.datos(); if(!d.ok) return mal(d.err); cq=d.fila; }
+  const dato={persona,monto,fecha,nota,cuenta:PR.de==='nada'?null:PR.de,cq};
+  cerrar('modal-prestamo');
+  if(dato.cuenta&&esCaja(dato.cuenta)){
+    abrirBilletes({modo:'gasto',dir:-1,monto,caja:dato.cuenta,
+      titulo:`Le prestas ${money(monto)} a ${persona}`,sub:`${ctaNom(dato.cuenta)} · dime con qué billetes`,
+      cb:(b,m,d)=>guardarPrestamo(dato,b,m,d)});
+  } else guardarPrestamo(dato,null,0,null);
+});
+async function guardarPrestamo(d,billetes,monedas,det){
+  let mv=null;
+  try{
+    const per=await asegurarPersona(d.persona);
+    if(d.cuenta){
+      const cat=await asegurarCat('gasto');
+      const fila={tipo:'gasto',cuenta:d.cuenta,monto:d.monto,fecha:d.fecha,categoria:cat,
+        nota:`Préstamo a ${per.nombre}${d.nota?' · '+d.nota:''}`,billetes:billetes||null,monedas:monedas||0,monedas_det:det||null};
+      if(esTC(d.cuenta)) Object.assign(fila,d.cq);
+      const r=await sb.from('movimientos').insert(fila).select().single();
+      if(r.error) throw r.error; mv=r.data;
+    }
+    const tc=d.cuenta&&esTC(d.cuenta)&&Number(d.cq.cuotas)>1;
+    const r2=await sb.from('prestamos').insert({persona_id:per.id,persona:per.nombre,monto:d.monto,fecha:d.fecha,nota:d.nota||null,
+      cuenta:d.cuenta,movimiento_id:mv?mv.id:null,cuotas:tc?d.cq.cuotas:null,cuota_valor:tc?d.cq.cuota_valor:null,tasa_mensual:tc?d.cq.tasa_mensual:null});
+    if(r2.error){ if(mv) await sb.from('movimientos').delete().eq('id',mv.id); throw r2.error; }   // no dejar un movimiento suelto
+  }catch(err){ alert('No se pudo anotar el préstamo: '+textoError(err)); console.error(err); return; }
+  cargar();
+}
+
+/* ---------- te pagó ---------- */
+const PP={id:null,a:null,cuotas:1,falta:'debe'};
+function abrirPPago(id){
+  const p=PRESTAMOS.find(x=>x.id===id); if(!p) return;
+  Object.assign(PP,{id,a:null,cuotas:1,falta:'debe'});
+  const sd=pSaldo(p), cu=pCuotas(p);
+  document.getElementById('pp-tit').textContent=`¿${p.persona.trim()} te pagó?`;
+  document.getElementById('pp-sub').textContent=`Te debe ${money(sd)}${cu?` · van ${pCuotasPagadas(p)} de ${p.cuotas} cuotas`:''} · le prestaste el ${fCorta(p.fecha)}`;
+  document.getElementById('pp-wrap-cuotas').style.display=cu?'block':'none';
+  if(cu){ const faltan=Math.max(Number(p.cuotas)-pCuotasPagadas(p),1);
+    document.getElementById('pp-cuotas').innerHTML=Array.from({length:faltan},(_,i)=>i+1).map(n=>
+      `<button type="button" class="chip" data-ppc="${n}">${n===faltan&&n>1?`Las ${n} (todo)`:n}</button>`).join('')+
+      `<button type="button" class="chip" data-ppc="0">Otro valor</button>`; }
+  document.getElementById('pp-fecha').value=hoyISO();
+  document.getElementById('pp-msg').textContent='';
+  ponerMontoPP(p);
+  pintarPPago();
+  abrir('modal-ppago');
+}
+/* cuánto es: lo que debe, o las cuotas escogidas (la última cuota es lo que falte) */
+function montoCuotas(p,n){ const faltan=Number(p.cuotas)-pCuotasPagadas(p), sd=pSaldo(p);
+  return n>=faltan ? sd : Math.min(Math.round(pCuotaValor(p)*n*100)/100, sd); }
+function ponerMontoPP(p){
+  const v = pCuotas(p)&&PP.cuotas>0 ? montoCuotas(p,PP.cuotas) : pSaldo(p);
+  document.getElementById('pp-monto').value=v;
+}
+function pintarPPago(){
+  const p=PRESTAMOS.find(x=>x.id===PP.id); if(!p) return;
+  [...document.getElementById('pp-cuotas').children].forEach(b=>b.classList.toggle('on',Number(b.dataset.ppc)===PP.cuotas));
+  segBotones(document.getElementById('pp-a'),[...plataAct().map(k=>[k.id,k.nombre]),['nada','Sin mover plata']],PP.a,'a');
+  pesoDec(document.getElementById('pp-monto'), !!PP.a && PP.a!=='nada' && !esCaja(PP.a) || !PP.a);
+  const sd=pSaldo(p), m=Number(document.getElementById('pp-monto').value)||0, cuOk=pCuotas(p)&&PP.cuotas>0;
+  const falta=Math.round((sd-m)*100)/100, w=document.getElementById('pp-wrap-falta');
+  w.style.display = m>0&&falta>0.004&&!cuOk ? 'block':'none';
+  document.getElementById('pp-lab-falta').textContent=`Faltan ${money(falta)}. ¿Qué pasa con eso?`;
+  [...document.getElementById('pp-falta').children].forEach(b=>b.classList.toggle('on',b.dataset.v===PP.falta));
+}
+document.getElementById('pp-cuotas').addEventListener('click',e=>{ const b=e.target.closest('[data-ppc]'); if(!b) return;
+  PP.cuotas=Number(b.dataset.ppc); const p=PRESTAMOS.find(x=>x.id===PP.id); if(PP.cuotas>0) ponerMontoPP(p); pintarPPago();
+  if(!PP.cuotas) document.getElementById('pp-monto').focus(); });
+document.getElementById('pp-a').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; PP.a=b.dataset.a; document.getElementById('pp-msg').textContent=''; pintarPPago(); });
+document.getElementById('pp-falta').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b) return; PP.falta=b.dataset.v; pintarPPago(); });
+document.getElementById('pp-monto').addEventListener('input',()=>{ const p=PRESTAMOS.find(x=>x.id===PP.id);
+  if(pCuotas(p)&&PP.cuotas>0&&Number(document.getElementById('pp-monto').value)!==montoCuotas(p,PP.cuotas)) PP.cuotas=0; pintarPPago(); });
+document.getElementById('pp-ok').addEventListener('click',()=>{
+  const p=PRESTAMOS.find(x=>x.id===PP.id), msg=document.getElementById('pp-msg'), mal=t=>{ msg.textContent=t; msg.className='msg err'; };
+  const monto=Math.round(Number(document.getElementById('pp-monto').value)*100)/100, fecha=document.getElementById('pp-fecha').value;
+  if(!(monto>0)) return mal('Escribe cuánto te pagó');
+  if(!fecha) return mal('Escoge la fecha');
+  if(!PP.a) return mal('¿A dónde entró la plata? Escoge la cuenta (o "Sin mover plata").');
+  const sd=pSaldo(p);
+  if(monto>sd+0.004&&!confirm(`Es más de lo que te debe (${money(sd)}). ¿Lo anoto igual?`)) return;
+  const cuotas=pCuotas(p)?(PP.cuotas>0?PP.cuotas:null):null;
+  const perdon = monto<sd-0.004 && PP.falta==='regalo' && !cuotas ? Math.round((sd-monto)*100)/100 : 0;
+  const d={p,monto,fecha,cuenta:PP.a==='nada'?null:PP.a,cuotas,perdon};
+  cerrar('modal-ppago');
+  if(d.cuenta&&esCaja(d.cuenta)){
+    abrirBilletes({modo:'ingreso',dir:1,monto,caja:d.cuenta,
+      titulo:`${p.persona.trim()} te pagó ${money(monto)}`,sub:`${ctaNom(d.cuenta)} · dime con qué billetes`,
+      cb:(b,m,dt)=>guardarPPago(d,b,m,dt)});
+  } else guardarPPago(d,null,0,null);
+});
+async function guardarPPago(d,billetes,monedas,det){
+  const p=d.p; let mv=null;
+  try{
+    if(d.cuenta){
+      const cat=await asegurarCat('ingreso'), n=Number(p.cuotas);
+      const r=await sb.from('movimientos').insert({tipo:'ingreso',cuenta:d.cuenta,monto:d.monto,fecha:d.fecha,categoria:cat,
+        nota:`${p.persona.trim()} me pagó${d.cuotas?` ${d.cuotas>1?d.cuotas+' cuotas':'una cuota'} (van ${Math.min(pCuotasPagadas(p)+d.cuotas,n)} de ${n})`:''}${p.nota?' · '+p.nota:''}`,
+        billetes:billetes||null,monedas:monedas||0,monedas_det:det||null}).select().single();
+      if(r.error) throw r.error; mv=r.data;
+    }
+    const r2=await sb.from('prestamo_pagos').insert({prestamo_id:p.id,monto:d.monto,fecha:d.fecha,cuotas:d.cuotas,cuenta:d.cuenta,movimiento_id:mv?mv.id:null});
+    if(r2.error){ if(mv) await sb.from('movimientos').delete().eq('id',mv.id); throw r2.error; }
+    if(d.perdon>0){ const r3=await sb.from('prestamos').update({perdonado:Math.round((Number(p.perdonado||0)+d.perdon)*100)/100}).eq('id',p.id); if(r3.error) throw r3.error; }
+  }catch(err){ alert('No se pudo anotar el pago: '+textoError(err)); console.error(err); return; }
+  cargar();
+}
+
+/* ---------- un préstamo: sus pagos ---------- */
+let PD=null;
+function abrirPDet(id){
+  const p=PRESTAMOS.find(x=>x.id===id); if(!p) return; PD=id;
+  const sd=pSaldo(p), L=pPagos(p);
+  document.getElementById('pd-tit').textContent=`${p.persona.trim()} · ${money(pTotal(p))}`;
+  document.getElementById('pd-sub').textContent=`Le prestaste el ${fCorta(p.fecha)}${p.cuenta?' de '+ctaNom(p.cuenta):''}${p.nota?' · '+p.nota:''}`;
+  const filas=[
+    ['Debe', sd>0?`<b class="down">${money(sd)}</b>`:'<b class="up">Nada: está al día ✓</b>'],
+    ...(pCuotas(p)?[['Cuotas',`${p.cuotas} de ${money(pCuotaValor(p))}${Number(p.tasa_mensual)>0?` · ${pct(Number(p.tasa_mensual))}% mensual`:' · sin intereses'} · van ${Math.min(pCuotasPagadas(p),p.cuotas)}`]]:[]),
+    ...(Number(p.perdonado)>0?[['Le regalaste',money(Number(p.perdonado))]]:[]),
+    ['Pagos', L.length?`<div class="div-det">${L.map(x=>`<div class="dd"><span>${fCorta(x.fecha)} · ${x.cuenta?esc(ctaNom(x.cuenta)):'sin mover plata'}${x.cuotas?` · ${x.cuotas} cuota${x.cuotas>1?'s':''}`:''}</span>
+        <b>${money(Number(x.monto))}<button type="button" class="lnk sm" data-pd-quitar="${esc(x.id)}" aria-label="Quitar este pago">✕</button></b></div>`).join('')}</div>`:'Todavía ninguno'],
+  ];
+  document.getElementById('pd-filas').innerHTML=filas.map(([k,v])=>`<div class="dl"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  document.getElementById('pd-pagar').style.display=sd>0?'':'none';
+  abrir('modal-pdet');
+}
+document.getElementById('pd-pagar').addEventListener('click',()=>{ const id=PD; cerrar('modal-pdet'); setTimeout(()=>abrirPPago(id),REDUCIDO()?0:280); });
+document.getElementById('pd-filas').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pd-quitar]'); if(!b) return;
+  if(!confirm('¿Quitar este pago? Vuelve a quedar debiendo eso.\nEl movimiento de la plata que entró NO se borra (si quieres, bórralo en Movimientos).')) return;
+  const {error}=await sb.from('prestamo_pagos').delete().eq('id',b.dataset.pdQuitar);
+  if(error){ alert('No se pudo: '+textoError(error)); return; }
+  PPAGOS=PPAGOS.filter(x=>x.id!==b.dataset.pdQuitar); abrirPDet(PD); pintarPrestamos(); pintarTeDeben();
+});
+document.getElementById('pd-borrar').addEventListener('click',async()=>{
+  const p=PRESTAMOS.find(x=>x.id===PD); if(!p) return;
+  if(!confirm(`¿Eliminar este préstamo de ${money(pTotal(p))} a ${p.persona.trim()}?\nSus movimientos (lo que salió y lo que te pagó) se quedan como están.`)) return;
+  const {error}=await sb.from('prestamos').delete().eq('id',p.id);
+  if(error){ alert('No se pudo: '+textoError(error)); return; }
+  cerrar('modal-pdet'); cargar();
+});
+
 /* ---------- ajustes: cuánto hay hoy en cada cuenta ---------- */
 let AJB={};                            // {cuenta:{den:cantidad}} lo que se está contando
 const ajFilas=c=>DEN.slice().reverse().map(d=>filaB(d,(AJB[c]||{})[d]||0,null,'aj')).join('');
@@ -6046,7 +7166,7 @@ function pintarAjustes(){
         ${guardaMon(k.id)?`<div class="aj-mon">${ajMon(k.id)}</div>`:''}
         <div class="wtot"><span class="l">Suman</span><span class="v aj-tot">${money(sumaB(AJB[k.id])+(guardaMon(k.id)?sumaB(AJM[k.id]):0))}</span></div></div>`
     : `<div class="aj-cta"><div class="field" style="margin:0"><label for="aj-s-${esc(k.id)}">${esc(k.nombre)} ahora</label>
-        <input id="aj-s-${esc(k.id)}" data-ajs="${esc(k.id)}" type="number" inputmode="decimal" value="${Math.round(k.saldo)}"></div></div>`).join('')
+        <input id="aj-s-${esc(k.id)}" data-ajs="${esc(k.id)}" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off" value="${Math.round(k.saldo*100)/100}"></div></div>`).join('')
     : '<p class="vacio">No hay cuentas</p>';
 }
 document.getElementById('aj-cuentas').addEventListener('click',e=>{
@@ -6743,10 +7863,10 @@ async function leerInfo(){
 }
 /* una base de COLBily 2 sin lo nuevo: se avisa en Cartera (sin esto no hay pago con varias carteras, intereses ni monedas) */
 function avisoV3(){
-  const el=document.getElementById('aviso-v3'), falta=INFO&&Number(INFO.version||0)<3;
+  const el=document.getElementById('aviso-v3'), falta=INFO&&Number(INFO.version||0)<5;
   el.hidden=!falta; if(!falta){ el.innerHTML=''; return; }
   const ref=(()=>{ try{ return new URL(CONX.url).hostname.split('.')[0]; }catch(e){ return ''; } })();
-  el.innerHTML=`<b>Tu base necesita ponerse al día.</b> Para pagar con varias carteras, los intereses automáticos y contar monedas,
+  el.innerHTML=`<b>Tu base necesita ponerse al día.</b> Para las notificaciones, los cobros que se marcan solos, los días del 1 al 31 y los préstamos,
     corre <b>actualizar.sql</b> en el SQL Editor de Supabase. No borra nada; después recarga la app.
     <div class="row" style="margin:10px 0 0"><button class="cta ghost" type="button" id="v3-copiar">📋 Copiar el SQL</button>
     <a class="cta ghost" target="_blank" rel="noopener" href="${ref?`https://supabase.com/dashboard/project/${esc(ref)}/sql/new`:'https://supabase.com/dashboard'}">Abrir SQL Editor</a></div>`;
@@ -7372,6 +8492,45 @@ const AYUDA=[
   <ol><li>Escoge el mes con ${uiG('‹')} ${uiG('›')}.</li><li>Toca el cuadrito ${uiG('✓')} de la persona que pagó.</li>
   <li>Di <b>a qué cuenta entró</b> (y el bolsillo, si tiene) y <b>qué día</b>. ${uiB('Marcar pagado')}.</li></ol>
   <p>Se anota el ingreso solo. Arriba ves cuántos pagaron y cuánto falta. Si destildas a alguien, se quita el pago <b>y su movimiento</b> (te pregunta antes).</p>`},
+ {tema:'Notificaciones',ico:'🔔',t:'Activar las notificaciones en tu celular',k:'notificaciones avisos push activar celular iphone android recordar alertas',
+  h:`<p>En ${uiG('Ajustes › Notificaciones')} toca ${uiB('🔔 Activar en este aparato')} y dale <b>Permitir</b>. Con ${uiB('Probar')} te llega una de prueba.</p>
+  <ul><li><b>iPhone:</b> solo llegan si abres COLBily desde la pantalla de inicio. En Safari toca Compartir › <b>Agregar a inicio</b>, ábrela desde ese ícono y actívalas ahí (iOS 16.4 o más nuevo).</li>
+  <li><b>Android y computador:</b> desde Chrome, Edge o Firefox, con la app instalada o en el navegador.</li>
+  <li>Cada aparato se activa aparte: en el que actives, te llegan.</li></ul>
+  <p>Llegan aunque la app esté cerrada: las manda tu Supabase (la función <b>colbily-avisos</b>), que revisa cada 5 minutos.</p>`},
+ {tema:'Notificaciones',ico:'📝',t:'Recordatorios con nota (ej. pagar la moto)',k:'recordatorio nota repetir listo moto pagar link credito copiar ultimo dia',
+  h:`<p>En ${uiG('Ajustes › Notificaciones')} toca ${uiB('＋ Nuevo recordatorio')}:</p>
+  <ol><li>Escribe qué te recuerdo y una <b>nota</b>: links, números de crédito, lo que necesites a mano.</li>
+  <li>Escoge cada cuánto: cada mes (del 1 al 31 o el <b>último día</b>), cada semana, cada día o una vez, y a qué hora.</li>
+  <li>Escoge si se <b>repite</b> (cada 15 minutos, cada hora, cada 2 horas, cada día…) hasta que lo marques listo. Se repite hasta las 10 de la noche.</li></ol>
+  <p>Al tocar la notificación ves la nota línea por línea: los links se abren y cada línea tiene ${uiC('Copiar')} (en "Crédito: 0115…" copia solo el número). Toca ${uiB('✓ Listo')} y no te lo recuerda más hasta la próxima vez. Mientras no esté listo, también sale en ${uiC('Cartera')}.</p>`},
+ {tema:'Notificaciones',ico:'📣',t:'Los avisos de la app',k:'avisos tarjeta pago cobros prestamos resumen anotar seguridad automaticos prender apagar',
+  h:`<p>En ${uiG('Ajustes › Notificaciones')} prendes o apagas cada uno, y con ${uiC('Editar')} cambias la hora:</p>
+  <ul><li><b>Pago de la tarjeta:</b> unos días antes del día límite de pago, con lo que debes del corte. Ponle el día de pago a la tarjeta en ${uiG('Más › Cuentas y tarjetas')}.</li>
+  <li><b>Cobros y pagos del mes:</b> desde su día, quién no te ha pagado y qué no has pagado.</li>
+  <li><b>Préstamos:</b> el día de cada cuota, y una vez por semana a quien ya lleva un tiempo debiéndote.</li>
+  <li><b>Cobros automáticos:</b> cuando algo se marca solo. <b>Resumen del mes:</b> el último día. <b>Anotar:</b> en la noche si no anotaste nada. <b>Seguridad:</b> si alguien entra a tu cuenta.</li></ul>`},
+ {tema:'Cobros',ico:'⚡',t:'Que un cobro o un pago se marque solo',k:'automatico marcar solo nomina quincena programar ingreso gasto hora dia 15 ultimo dia',
+  h:`<p>Al crear o editar un cobro o un pago en ${uiG('Más › Cobros')}, en <b>¿Marcarlo solo cada mes?</b> escoge ${uiB('⚡ Marcar solo')}, la cuenta y la hora.</p>
+  <p>Ese día (el del grupo, o el suyo si no tiene grupo) a esa hora queda marcado y se anota el ingreso o el gasto en esa cuenta, aunque no abras la app. Ej.: la nómina del 15 a las 8 a. m. en Bancolombia, o la del último día del mes.</p>
+  <p>Si un mes fue distinto, edita o borra ese movimiento: <b>no se vuelve a crear</b>. Solo con cuentas virtuales (y tarjetas para pagos): el efectivo pide billetes.</p>
+  <p>Los días van del 1 al 31; si el mes no tiene ese día, se toma el último (el 31 en febrero es el 28). ${uiC('Último día del mes')} es siempre el último.</p>`},
+ {tema:'Préstamos',ico:'🤝',t:'Prestar plata y anotar cuando te pagan',k:'prestamo prestar prestamos debe deben deuda me pago pagó hannah persona cobrar',
+  h:`<p>En ${uiG('Más › Préstamos')}:</p>
+  <ol><li>Toca ${uiB('＋ Prestar plata')}. Escribe a quién (te sugiere las personas que ya tienes), cuánto y la fecha.</li>
+  <li>Escoge <b>de dónde salió la plata</b>: esa cuenta baja (si es en efectivo, te pregunta con qué billetes). Queda un gasto en la categoría <b>Préstamos</b>.</li>
+  <li>Cuando te pague, toca ${uiB('Me pagó')}, escribe cuánto y escoge <b>a dónde entró la plata</b>. Siempre te lo pregunta, porque puede ser otra cuenta (le prestaste por Bancolombia y te pagó en efectivo). Entra un ingreso en <b>Préstamos que me pagan</b>.</li></ol>
+  <p>Si te paga menos, escoges si <b>te lo sigue debiendo</b> o <b>se lo regalas</b>. ${uiC('Sin mover plata')} sirve para anotar algo que ya estaba en tus movimientos: no cambia tu plata.</p>
+  <p>Arriba ves <b>Te deben</b> en total y por persona, y en ${uiC('Cartera')} sale el mismo resumen para verlo rápido.</p>`},
+ {tema:'Préstamos',ico:'💳',t:'Un préstamo a cuotas (con la tarjeta)',k:'cuotas tarjeta credito prestamo intereses pagar cuotas varias',
+  h:`<p>Si compraste algo con la tarjeta para otra persona (ej. un intercomunicador a 6 cuotas que te paga tu mamá), en ${uiB('＋ Prestar plata')} escoge la tarjeta: te pide las cuotas y la tasa, como al anotar una compra.</p>
+  <p>Cuando te pague, en ${uiB('Me pagó')} escoges <b>cuántas cuotas</b> te pagó (1, 2… o todas las que faltan) y el valor se pone solo, con los intereses. También puedes escribir ${uiC('Otro valor')}.</p>`},
+ {tema:'Préstamos',ico:'👥',t:'Las personas y borrar préstamos',k:'personas borrar eliminar persona lista prestamo pago quitar',
+  h:`<p>Las personas son como las categorías: sirven para escribir rápido. En ${uiG('Préstamos › Personas')} las agregas o las quitas con ${uiG('✕')}. Quitar a alguien <b>no toca</b> sus préstamos ni sus movimientos.</p>
+  <p>Toca un préstamo para ver sus pagos. Ahí puedes quitar un pago o eliminar el préstamo: <b>los movimientos se quedan</b> (tu plata no cambia). Si quieres, los borras en Movimientos.</p>`},
+ {tema:'Anotar',ico:'🔢',t:'Escribir montos (el punto se pone solo)',k:'monto punto miles coma centavos decimales escribir numero teclado',
+  h:`<p>Escribe solo los números: el punto de miles aparece solo cuando pasas de tres cifras (escribes 3000 y ves <b>3.000</b>).</p>
+  <p>En las cuentas <b>virtuales</b> (Bancolombia, Nequi…) y las tarjetas puedes poner <b>centavos</b> con la coma: <b>1.019.916,64</b>. Si tu teclado tiene punto en vez de coma, el punto al final se vuelve coma. En el efectivo no hay centavos: va en billetes.</p>`},
  {tema:'Cobros',ico:'🔧',t:'Te pagó otro valor (más, menos, con intereses)',k:'valor distinto menos mas editar movimiento cobro pagado cambiar monto persona',
   h:`<p>Marca el cobro como pagado igual (${uiB('Marcar pagado')}). Después, en ${uiC('Movimientos')}, toca ese movimiento, ${uiG('Editar movimiento')} y cámbiale el valor.</p>
   <p>Así tu plata queda con lo que de verdad entró (o salió), y el cobro <b>sigue marcado como pagado</b>, con su valor de siempre: la persona y la lista no cambian.</p>`},
@@ -7555,6 +8714,8 @@ function abrirCta(id,tipoNuevo){
   document.getElementById('mk-nombre').value = k ? k.nombre : '';
   document.getElementById('mk-nombre').placeholder = esT ? 'ej. Nu, Falabella' : 'ej. Davibank, Alcancía';
   document.getElementById('mk-corte').value = k&&esT ? k.dia_corte : '';
+  document.getElementById('mk-pago').innerHTML='<option value="">— no lo sé</option>'+opcionesDia();
+  document.getElementById('mk-pago').value = k&&esT&&k.dia_pago ? String(k.dia_pago) : '';
   document.getElementById('mk-saldo').value = '';
   document.getElementById('mk-msg').textContent='';
   document.getElementById('mk-borrar').style.display = k ? 'block' : 'none';
@@ -7573,6 +8734,7 @@ function pintarCtaModal(){
     ? 'Con billetes: al anotar te pregunto con qué billetes fue, como en la billetera.'
     : 'Banco, Nequi, Daviplata…: solo se lleva el saldo.';
   document.getElementById('mk-wrap-corte').style.display = esT ? 'block':'none';
+  document.getElementById('mk-wrap-pago').style.display = esT&&V5_OK ? 'block':'none';
   document.getElementById('mk-wrap-saldo').style.display = nuevo&&MK.tipo==='virtual' ? 'block':'none';
   document.getElementById('mk-wrap-billetes').style.display = nuevo&&MK.tipo==='efectivo' ? 'block':'none';
   document.getElementById('mk-colores').innerHTML=COLORES_CTA.map(c=>
@@ -7665,6 +8827,13 @@ document.getElementById('mk-guardar').addEventListener('click',async()=>{
       : {interes_tasa:null}).eq('id',id);
     if(r.error){ ocupado(btn,false); return mal('La cuenta se guardó, pero los intereses no: '+textoError(r.error)); }
     LIQ_DIA=null;                                   // que se calculen ya con la tasa nueva
+  }
+  if(V5_OK&&MK.tipo==='tarjeta'){
+    const dp=Number(document.getElementById('mk-pago').value)||null;
+    if(dp!==((cta(id)||{}).dia_pago||null)){
+      const r=await sb.from('cuentas').update({dia_pago:dp}).eq('id',id);
+      if(r.error){ ocupado(btn,false); return mal('La tarjeta se guardó, pero el día de pago no: '+textoError(r.error)); }
+    }
   }
   if(V3_OK&&CONTAR_MON&&MK.tipo==='efectivo'&&(JSON.stringify(MK.mon)!==MK.mon0||(nuevo&&MK.mon.on))){
     const r=await sb.rpc('guardar_monedas',{p_cuenta:id,p_guarda:MK.mon.on,p_monedas:MK.mon.on?limpiaB(MK.mon.cnt):null});
@@ -8352,6 +9521,8 @@ const INI=(()=>{
       {ver:1,tx:'<b>Pagar y recibir las vueltas.</b> Al anotar un gasto en efectivo te pregunta con qué billetes pagaste y te propone la forma más probable. Si sobró, escoges cómo te dieron las vueltas.<span class="ej">Pagas $47.000 con un billete de $50.000 → te devuelven $3.000: un billete de $2.000 y $1.000 en moneda.</span>'},
       {ver:1,tx:'<b>Las monedas.</b> Normalmente las monedas no entran a la billetera: quedan anotadas en el movimiento. Con <b>Billetes y monedas</b> dices una por una lo que entregaste y lo que recibiste, y tiene que cuadrar exacto.<span class="ej">Un pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000: el gasto es de $4.000, pero tus billetes bajan solo $2.000.</span>Si guardas las monedas, en <b>Ajustes › Efectivo</b> activa <b>Contar monedas</b>: entran y salen como los billetes.'},
       {ver:1,tx:'<b>Entre cuentas en efectivo</b> un traslado pide los billetes exactos que pasaron. Y si un día no cuadra, en <b>Más › Cuadrar saldos</b> cuentas los billetes que tienes de verdad.'}]},
+    {id:'prestamos',tit:'A quién le prestaste',sub:[
+      {ver:1,pag:'main',tx:'En <b>Más › Préstamos</b> anotas cuando le prestas plata a alguien: sale de la cuenta que digas y queda quién te debe. Cuando te paga, tocas <b>Me pagó</b> y escoges a qué cuenta entró (puede ser otra).<span class="ej">Si le prestaste con la tarjeta a cuotas, te paga por cuotas, con los mismos intereses. En Cartera ves de una vez quién te debe.</span>'}]},
     {id:'intereses',tit:'Tus cuentas que rinden',sub:[
       {ver:1,pag:'main',tx:'Si tu banco te paga <b>intereses</b> (ej. 0,005 % E.A.), en <b>Más › Cuentas y tarjetas</b> abre la cuenta y escoge <b>Genera intereses</b>: pones la tasa (diaria, mensual o E.A.) y si el banco la paga cada día o al final del mes.<span class="ej">La app los anota sola como un ingreso "Intereses de este mes", para que tu saldo no se descuadre por esos pesitos.</span>'}]},
     {id:'excel',tit:'Descarga tu Excel',sub:[
