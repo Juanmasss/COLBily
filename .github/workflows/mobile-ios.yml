@@ -1,0 +1,129 @@
+# COLBily Mobile · iPhone (IPA SIN FIRMA para SideStore).
+# Compila en un Mac de GitHub para iPhone físico (-sdk iphoneos), sin firmar (CODE_SIGNING_ALLOWED=NO),
+# y empaqueta Payload/COLBily.app en un .ipa. SideStore lo firma con tu cuenta Apple gratis.
+# - "development": COLBily Dev (Debug + expo-dev-client): carga el JavaScript desde Metro en tu PC.
+# - "release":     COLBily (Release): trae el JavaScript adentro, funciona sin el computador.
+name: "Móvil · iPhone"
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-ios.yml"
+  workflow_dispatch:
+    inputs:
+      variante:
+        description: "Qué compilar"
+        type: choice
+        options: [ambas, release, development]
+        default: ambas
+      mac:
+        description: "Imagen de Mac (xcode-27 trae el SDK de iOS 27)"
+        type: choice
+        options: [xcode-27, macos-26]
+        default: xcode-27
+  workflow_call:
+    inputs:
+      variante:
+        type: string
+        default: release
+
+concurrency:
+  group: mobile-ios-${{ github.ref }}-${{ inputs.variante || 'push' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: IPA ${{ matrix.variante }}
+    runs-on: ${{ inputs.mac || 'xcode-27' }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [development, release]
+    env:
+      APP_VARIANT: ${{ matrix.variante }}
+      PEDIDA: ${{ inputs.variante || 'ambas' }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: ¿Toca compilar esta variante?
+        id: toca
+        working-directory: .
+        run: |
+          if [ "$PEDIDA" != "ambas" ] && [ "$PEDIDA" != "$APP_VARIANT" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; else echo "si=si" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.toca.outputs.si == 'si'
+      - uses: actions/setup-node@v4
+        if: steps.toca.outputs.si == 'si'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Versiones del Mac
+        if: steps.toca.outputs.si == 'si'
+        run: |
+          sw_vers; xcodebuild -version; xcodebuild -showsdks | grep -i iphoneos || true; pod --version; node -v
+
+      - name: Dependencias
+        if: steps.toca.outputs.si == 'si'
+        run: npm ci
+      - name: Generar proyecto iOS + CocoaPods (expo prebuild)
+        if: steps.toca.outputs.si == 'si'
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Compilar para iPhone físico, sin firma
+        if: steps.toca.outputs.si == 'si'
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
+          CONF=$([ "$APP_VARIANT" = "release" ] && echo Release || echo Debug)
+          echo "Workspace: $WS · Scheme: $SCHEME · Configuración: $CONF"
+          if ! xcodebuild \
+            -workspace "$WS" -scheme "$SCHEME" -configuration "$CONF" \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > xcodebuild.log 2>&1; then
+            echo "::error::xcodebuild falló. Errores:"; grep -E "error:" xcodebuild.log | head -40; tail -60 xcodebuild.log; exit 1
+          fi
+          grep -E "\*\* BUILD" xcodebuild.log
+
+      - name: Empaquetar IPA (Payload/COLBily.app)
+        if: steps.toca.outputs.si == 'si'
+        id: ipa
+        run: |
+          CONF=$([ "$APP_VARIANT" = "release" ] && echo Release || echo Debug)
+          APP=$(ls -d build/Build/Products/$CONF-iphoneos/*.app | head -1)
+          BIN="$APP/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
+          echo "App: $APP"; lipo -info "$BIN"
+          # Debe ser para iPhone (plataforma 2 = iOS). 7 sería simulador y no instalaría.
+          PLAT=$(otool -l "$BIN" | awk '/LC_BUILD_VERSION/{f=1} f&&/platform/{print $2; exit}')
+          echo "Plataforma Mach-O: $PLAT"; test "$PLAT" = "2" || { echo "::error::El binario no es para iPhone físico"; exit 1; }
+          if [ "$CONF" = "Release" ]; then test -f "$APP/main.jsbundle" || { echo "::error::Falta main.jsbundle en Release"; exit 1; }; fi
+          V=$(node -p "require('./package.json').version")
+          if [ "$APP_VARIANT" = "release" ]; then N="COLBily-iOS-v$V-unsigned.ipa"; else N="COLBily-iOS-v$V-dev-unsigned.ipa"; fi
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          mkdir -p ../salida && zip -qry "../salida/$N" Payload
+          ls -lh "../salida/$N"
+          echo "nombre=$N" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.toca.outputs.si == 'si'
+        with:
+          name: ${{ steps.ipa.outputs.nombre }}
+          path: salida/${{ steps.ipa.outputs.nombre }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.toca.outputs.si == 'si'
+        with:
+          name: xcodebuild-log-${{ matrix.variante }}
+          path: mobile/xcodebuild.log
+          retention-days: 7

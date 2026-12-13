@@ -1,0 +1,51 @@
+# COLBily Mobile · Revisión del código (tipos, lint y pruebas).
+# Corre solo cuando cambia algo de la app móvil (o index.html, porque las pruebas
+# comparan la lógica de pesos de la app con la de la web).
+name: "Móvil · Revisión"
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - "index.html"
+      - ".github/workflows/mobile-*.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "index.html"
+      - ".github/workflows/mobile-*.yml"
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: mobile-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Tipos, lint y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx eslint .
+      - name: Pruebas
+        run: npx jest --ci
+      - name: Expo Doctor (informativo)
+        run: npx expo-doctor
+        continue-on-error: true

@@ -1,0 +1,117 @@
+# COLBily Mobile · Android (APK).
+# - "development": COLBily Dev, se conecta a Metro en tu PC (Fast Refresh). Firma de depuración.
+# - "release":     COLBily, funciona sola. Firmada con TU llave (Secrets del repo); si no hay llave, no se compila.
+name: "Móvil · Android"
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-android.yml"
+  workflow_dispatch:
+    inputs:
+      variante:
+        description: "Qué compilar"
+        type: choice
+        options: [ambas, release, development]
+        default: ambas
+  workflow_call:
+    inputs:
+      variante:
+        type: string
+        default: release
+
+concurrency:
+  group: mobile-android-${{ github.ref }}-${{ inputs.variante || 'push' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: APK ${{ matrix.variante }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [development, release]
+    env:
+      APP_VARIANT: ${{ matrix.variante }}
+      PEDIDA: ${{ inputs.variante || 'ambas' }}
+      TIENE_LLAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: ¿Toca compilar esta variante?
+        id: toca
+        working-directory: .
+        run: |
+          if [ "$PEDIDA" != "ambas" ] && [ "$PEDIDA" != "$APP_VARIANT" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$APP_VARIANT" = "release" ] && [ "$TIENE_LLAVE" != "true" ]; then
+            echo "::warning::No hay llave de firma (secret ANDROID_KEYSTORE_BASE64). Se omite el APK release. Mira mobile/README.md › Firma de Android."
+            echo "si=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "si=si" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.toca.outputs.si == 'si'
+      - uses: actions/setup-node@v4
+        if: steps.toca.outputs.si == 'si'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        if: steps.toca.outputs.si == 'si'
+        with:
+          distribution: zulu
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.toca.outputs.si == 'si'
+
+      - name: Dependencias
+        if: steps.toca.outputs.si == 'si'
+        run: npm ci
+      - name: Generar proyecto Android (expo prebuild)
+        if: steps.toca.outputs.si == 'si'
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Llave de firma (solo release)
+        if: steps.toca.outputs.si == 'si' && matrix.variante == 'release'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/colbily.keystore"
+          echo "COLBILY_KEYSTORE=$RUNNER_TEMP/colbily.keystore" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        if: steps.toca.outputs.si == 'si'
+        working-directory: mobile/android
+        env:
+          COLBILY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          COLBILY_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          COLBILY_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "$APP_VARIANT" = "release" ]; then ./gradlew assembleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
+
+      - name: Nombrar el APK
+        if: steps.toca.outputs.si == 'si'
+        id: apk
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if [ "$APP_VARIANT" = "release" ]; then SRC=android/app/build/outputs/apk/release/app-release.apk; N="COLBily-Android-v$V.apk";
+          else SRC=android/app/build/outputs/apk/debug/app-debug.apk; N="COLBily-Android-v$V-dev.apk"; fi
+          mkdir -p ../salida && cp "$SRC" "../salida/$N"
+          echo "nombre=$N" >> "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/colbily.keystore"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.toca.outputs.si == 'si'
+        with:
+          name: ${{ steps.apk.outputs.nombre }}
+          path: salida/${{ steps.apk.outputs.nombre }}
+          retention-days: 30
+          if-no-files-found: error

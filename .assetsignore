@@ -23,3 +23,6 @@ sql/fuente/
 
 # la función de Supabase que manda las notificaciones (se instala en Supabase, no aquí)
 supabase/
+
+# la app movil (React Native): vive en GitHub, no en la pagina
+mobile/
