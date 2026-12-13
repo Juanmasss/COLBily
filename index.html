@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
      scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
-<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-22JGaUDWzepsV65Uvcz2o1LmZM0A4aM53zFX3OGBCsA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-z67KsBMCtGqNVC4v/Lfdgg4Xt4NUBq2Gqcj1D0QthhM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
@@ -126,7 +126,7 @@ body{
   text-transform:var(--tt);color:var(--muted);margin:0 0 9px;display:flex;align-items:center;gap:7px;}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent,var(--blue));
   box-shadow:0 0 var(--dot-g) var(--accent,var(--blue));}
-.card .val{font-family:var(--f-n);font-weight:700;font-size:23px;letter-spacing:-.02em;
+.card .val{white-space:nowrap;font-family:var(--f-n);font-weight:700;font-size:23px;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;margin:0;}
 .tc-split{display:flex;gap:22px;margin-top:4px;}
 .tc-split>div{flex:1;}
@@ -540,6 +540,8 @@ input.calc{color:var(--acc-text);border-style:dashed;}
 .pr-cab .cu{font-family:var(--f-m);font-size:15px;font-weight:700;}
 .pr-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:var(--sw) solid var(--sep);}
 .pr-fila .fl{flex:1;min-width:0;cursor:pointer;}
+.pr-acc{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex-shrink:0;}
+.pr-acc .lnk{margin:0;white-space:nowrap;}
 .pr-fila .t{font-weight:600;font-size:14px;}
 .pr-fila .s{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45;}
 .pr-fila .barra{height:5px;border-radius:99px;background:var(--sep);margin-top:6px;overflow:hidden;}
@@ -1142,6 +1144,8 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
 [data-estilo="gradient-classic"] .card.total .lab{color:var(--on-acc);}
 [data-estilo="gradient-classic"] .card.total .dot{background:var(--on-acc);}
 [data-estilo="gradient-classic"] .card.total::after{display:none;}
+[data-estilo="gradient-classic"] .card.total .det{color:var(--on-acc);opacity:.72;}
+[data-estilo="neo-brutalism"] .card.total .det{color:var(--on-acc);opacity:.75;}
 [data-estilo="gradient-classic"] .topbar h1{width:fit-content;background:var(--gtx);-webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;}
 @media (hover:hover){[data-estilo="gradient-classic"] .cta:hover:not(:disabled):not(.ghost){background-position:100% 0;}}
@@ -2009,7 +2013,7 @@ try{
     <div><h1>Préstamos</h1><p class="sb">A quién le prestaste y quién te debe</p></div>
   </div>
   <div class="card pr-resumen" id="pr-resumen"></div>
-  <button class="cta" type="button" id="pr-nuevo" style="margin:0 0 14px">＋ Prestar plata</button>
+  <button class="cta" type="button" id="pr-nuevo" style="margin:0 0 14px">＋ Prestar o anotar una deuda</button>
   <div id="pr-lista"></div>
   <details class="card" id="pr-personas" style="margin-top:14px">
     <summary>Personas</summary>
@@ -2631,8 +2635,8 @@ try{
 <!-- prestar plata -->
 <div class="modal" id="modal-prestamo">
   <div class="sheet">
-    <h3>Prestar plata</h3>
-    <p class="sub">Sale de tu cuenta y queda anotado quién te debe.</p>
+    <h3 id="pr-tit">Prestar plata</h3>
+    <p class="sub">Sale de tu cuenta y queda anotado quién te debe. Si no salió plata (te deben un trabajo, una venta…), escoge <b>No salió plata</b>.</p>
     <div class="field"><label for="pr-persona">¿A quién?</label>
       <input id="pr-persona" type="text" list="pr-dl" maxlength="40" autocomplete="off" placeholder="ej. Hannah">
       <datalist id="pr-dl"></datalist>
@@ -2663,13 +2667,14 @@ try{
     <div class="field" id="pp-wrap-cuotas" style="display:none"><label>¿Cuántas cuotas te pagó?</label>
       <div class="chips sm" id="pp-cuotas"></div></div>
     <div class="row">
-      <div><label for="pp-monto">¿Cuánto te pagó?</label><input id="pp-monto" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="pp-monto" id="pp-lab-monto">¿Cuánto te pagó?</label><input id="pp-monto" class="pesos" data-dec="1" type="text" inputmode="decimal" autocomplete="off"></div>
       <div><label for="pp-fecha">Fecha</label><input id="pp-fecha" type="date"></div>
     </div>
     <div class="field"><label>¿A dónde entró la plata?</label><div class="seg" id="pp-a"></div>
       <p class="hint-s" style="margin:6px 0 0">Puede ser otra cuenta distinta a la que le prestaste.</p></div>
     <div class="field" id="pp-wrap-falta" style="display:none"><label id="pp-lab-falta"></label>
-      <div class="seg dos" id="pp-falta"><button type="button" data-v="debe">Me lo sigue debiendo</button><button type="button" data-v="regalo">Se lo regalo</button></div></div>
+      <div class="seg dos" id="pp-falta"><button type="button" data-v="debe">Me lo sigue debiendo (abono)</button><button type="button" data-v="regalo">Se lo regalo</button></div></div>
+    <p class="hint-s" id="pp-res" style="margin:0"></p>
     <p class="msg" id="pp-msg"></p>
     <div class="sheet-btns">
       <button class="cta ghost" type="button" data-cerrar>Cancelar</button>
@@ -2686,9 +2691,10 @@ try{
     <div id="pd-filas"></div>
     <p class="hint-s" style="margin:10px 0 0">Quitar un pago o el préstamo no borra sus movimientos: tu plata queda como está. Si quieres, los borras en Movimientos.</p>
     <div class="sheet-btns">
-      <button class="cta danger" type="button" id="pd-borrar">Eliminar préstamo</button>
-      <button class="cta" type="button" id="pd-pagar">Me pagó</button>
+      <button class="cta ghost" type="button" id="pd-abonar">＋ Abono</button>
+      <button class="cta" type="button" id="pd-pagar">Pagó todo</button>
     </div>
+    <button class="cta ghost danger-txt" type="button" id="pd-borrar" style="margin-top:10px">Eliminar préstamo</button>
   </div>
 </div>
 
@@ -3674,13 +3680,11 @@ const fcorte=f=>{ const d=fechaD(f); return `${d.getDate()} ${MESES_N[d.getMonth
    Las cuentas en la papelera no salen (ni suman al total). */
 function pintarSaldos(){
   const pl=plataAct(), tcs=tarjAct(), total=pl.reduce((a,k)=>a+k.saldo,0);
-  let h=pl.map(k=>{ const nb=bolsDe(k.id).length;
-    return `<div class="card tap" data-caja="${esc(k.id)}" style="--accent:${esc(k.color)}">
+  /* el total va grande arriba (pintarEfectivo); aquí solo las cuentas. Si quedan impares, la última ocupa la fila */
+  let h=pl.map((k,i)=>{ const nb=bolsDe(k.id).length;
+    return `<div class="card tap ${pl.length%2&&i===pl.length-1?'ancho':''}" data-caja="${esc(k.id)}" style="--accent:${esc(k.color)}">
       <p class="lab"><i class="dot"></i><span class="nm">${esc(k.nombre)}</span><span class="ver">${nb?`${nb} 👛`:'ver ›'}</span></p>
       <p class="val">${money(k.saldo)}</p></div>`; }).join('');
-  /* si quedan impares, el total ocupa toda la fila */
-  h+=`<div class="card total ${pl.length%2?'':'ancho'}" style="--accent:var(--c2)"><p class="lab"><i class="dot"></i>Total</p>
-      <p class="val" id="v-total">${money(total)}</p></div>`;
   h+=tcs.map(k=>`<div class="card tc" style="--accent:${esc(k.color)}">
       <p class="lab"><i class="dot"></i><span class="nm">${esc(k.nombre)}</span><span class="ver" style="opacity:.45;letter-spacing:.04em">corta el ${k.dia_corte}</span></p>
       <div class="tc-split">
@@ -3691,29 +3695,38 @@ function pintarSaldos(){
       ${k.cuotas_futuras?`<p class="tc-nota">Cuotas de cortes que vienen: <b>${money(k.cuotas_futuras)}</b> · deuda total con la tarjeta: <b>${money(k.total_pagar+k.cuotas_futuras)}</b></p>`:''}
     </div>`).join('');
   document.getElementById('saldos').innerHTML=h;
-  pintarEfectivo(pl);
+  pintarEfectivo(pl,total,tcs.length);
+  requestAnimationFrame(ajustarVals);
   const pap=CTAS.filter(k=>k.borrada).length;
   document.getElementById('nav-ctas').textContent=
     `${pl.length} cuenta${pl.length===1?'':'s'} · ${tcs.length} tarjeta${tcs.length===1?'':'s'}${pap?` · ${pap} en la papelera`:''}`;
   pintarAtajosPago();
 }
-/* Cartera: cuánto hay en efectivo (las cuentas que se llevan por billetes) */
-function pintarEfectivo(pl){
-  const el=document.getElementById('efec'), ef=pl.filter(k=>k.tipo==='efectivo');
-  if(!ef.length){ el.innerHTML=''; return; }
-  const tot=ef.reduce((a,k)=>a+k.saldo,0), mon=ef.reduce((a,k)=>a+(guardaMon(k.id)?sumaB(monDe(k.id)):0),0);
-  const det = ef.length>1 ? ef.map(k=>`${esc(k.nombre)} ${money(k.saldo)}`).join(' · ')
-            : `${esc(ef[0].nombre)} · toca para ver tus billetes`;
-  el.innerHTML=`<button type="button" class="card tap efec" ${ef.length===1?`data-caja="${esc(ef[0].id)}"`:'data-efec="1"'} style="--accent:var(--up)">
-    <span class="nico" style="--c:52,211,153">💵</span>
-    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>En efectivo</span>
-      <span class="val" style="display:block">${money(tot)}</span>
-      <span class="det" style="display:block">${det}${mon?` · ${money(mon)} en monedas`:''}</span></span>
-    <span class="ch" style="color:var(--muted);font-size:22px">›</span></button>`;
+/* los saldos largos (con centavos) se achican hasta caber en su tarjeta, en vez de cortarse */
+function ajustarVals(){
+  document.querySelectorAll('#saldos .card .val, #efec .val').forEach(v=>{
+    v.style.fontSize='';
+    if(!v.clientWidth) return;                       // la página no se está viendo: se ajusta al mostrarla
+    let f=parseFloat(getComputedStyle(v).fontSize), n=0;
+    while(v.scrollWidth>v.clientWidth+1&&f>14&&n<24){ f-=1; v.style.fontSize=f+'px'; n++; }
+  });
+}
+let AJ_T=0; window.addEventListener('resize',()=>{ clearTimeout(AJ_T); AJ_T=setTimeout(ajustarVals,150); });
+/* Cartera: arriba, grande, toda la plata (la suma de las cuentas; la tarjeta no, eso es lo que debes).
+   Cada cuenta (el efectivo con sus billetes) va en su tarjeta de abajo. */
+function pintarEfectivo(pl,total,ntc){
+  const el=document.getElementById('efec');
+  if(!pl.length){ el.innerHTML=''; return; }
+  const mon=pl.reduce((a,k)=>a+(k.tipo==='efectivo'&&guardaMon(k.id)?sumaB(monDe(k.id)):0),0);
+  const det=`${pl.length===1?'1 cuenta':`${pl.length} cuentas`}${ntc?' · sin lo que debes en la tarjeta':''}${mon?` · ${money(mon)} en monedas`:''}`;
+  el.innerHTML=`<div class="card total efec" style="--accent:var(--c2);cursor:default">
+    <span class="nico" style="--c:52,211,153">💰</span>
+    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>Total</span>
+      <span class="val" id="v-total" style="display:block">${money(total)}</span>
+      <span class="det" style="display:block">${det}</span></span></div>`;
 }
 document.getElementById('efec').addEventListener('click',e=>{
   const b=e.target.closest('[data-caja]'); if(b) return abrirBilletera(b.dataset.caja);
-  if(e.target.closest('[data-efec]')) document.getElementById('saldos').scrollIntoView({behavior:REDUCIDO()?'auto':'smooth',block:'start'});
 });
 document.getElementById('saldos').addEventListener('click',e=>{
   const b=e.target.closest('[data-caja]'); if(b) abrirBilletera(b.dataset.caja);
@@ -6191,6 +6204,7 @@ function mostrar(p,dir){
   if(p==='ctas') pintarCtasPag();
   if(p==='prestamos') pintarPrestamos();
   if(p==='avisos') pintarAvisos();
+  if(p==='main') requestAnimationFrame(ajustarVals);
   if(p==='apariencia') pintarApariencia();
   if(p==='ayuda') pintarAyuda();
   if(p==='estilos') pintarGaleria();
@@ -6856,6 +6870,16 @@ function catPrestamo(t){
                         : l.find(c=>/pr[eé]stamos? que me pagan/i.test(c.nombre))||l.find(c=>/pr[eé]st/i.test(c.nombre));
   return c?c.nombre:null;
 }
+/* una categoría por nombre (ej. "Abonos"): la crea o la revive si estaba borrada */
+async function asegurarCatNombre(nombre,t,icono){
+  const ya=catsAct().find(c=>c.tipo===t&&c.nombre.trim().toLowerCase()===nombre.toLowerCase()); if(ya) return ya.nombre;
+  const vieja=CATS.find(c=>c.borrada_en&&c.tipo===t&&c.nombre.trim().toLowerCase()===nombre.toLowerCase());
+  const r = vieja ? await sb.rpc('restaurar_categoria',{p_id:vieja.id})
+                  : await sb.rpc('guardar_categoria',{p_id:null,p_nombre:nombre,p_tipo:t,p_icono:icono});
+  if(r.error) throw r.error;
+  const c=await sb.from('categorias').select('*').order('orden').order('nombre'); if(!c.error) CATS=c.data||CATS;
+  return vieja?vieja.nombre:nombre;
+}
 async function asegurarCat(t){
   const ya=catPrestamo(t); if(ya) return ya;
   const nombre=t==='gasto'?'Préstamos':'Préstamos que me pagan';
@@ -6897,11 +6921,11 @@ function pintarTeDeben(){
 let PR_VER=null;                                   // persona filtrada (null = todas)
 function filaPrestamo(p){
   const sd=pSaldo(p), tot=pTotal(p), pag=pPagado(p), ok=sd<=0, cu=pCuotas(p);
-  const de=p.cuenta?ctaNom(p.cuenta):'sin mover plata';
+  const de=p.cuenta?ctaNom(p.cuenta):'no salió plata';
   let s;
   if(cu){ const n=Number(p.cuotas), v=pCuotasPagadas(p);
     s=`${n} cuotas de ${money(pCuotaValor(p))}${Number(p.tasa_mensual)>0?` (con ${pct(Number(p.tasa_mensual))}% mensual)`:''} · van ${Math.min(v,n)} de ${n}`; }
-  else s = pag>0&&!ok ? `te ha pagado ${money(pag)} de ${money(tot)}` : '';
+  else s = pag>0&&!ok ? `te ha abonado ${money(pag)} de ${money(tot)}` : '';
   const ultimo=pPagos(p).slice(-1)[0];
   const info=[fCorta(p.fecha), de, p.nota?esc(p.nota):''].filter(Boolean).join(' · ');
   return `<div class="pr-fila${ok?' ok':''}" data-pr="${esc(p.id)}">
@@ -6910,7 +6934,7 @@ function filaPrestamo(p){
       <div class="s">${info}${s?'<br>'+s:''}${ok&&ultimo?`<br>pagado el ${fCorta(ultimo.fecha)}${Number(p.perdonado)>0?` · le regalaste ${money(Number(p.perdonado))}`:''}`:''}</div>
       ${!ok&&pag>0?`<div class="barra"><i style="width:${Math.min(100,Math.round(pag/tot*100))}%"></i></div>`:''}
     </div>
-    ${ok?'':`<button type="button" class="lnk sm" data-ppagar="${esc(p.id)}">Me pagó</button>`}
+    ${ok?'':`<span class="pr-acc"><button type="button" class="lnk sm" data-pabonar="${esc(p.id)}">＋ Abono</button><button type="button" class="lnk sm" data-ppagar="${esc(p.id)}">Pagó todo</button></span>`}
   </div>`;
 }
 function pintarPrestamos(){
@@ -6947,6 +6971,7 @@ document.getElementById('pr-resumen').addEventListener('click',e=>{
   const b=e.target.closest('[data-per]'); if(!b) return; PR_VER=b.dataset.per||null; pintarPrestamos();
 });
 document.getElementById('pr-lista').addEventListener('click',e=>{
+  const ab=e.target.closest('[data-pabonar]'); if(ab) return abrirPPago(ab.dataset.pabonar,'abono');
   const pg=e.target.closest('[data-ppagar]'); if(pg) return abrirPPago(pg.dataset.ppagar);
   const d=e.target.closest('[data-pdet]'); if(d) return abrirPDet(d.dataset.pdet);
 });
@@ -6988,12 +7013,14 @@ function abrirPrestamo(persona){
   if(!persona) setTimeout(()=>document.getElementById('pr-persona').focus(),60);
 }
 function pintarPrestamoModal(){
-  const ops=[...plataAct().map(k=>[k.id,k.nombre]),...tarjAct().map(k=>[k.id,'💳 '+k.nombre]),['nada','Sin mover plata']];
+  const ops=[...plataAct().map(k=>[k.id,k.nombre]),...tarjAct().map(k=>[k.id,'💳 '+k.nombre]),['nada','No salió plata']];
   segBotones(document.getElementById('pr-de'),ops,PR.de,'de');
+  document.getElementById('pr-tit').textContent=PR.de==='nada'?'Anotar una deuda':'Prestar plata';
+  document.getElementById('pr-ok').textContent=PR.de==='nada'?'Anotar deuda':'Prestar';
   const tc=PR.de&&esTC(PR.de);
   document.getElementById('pr-wrap-cuotas').style.display=tc?'block':'none';
   document.getElementById('pr-de-hint').textContent = !PR.de ? 'Escoge la cuenta de la que salió.'
-    : PR.de==='nada' ? 'Solo queda anotado que te debe (ej. si ya habías anotado el gasto).'
+    : PR.de==='nada' ? 'Solo queda anotado que te debe: un trabajo, una venta, o un gasto que ya habías anotado. Tu plata no cambia.'
     : tc ? 'Se anota como una compra con la tarjeta.' : esCaja(PR.de) ? 'Te pregunto con qué billetes.' : '';
   pesoDec(document.getElementById('pr-monto'), !!PR.de && PR.de!=='nada' && !esCaja(PR.de));
   [...document.getElementById('pr-chips').children].forEach(b=>b.classList.toggle('on',clavePer(b.dataset.pn)===clavePer(document.getElementById('pr-persona').value)));
@@ -7042,13 +7069,17 @@ async function guardarPrestamo(d,billetes,monedas,det){
 }
 
 /* ---------- te pagó ---------- */
-const PP={id:null,a:null,cuotas:1,falta:'debe'};
-function abrirPPago(id){
+const PP={id:null,a:null,cuotas:1,falta:'debe',modo:'pago'};
+/* una deuda: "el préstamo: para un carro", "la deuda del 3 dic" (con a: "al préstamo…", "a la deuda…") */
+const deudaDe=(p,a)=>`${p.cuenta?(a?'al préstamo':'el préstamo'):(a?'a la deuda':'la deuda')}${p.nota&&p.nota.trim()?': '+p.nota.trim():' del '+fCorta(p.fecha)}`;
+function abrirPPago(id,modo){
   const p=PRESTAMOS.find(x=>x.id===id); if(!p) return;
-  Object.assign(PP,{id,a:null,cuotas:1,falta:'debe'});
+  const ab=modo==='abono';
+  Object.assign(PP,{id,a:null,cuotas:ab?0:1,falta:'debe',modo:ab?'abono':'pago'});
   const sd=pSaldo(p), cu=pCuotas(p);
-  document.getElementById('pp-tit').textContent=`¿${p.persona.trim()} te pagó?`;
-  document.getElementById('pp-sub').textContent=`Te debe ${money(sd)}${cu?` · van ${pCuotasPagadas(p)} de ${p.cuotas} cuotas`:''} · le prestaste el ${fCorta(p.fecha)}`;
+  document.getElementById('pp-tit').textContent=ab?`Abono de ${p.persona.trim()}`:`¿${p.persona.trim()} te pagó todo?`;
+  document.getElementById('pp-lab-monto').textContent=ab?'¿Cuánto abonó?':'¿Cuánto te pagó?';
+  document.getElementById('pp-sub').textContent=`Te debe ${money(sd)}${cu?` · van ${pCuotasPagadas(p)} de ${p.cuotas} cuotas`:''} · ${deudaDe(p)}`;
   document.getElementById('pp-wrap-cuotas').style.display=cu?'block':'none';
   if(cu){ const faltan=Math.max(Number(p.cuotas)-pCuotasPagadas(p),1);
     document.getElementById('pp-cuotas').innerHTML=Array.from({length:faltan},(_,i)=>i+1).map(n=>
@@ -7056,9 +7087,10 @@ function abrirPPago(id){
       `<button type="button" class="chip" data-ppc="0">Otro valor</button>`; }
   document.getElementById('pp-fecha').value=hoyISO();
   document.getElementById('pp-msg').textContent='';
-  ponerMontoPP(p);
+  if(ab) document.getElementById('pp-monto').value=''; else ponerMontoPP(p);
   pintarPPago();
   abrir('modal-ppago');
+  if(ab) setTimeout(()=>document.getElementById('pp-monto').focus(),150);
 }
 /* cuánto es: lo que debe, o las cuotas escogidas (la última cuota es lo que falte) */
 function montoCuotas(p,n){ const faltan=Number(p.cuotas)-pCuotasPagadas(p), sd=pSaldo(p);
@@ -7074,7 +7106,11 @@ function pintarPPago(){
   pesoDec(document.getElementById('pp-monto'), !!PP.a && PP.a!=='nada' && !esCaja(PP.a) || !PP.a);
   const sd=pSaldo(p), m=Number(document.getElementById('pp-monto').value)||0, cuOk=pCuotas(p)&&PP.cuotas>0;
   const falta=Math.round((sd-m)*100)/100, w=document.getElementById('pp-wrap-falta');
-  w.style.display = m>0&&falta>0.004&&!cuOk ? 'block':'none';
+  w.style.display = m>0&&falta>0.004&&!cuOk&&PP.modo!=='abono' ? 'block':'none';
+  const regala=falta>0.004&&PP.falta==='regalo'&&!cuOk&&PP.modo!=='abono';
+  document.getElementById('pp-res').innerHTML = !(m>0) ? ''
+    : falta>0.004&&!regala ? `🪙 Es un <b>abono</b>: queda debiendo <b>${money(falta)}</b>. Entra en la categoría Abonos.`
+    : `✓ Con esto <b>queda pagado</b>${regala?` (le regalas ${money(falta)})`:''}.`;
   document.getElementById('pp-lab-falta').textContent=`Faltan ${money(falta)}. ¿Qué pasa con eso?`;
   [...document.getElementById('pp-falta').children].forEach(b=>b.classList.toggle('on',b.dataset.v===PP.falta));
 }
@@ -7094,12 +7130,12 @@ document.getElementById('pp-ok').addEventListener('click',()=>{
   const sd=pSaldo(p);
   if(monto>sd+0.004&&!confirm(`Es más de lo que te debe (${money(sd)}). ¿Lo anoto igual?`)) return;
   const cuotas=pCuotas(p)?(PP.cuotas>0?PP.cuotas:null):null;
-  const perdon = monto<sd-0.004 && PP.falta==='regalo' && !cuotas ? Math.round((sd-monto)*100)/100 : 0;
+  const perdon = monto<sd-0.004 && PP.falta==='regalo' && !cuotas && PP.modo!=='abono' ? Math.round((sd-monto)*100)/100 : 0;
   const d={p,monto,fecha,cuenta:PP.a==='nada'?null:PP.a,cuotas,perdon};
   cerrar('modal-ppago');
   if(d.cuenta&&esCaja(d.cuenta)){
     abrirBilletes({modo:'ingreso',dir:1,monto,caja:d.cuenta,
-      titulo:`${p.persona.trim()} te pagó ${money(monto)}`,sub:`${ctaNom(d.cuenta)} · dime con qué billetes`,
+      titulo:`${p.persona.trim()} te ${monto<sd-perdon-0.004?'abonó':'pagó'} ${money(monto)}`,sub:`${ctaNom(d.cuenta)} · dime con qué billetes`,
       cb:(b,m,dt)=>guardarPPago(d,b,m,dt)});
   } else guardarPPago(d,null,0,null);
 });
@@ -7107,9 +7143,14 @@ async function guardarPPago(d,billetes,monedas,det){
   const p=d.p; let mv=null;
   try{
     if(d.cuenta){
-      const cat=await asegurarCat('ingreso'), n=Number(p.cuotas);
+      /* un abono (sigue debiendo algo) va a "Abonos"; el pago que la termina, a "Préstamos que me pagan" */
+      const n=Number(p.cuotas), queda=Math.round((pSaldo(p)-d.monto-d.perdon)*100)/100, abono=queda>0.004;
+      const cat=abono?await asegurarCatNombre('Abonos','ingreso','🪙'):await asegurarCat('ingreso');
+      const cu=d.cuotas?` · ${d.cuotas>1?d.cuotas+' cuotas':'cuota'} ${Math.min(pCuotasPagadas(p)+d.cuotas,n)} de ${n}`:'';
+      const nota=abono?`Abono de ${p.persona.trim()} ${deudaDe(p,true)}${cu} · quedan ${money(queda)}`
+                      :`${p.persona.trim()} pagó ${deudaDe(p)}${cu}`;
       const r=await sb.from('movimientos').insert({tipo:'ingreso',cuenta:d.cuenta,monto:d.monto,fecha:d.fecha,categoria:cat,
-        nota:`${p.persona.trim()} me pagó${d.cuotas?` ${d.cuotas>1?d.cuotas+' cuotas':'una cuota'} (van ${Math.min(pCuotasPagadas(p)+d.cuotas,n)} de ${n})`:''}${p.nota?' · '+p.nota:''}`,
+        nota:nota.slice(0,200),
         billetes:billetes||null,monedas:monedas||0,monedas_det:det||null}).select().single();
       if(r.error) throw r.error; mv=r.data;
     }
@@ -7126,19 +7167,24 @@ function abrirPDet(id){
   const p=PRESTAMOS.find(x=>x.id===id); if(!p) return; PD=id;
   const sd=pSaldo(p), L=pPagos(p);
   document.getElementById('pd-tit').textContent=`${p.persona.trim()} · ${money(pTotal(p))}`;
-  document.getElementById('pd-sub').textContent=`Le prestaste el ${fCorta(p.fecha)}${p.cuenta?' de '+ctaNom(p.cuenta):''}${p.nota?' · '+p.nota:''}`;
+  document.getElementById('pd-sub').textContent=`${p.cuenta?`Le prestaste el ${fCorta(p.fecha)} de ${ctaNom(p.cuenta)}`:`Te debe desde el ${fCorta(p.fecha)}`}${p.nota?' · '+p.nota:''}`;
+  /* cada pago: abono, o el que la dejó pagada */
+  let qd=pTotal(p); const tipoPago={};
+  L.forEach(x=>{ qd=Math.round((qd-Number(x.monto))*100)/100; tipoPago[x.id]=qd>0.004?`abono · quedaban ${money(qd)}`:'pagó todo'; });
   const filas=[
     ['Debe', sd>0?`<b class="down">${money(sd)}</b>`:'<b class="up">Nada: está al día ✓</b>'],
     ...(pCuotas(p)?[['Cuotas',`${p.cuotas} de ${money(pCuotaValor(p))}${Number(p.tasa_mensual)>0?` · ${pct(Number(p.tasa_mensual))}% mensual`:' · sin intereses'} · van ${Math.min(pCuotasPagadas(p),p.cuotas)}`]]:[]),
     ...(Number(p.perdonado)>0?[['Le regalaste',money(Number(p.perdonado))]]:[]),
-    ['Pagos', L.length?`<div class="div-det">${L.map(x=>`<div class="dd"><span>${fCorta(x.fecha)} · ${x.cuenta?esc(ctaNom(x.cuenta)):'sin mover plata'}${x.cuotas?` · ${x.cuotas} cuota${x.cuotas>1?'s':''}`:''}</span>
+    ['Abonos y pagos', L.length?`<div class="div-det">${L.map(x=>`<div class="dd"><span>${fCorta(x.fecha)} · ${x.cuenta?esc(ctaNom(x.cuenta)):'sin mover plata'}${x.cuotas?` · ${x.cuotas} cuota${x.cuotas>1?'s':''}`:''} · ${tipoPago[x.id]}</span>
         <b>${money(Number(x.monto))}<button type="button" class="lnk sm" data-pd-quitar="${esc(x.id)}" aria-label="Quitar este pago">✕</button></b></div>`).join('')}</div>`:'Todavía ninguno'],
   ];
   document.getElementById('pd-filas').innerHTML=filas.map(([k,v])=>`<div class="dl"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   document.getElementById('pd-pagar').style.display=sd>0?'':'none';
+  document.getElementById('pd-abonar').style.display=sd>0?'':'none';
   abrir('modal-pdet');
 }
 document.getElementById('pd-pagar').addEventListener('click',()=>{ const id=PD; cerrar('modal-pdet'); setTimeout(()=>abrirPPago(id),REDUCIDO()?0:280); });
+document.getElementById('pd-abonar').addEventListener('click',()=>{ const id=PD; cerrar('modal-pdet'); setTimeout(()=>abrirPPago(id,'abono'),REDUCIDO()?0:280); });
 document.getElementById('pd-filas').addEventListener('click',async e=>{
   const b=e.target.closest('[data-pd-quitar]'); if(!b) return;
   if(!confirm('¿Quitar este pago? Vuelve a quedar debiendo eso.\nEl movimiento de la plata que entró NO se borra (si quieres, bórralo en Movimientos).')) return;
@@ -8424,7 +8470,7 @@ const AYUDA=[
   <p>Cuenta las monedas que tienes hoy en ${uiG('Más › Cuadrar saldos')} o al editar la cuenta (${uiG('Cuentas y tarjetas')}). Ahí mismo una cuenta puede dejar de guardar monedas (${uiC('No guarda monedas')}) sin apagarlo para las demás.</p>
   <p>Si lo apagas en Ajustes, las monedas dejan de contarse y el saldo baja en lo que valen (te pregunta antes). Tus movimientos no cambian.</p>`},
  {tema:'Billetes',ico:'👛',t:'Ver los billetes que tengo',k:'billetera billetes ver cuantos tengo sin repartir',
-  h:`<p>Toca una cuenta <b>en efectivo</b> en ${uiC('Cartera',1)} (o el resumen <b>En efectivo</b>). Debajo de sus bolsillos salen los billetes que tienes de cada uno (y las monedas, si las cuentas) y cuánto suman.</p>
+  h:`<p>Toca una cuenta <b>en efectivo</b> en ${uiC('Cartera',1)}. Debajo de sus bolsillos salen los billetes que tienes de cada uno (y las monedas, si las cuentas) y cuánto suman.</p>
   <p>Si dice que hay plata <b>sin repartir en billetes</b>, es porque se anotó efectivo sin decir con qué billetes fue. Lo arreglas contando en <b>Cuadrar saldos</b>.</p>`},
 
  {tema:'Bolsillos',ico:'🗂️',t:'Qué son los bolsillos',k:'bolsillos dividir plata sin dividir nequi separar mercado casa ahorro',
@@ -8519,12 +8565,14 @@ const AYUDA=[
   h:`<p>En ${uiG('Más › Préstamos')}:</p>
   <ol><li>Toca ${uiB('＋ Prestar plata')}. Escribe a quién (te sugiere las personas que ya tienes), cuánto y la fecha.</li>
   <li>Escoge <b>de dónde salió la plata</b>: esa cuenta baja (si es en efectivo, te pregunta con qué billetes). Queda un gasto en la categoría <b>Préstamos</b>.</li>
-  <li>Cuando te pague, toca ${uiB('Me pagó')}, escribe cuánto y escoge <b>a dónde entró la plata</b>. Siempre te lo pregunta, porque puede ser otra cuenta (le prestaste por Bancolombia y te pagó en efectivo). Entra un ingreso en <b>Préstamos que me pagan</b>.</li></ol>
+  <li>Cuando te pague todo, toca ${uiB('Pagó todo')} y escoge <b>a dónde entró la plata</b>. Siempre te lo pregunta, porque puede ser otra cuenta (le prestaste por Bancolombia y te pagó en efectivo). Entra un ingreso en <b>Préstamos que me pagan</b> que dice “Hannah pagó…”.</li>
+  <li>Si te va pagando por partes, toca ${uiB('＋ Abono')} cada vez: entra en la categoría <b>Abonos</b> con la nota “Abono de Hannah a… · quedan $…”. El último abono, el que termina de pagar, cuenta como el pago.</li></ol>
+  <p>Si no salió plata (te deben un trabajo o una venta), en ${uiB('＋ Prestar o anotar una deuda')} escoge ${uiC('No salió plata')}: queda solo la deuda.</p>
   <p>Si te paga menos, escoges si <b>te lo sigue debiendo</b> o <b>se lo regalas</b>. ${uiC('Sin mover plata')} sirve para anotar algo que ya estaba en tus movimientos: no cambia tu plata.</p>
   <p>Arriba ves <b>Te deben</b> en total y por persona, y en ${uiC('Cartera')} sale el mismo resumen para verlo rápido.</p>`},
  {tema:'Préstamos',ico:'💳',t:'Un préstamo a cuotas (con la tarjeta)',k:'cuotas tarjeta credito prestamo intereses pagar cuotas varias',
   h:`<p>Si compraste algo con la tarjeta para otra persona (ej. un intercomunicador a 6 cuotas que te paga tu mamá), en ${uiB('＋ Prestar plata')} escoge la tarjeta: te pide las cuotas y la tasa, como al anotar una compra.</p>
-  <p>Cuando te pague, en ${uiB('Me pagó')} escoges <b>cuántas cuotas</b> te pagó (1, 2… o todas las que faltan) y el valor se pone solo, con los intereses. También puedes escribir ${uiC('Otro valor')}.</p>`},
+  <p>Cuando te pague, en ${uiB('Pagó todo')} o ${uiB('＋ Abono')} escoges <b>cuántas cuotas</b> te pagó (1, 2… o todas las que faltan) y el valor se pone solo, con los intereses. También puedes escribir ${uiC('Otro valor')}.</p>`},
  {tema:'Préstamos',ico:'👥',t:'Las personas y borrar préstamos',k:'personas borrar eliminar persona lista prestamo pago quitar',
   h:`<p>Las personas son como las categorías: sirven para escribir rápido. En ${uiG('Préstamos › Personas')} las agregas o las quitas con ${uiG('✕')}. Quitar a alguien <b>no toca</b> sus préstamos ni sus movimientos.</p>
   <p>Toca un préstamo para ver sus pagos. Ahí puedes quitar un pago o eliminar el préstamo: <b>los movimientos se quedan</b> (tu plata no cambia). Si quieres, los borras en Movimientos.</p>`},
@@ -9522,7 +9570,7 @@ const INI=(()=>{
       {ver:1,tx:'<b>Las monedas.</b> Normalmente las monedas no entran a la billetera: quedan anotadas en el movimiento. Con <b>Billetes y monedas</b> dices una por una lo que entregaste y lo que recibiste, y tiene que cuadrar exacto.<span class="ej">Un pasaje de $4.000 con un billete de $2.000 y dos monedas de $1.000: el gasto es de $4.000, pero tus billetes bajan solo $2.000.</span>Si guardas las monedas, en <b>Ajustes › Efectivo</b> activa <b>Contar monedas</b>: entran y salen como los billetes.'},
       {ver:1,tx:'<b>Entre cuentas en efectivo</b> un traslado pide los billetes exactos que pasaron. Y si un día no cuadra, en <b>Más › Cuadrar saldos</b> cuentas los billetes que tienes de verdad.'}]},
     {id:'prestamos',tit:'A quién le prestaste',sub:[
-      {ver:1,pag:'main',tx:'En <b>Más › Préstamos</b> anotas cuando le prestas plata a alguien: sale de la cuenta que digas y queda quién te debe. Cuando te paga, tocas <b>Me pagó</b> y escoges a qué cuenta entró (puede ser otra).<span class="ej">Si le prestaste con la tarjeta a cuotas, te paga por cuotas, con los mismos intereses. En Cartera ves de una vez quién te debe.</span>'}]},
+      {ver:1,pag:'main',tx:'En <b>Más › Préstamos</b> anotas cuando le prestas plata a alguien: sale de la cuenta que digas y queda quién te debe. Cuando te paga, tocas <b>Pagó todo</b> o <b>＋ Abono</b> si te paga por partes, y escoges a qué cuenta entró (puede ser otra).<span class="ej">Si le prestaste con la tarjeta a cuotas, te paga por cuotas, con los mismos intereses. En Cartera ves de una vez quién te debe.</span>'}]},
     {id:'intereses',tit:'Tus cuentas que rinden',sub:[
       {ver:1,pag:'main',tx:'Si tu banco te paga <b>intereses</b> (ej. 0,005 % E.A.), en <b>Más › Cuentas y tarjetas</b> abre la cuenta y escoge <b>Genera intereses</b>: pones la tasa (diaria, mensual o E.A.) y si el banco la paga cada día o al final del mes.<span class="ej">La app los anota sola como un ingreso "Intereses de este mes", para que tu saldo no se descuadre por esos pesitos.</span>'}]},
     {id:'excel',tit:'Descarga tu Excel',sub:[

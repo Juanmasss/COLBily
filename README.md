@@ -461,14 +461,18 @@ toca el cobro: **sigue pagado, con su valor**, y la persona y la lista quedan ig
 
 En **Más › Préstamos** anotas la plata que le prestas a alguien y cuándo te la devuelve.
 
-1. **＋ Prestar plata**: a quién (te sugiere las personas que ya tienes), cuánto, la fecha y
-   **de dónde salió**. Esa cuenta baja con un gasto en la categoría *Préstamos* (en
-   efectivo, te pregunta con qué billetes).
-2. **Me pagó**: cuánto y **a dónde entró la plata**. Siempre lo pregunta, porque puede ser
-   otra cuenta (le prestaste por Bancolombia y te pagó en efectivo). Entra un ingreso en
-   *Préstamos que me pagan*. Si te paga menos, escoges si **te lo sigue debiendo** o **se lo
-   regalas**.
-3. **A cuotas:** si le compraste algo con la tarjeta a cuotas, escoge la tarjeta al prestar
+1. **＋ Prestar o anotar una deuda**: a quién (te sugiere las personas que ya tienes), cuánto,
+   la fecha y **de dónde salió**. Esa cuenta baja con un gasto en la categoría *Préstamos* (en
+   efectivo, te pregunta con qué billetes). Si no salió plata (te deben un trabajo o una
+   venta), escoge **No salió plata**: queda solo la deuda.
+2. **＋ Abono**: cada vez que te paga una parte, cuánto y **a dónde entró la plata**. Entra un
+   ingreso en la categoría *Abonos* con la nota *Abono de Sophia Artes a la deuda… · quedan
+   $825.000*.
+3. **Pagó todo**: el pago que termina la deuda. Entra en *Préstamos que me pagan* con la nota
+   *Hannah pagó el préstamo…*. Siempre pregunta a dónde entró la plata, porque puede ser otra
+   cuenta (le prestaste por Bancolombia y te pagó en efectivo). Si te paga menos, escoges si
+   **te lo sigue debiendo** (es un abono) o **se lo regalas**.
+4. **A cuotas:** si le compraste algo con la tarjeta a cuotas, escoge la tarjeta al prestar
    (cuotas y tasa, como una compra). Al pagarte escoges cuántas cuotas te pagó y el valor
    sale solo, con los intereses.
 
