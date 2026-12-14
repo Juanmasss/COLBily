@@ -1,3 +1,5 @@
+// Las pruebas usan la hora de Colombia, como los teléfonos de COLBily
+process.env.TZ = 'America/Bogota';
 module.exports = {
   preset: 'jest-expo',
   testMatch: ['<rootDir>/tests/**/*.test.ts?(x)'],

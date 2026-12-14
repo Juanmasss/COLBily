@@ -96,10 +96,10 @@ export default function Bienvenida() {
 
       <Text style={s.seccion}>Pruebas antes de pasar COLBily completa</Text>
       {[
-        ['/supabase', '🔐 Entrar a mi Supabase (2 pasos)'],
-        ['/notificacion', '🔔 Notificación local'],
-        ['/excel', '📊 Exportar Excel'],
-        ['/grafica', '📈 Gráfica'],
+        ['/pruebas/supabase', '🔐 Entrar a mi Supabase (2 pasos)'],
+        ['/pruebas/notificacion', '🔔 Notificación local'],
+        ['/pruebas/excel', '📊 Exportar Excel'],
+        ['/pruebas/grafica', '📈 Gráfica'],
       ].map(([ruta, texto]) => (
         <Pressable key={ruta} onPress={() => { Haptics.selectionAsync(); router.push(ruta as never); }} style={({ pressed }) => [s.prueba, pressed && s.presionado]}>
           <Text style={s.pruebaTx}>{texto}</Text>

@@ -53,7 +53,8 @@ export default function PruebaExcel() {
         generado: new Date().toLocaleString('es-CO'), color: '#29C795', cuentas: [], filas, plata: [],
       });
       const archivo = new File(Paths.cache, `COLBily-prueba-${Date.now()}.xlsx`);
-      archivo.write(bytes);
+      // write() es asíncrono: hay que esperarlo antes de compartir (en iPhone se notaba; en Android tuvo suerte)
+      await archivo.write(bytes);
       setMsg({ t: `✓ Excel con ${origen}: ${(bytes.length / 1024).toFixed(0)} KB en ${Date.now() - t0} ms.`, tono: 'bien' });
       await Sharing.shareAsync(archivo.uri, {
         mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

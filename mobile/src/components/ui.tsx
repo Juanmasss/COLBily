@@ -9,7 +9,7 @@ export function Pantalla({ titulo, children }: { titulo: string; children: React
   const ins = useSafeAreaInsets();
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: titulo, headerStyle: { backgroundColor: C.fondo }, headerTintColor: C.texto }} />
+      <Stack.Screen options={{ headerShown: true, title: titulo, headerBackTitle: 'Inicio', headerStyle: { backgroundColor: C.fondo }, headerTintColor: C.texto }} />
       <ScrollView style={{ flex: 1, backgroundColor: C.fondo }} contentContainerStyle={{ padding: 20, paddingBottom: ins.bottom + 40, gap: 14 }} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>

@@ -1,0 +1,39 @@
+# COLBily Mobile — Plan y decisiones
+
+## Fase 1 (comprobada el 13 dic 2026)
+- [x] Android: compilar en el PC y en GitHub, instalar en el Redmi, Fast Refresh, release firmada.
+- [x] iPhone: IPA sin firma en GitHub (Xcode 27) → SideStore (cuenta gratis) → iPhone 17 Pro.
+- [x] Face ID / huella y vibración nativas.
+- [x] Actualizar encima conserva los datos (iPhone y Android).
+- [x] Renovar la firma de 7 días ("Refresh All" en SideStore).
+- [x] Fase 1.5 (v0.2.0): Supabase con 2 pasos (AAL2), notificación local, Excel, gráfica (iPhone y Android).
+
+## Decisiones de diseño (de Juanma)
+- **Igual a la web en lo que hace y muestra** (mismas pantallas, textos, cálculos y datos).
+- **Se migran las PALETAS** de Ajustes (las 21 de `PALETAS` en index.html), no los estilos.
+- **Los ESTILOS de la web no se migran** (Gradient Classic, Bento, Aurora, Neo-brutalism…).
+  En su lugar, cada plataforma usa su aspecto nativo con los colores de la paleta:
+  - **iPhone:** Liquid Glass nativo (expo-glass-effect, pie/tabs nativos de iOS, SF Symbols, hojas).
+  - **Android:** aspecto nativo de Android (Material: barra de navegación, botones, gesto de atrás).
+- La paleta se guarda en la misma base (`config.tema`): la web y las apps comparten la elección.
+- COLBily Business: sin código de activación en la app; lee nombre y logo de la base.
+
+## Orden de migración
+Estado: 1 y 2 hechos (14 dic 2026), sin compilar nada nuevo (todo llega por Metro a COLBily Dev 0.2.0).
+Anotar completo: efectivo con billetes y monedas (hoja nativa con el motor de la web, `src/core/billetes.ts`, comparado con la web en 120 casos al azar), dividir en varias categorías (`guardar_partes`, y si falla no queda nada a medias) y pagar con varias carteras (`pago_grupo`, los billetes de cada parte en efectivo una tras otra). Probado contra una base local.
+
+1. Base: lógica compartida (fechas, cálculos, saldos) con pruebas contra index.html; conexión
+   Supabase (+2 pasos); paletas.
+2. Cartera y Anotar.
+3. Movimientos (incluye divididos y pagos con varias carteras).
+4. Cuentas, bolsillos, tarjetas, billetes y monedas.
+5. Cobros, préstamos y abonos.
+6. Datos y gráficas, Excel, notificaciones locales.
+7. Tutoriales, ayuda, Business.
+8. Extras nativos (widgets, Atajos de Siri…) y la presentación del repo con las 3 versiones.
+
+## Reglas que no cambian
+- La web no se toca. Todo en la rama `feature/colbily-mobile` hasta que Juanma diga.
+- Borrar personas, préstamos, cobros o avisos nunca cambia movimientos.
+- Solo pesos colombianos.
+- Nada secreto en el repo ni en las apps.

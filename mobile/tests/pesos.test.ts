@@ -49,3 +49,18 @@ describe('pesos: mismo resultado en la app y en la web', () => {
     expect(movil.money(3000)).toBe('$3.000');
   });
 });
+
+/* el botón ",00": con los centavos ocultos la app muestra lo mismo que la web (que lo lee de localStorage) */
+const webSin = new Function('localStorage', `${codigo}; return { money };`)({ getItem: () => '1' });
+describe('pesos: con ",00" apagado (centavos ocultos)', () => {
+  beforeAll(() => movil.ponerSinCentavos(true));
+  afterAll(() => movil.ponerSinCentavos(false));
+  test.each(numeros)('money(%p)', (n) => expect(movil.money(n)).toBe(webSin.money(n)));
+  test('solo se ocultan: no se redondea hacia arriba', () => {
+    expect(movil.money(1019916.64)).toBe('$1.019.916');
+    expect(movil.money(56503.51)).toBe('$56.503');
+    expect(movil.money(849.5)).toBe('$849');
+    expect(movil.money(-2400.75)).toBe('-$2.400');
+    expect(movil.money(3000)).toBe('$3.000');
+  });
+});

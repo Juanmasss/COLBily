@@ -15,11 +15,14 @@ mobile/
 ├── app.config.ts         ← nombre, íconos, permisos, identificadores (lo nativo se configura AQUÍ)
 ├── plugins/              ← pequeños cambios al proyecto nativo (ej. firma de Android)
 ├── src/
-│   ├── app/              ← pantallas (Expo Router: cada archivo es una pantalla)
-│   ├── components/       ← piezas de interfaz (Tarjeta con Liquid Glass en iPhone)
-│   ├── core/             ← lógica compartida con la web (pesos, fechas, cálculos…)
-│   └── theme/            ← colores y estilos de COLBily
+│   ├── app/              ← pantallas (Expo Router): (tabs)/ = Cartera, Anotar, Movimientos, Más
+│   ├── core/             ← lógica igual a la web (pesos, paletas, fechas, cuotas, cuentas…)
+│   ├── data/             ← lo que se lee y se guarda en tu Supabase (mismas consultas que la web)
+│   ├── estado/           ← sesión con 2 pasos, datos y paleta de toda la app
+│   ├── lib/              ← conexión a Supabase y sesión cifrada
+│   └── ui/               ← piezas de interfaz nativas (Liquid Glass en iPhone, Material en Android)
 ├── tests/                ← pruebas (comparan la lógica con la de index.html)
+│   └── integracion/      ← la app contra una base COLBily local (npx jest -c jest.integracion.config.js)
 └── scripts/windows/      ← scripts de doble clic para tu PC
 ```
 

@@ -18,12 +18,18 @@ function redondear2(a: number): number {
   return Number(Math.round(Number(t + 'e2')) + 'e-2');
 }
 
-/** $1.019.916,64 (los centavos solo si los hay) */
+/* el botón ",00": oculta los centavos al MOSTRAR los montos (no cambia ni redondea nada guardado) */
+let sinCentavos = false;
+export const ponerSinCentavos = (v: boolean) => { sinCentavos = v; };
+export const centavosOcultos = () => sinCentavos;
+
+/** $1.019.916,64 (los centavos solo si los hay; con ",00" apagado: $1.019.916) */
 export function money(n: unknown): string {
   const x = Number(n) || 0;
   const a = Math.abs(x);
   const conCentavos = Math.abs(a - Math.round(a)) >= 0.005;
   const signo = x < 0 && a >= 0.005 ? '-$' : '$';
+  if (conCentavos && sinCentavos) return signo + pesoMiles(String(Math.floor(a)));
   if (conCentavos) {
     const [e, f] = redondear2(a).toFixed(2).split('.');
     return signo + pesoMiles(e) + ',' + f;
