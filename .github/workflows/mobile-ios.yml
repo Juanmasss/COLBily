@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - "mobile/**"
+      - "excel.js"
       - ".github/workflows/mobile-ios.yml"
   workflow_dispatch:
     inputs:

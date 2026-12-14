@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { C } from '@/theme/colores';
 import { Tarjeta, hayLiquidGlass } from '@/components/Tarjeta';
@@ -93,6 +94,19 @@ export default function Bienvenida() {
       </Pressable>
       {resultado && <Text style={s.nota}>{resultado}</Text>}
 
+      <Text style={s.seccion}>Pruebas antes de pasar COLBily completa</Text>
+      {[
+        ['/supabase', '🔐 Entrar a mi Supabase (2 pasos)'],
+        ['/notificacion', '🔔 Notificación local'],
+        ['/excel', '📊 Exportar Excel'],
+        ['/grafica', '📈 Gráfica'],
+      ].map(([ruta, texto]) => (
+        <Pressable key={ruta} onPress={() => { Haptics.selectionAsync(); router.push(ruta as never); }} style={({ pressed }) => [s.prueba, pressed && s.presionado]}>
+          <Text style={s.pruebaTx}>{texto}</Text>
+          <Text style={s.flecha}>›</Text>
+        </Pressable>
+      ))}
+
       <Tarjeta style={s.info}>
         <Fila k="Plataforma" v={`${ios ? 'iOS' : 'Android'} ${Platform.Version}`} />
         <Fila k="Variante" v={variante === 'development' ? 'Dev (Metro)' : 'Release'} />
@@ -103,7 +117,7 @@ export default function Bienvenida() {
         {ios && <Fila k="Liquid Glass" v={hayLiquidGlass ? 'Sí' : 'No disponible'} />}
       </Tarjeta>
 
-      <Text style={s.pie}>Fase 1 · actualización comprobada (v0.1.2)</Text>
+      <Text style={s.pie}>Fase 1.5 · pruebas de riesgo (v0.2.0)</Text>
     </ScrollView>
   );
 }
@@ -138,6 +152,13 @@ const s = StyleSheet.create({
   presionado: { opacity: 0.75, transform: [{ scale: 0.98 }] },
   nota: { color: C.suave2, marginTop: 8, fontSize: 14 },
   info: { alignSelf: 'stretch', marginTop: 28, gap: 10 },
+  seccion: { alignSelf: 'flex-start', color: C.suave2, fontSize: 13, fontWeight: '700', marginTop: 28, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.6 },
+  prueba: {
+    alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: C.tarjeta, borderWidth: 1, borderColor: C.linea, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 8,
+  },
+  pruebaTx: { color: C.texto, fontSize: 16, fontWeight: '600' },
+  flecha: { color: C.suave, fontSize: 22 },
   fila: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   k: { color: C.suave, fontSize: 14 },
   v: { color: C.texto, fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },

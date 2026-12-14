@@ -14,9 +14,9 @@ import type { ExpoConfig } from 'expo/config';
 const DEV = process.env.APP_VARIANT === 'development';
 
 // La versión que ve la gente. Súbela en cada release (también en GitHub Releases).
-const VERSION = '0.1.2';
+const VERSION = '0.2.0';
 // Número interno de compilación: Android exige que suba en cada actualización.
-const BUILD = 3;
+const BUILD = 4;
 
 const config: ExpoConfig = {
   name: DEV ? 'COLBily Dev' : 'COLBily',
@@ -61,6 +61,10 @@ const config: ExpoConfig = {
     ],
     // Guardado cifrado; excluye sus llaves de las copias de seguridad de Android (si se restauran, no se pueden descifrar).
     ['expo-secure-store', { configureAndroidBackup: true }],
+    // Notificaciones LOCALES (las programa la app). Sin push remoto: la cuenta Apple gratis no lo permite.
+    // (va ANTES de expo-notifications: los cambios nativos se aplican en orden inverso)
+    './plugins/with-sin-push',
+    ['expo-notifications', { color: '#29C795' }],
     './plugins/with-android-signing',
   ],
   experiments: {

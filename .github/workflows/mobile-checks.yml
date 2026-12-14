@@ -7,11 +7,13 @@ on:
   push:
     paths:
       - "mobile/**"
+      - "excel.js"
       - "index.html"
       - ".github/workflows/mobile-*.yml"
   pull_request:
     paths:
       - "mobile/**"
+      - "excel.js"
       - "index.html"
       - ".github/workflows/mobile-*.yml"
   workflow_dispatch:
