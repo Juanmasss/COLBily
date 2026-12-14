@@ -95,7 +95,14 @@ jobs:
           COLBILY_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           COLBILY_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ "$APP_VARIANT" = "release" ]; then ./gradlew assembleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
+          TAREA=$([ "$APP_VARIANT" = "release" ] && echo assembleRelease || echo assembleDebug)
+          # Reintento: a veces Maven Central falla un momento al descargar librerias.
+          for intento in 1 2 3; do
+            ./gradlew "$TAREA" --no-daemon && exit 0
+            echo "::warning::Intento $intento fallo; reintento en 45 s (puede ser una falla temporal de descargas)."
+            sleep 45
+          done
+          exit 1
 
       - name: Nombrar el APK
         if: steps.toca.outputs.si == 'si'
