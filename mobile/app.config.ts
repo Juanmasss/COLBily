@@ -14,9 +14,9 @@ import type { ExpoConfig } from 'expo/config';
 const DEV = process.env.APP_VARIANT === 'development';
 
 // La versión que ve la gente. Súbela en cada release (también en GitHub Releases).
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 // Número interno de compilación: Android exige que suba en cada actualización.
-const BUILD = 1;
+const BUILD = 2;
 
 const config: ExpoConfig = {
   name: DEV ? 'COLBily Dev' : 'COLBily',
@@ -59,6 +59,8 @@ const config: ExpoConfig = {
       'expo-local-authentication',
       { faceIDPermission: 'COLBily usa Face ID para proteger tus finanzas.' },
     ],
+    // Guardado cifrado; excluye sus llaves de las copias de seguridad de Android (si se restauran, no se pueden descifrar).
+    ['expo-secure-store', { configureAndroidBackup: true }],
     './plugins/with-android-signing',
   ],
   experiments: {

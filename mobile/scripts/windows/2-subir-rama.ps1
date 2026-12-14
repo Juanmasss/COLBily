@@ -35,7 +35,9 @@ Write-Host "`nLo que se va a guardar:" -ForegroundColor Cyan
 git status --short
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
-  git commit -m "COLBily Mobile: app minima, workflows de Android e iPhone (fase 1)"
+  # El mensaje lo deja Claude en mobile\.logs\mensaje.txt (si no, uno generico)
+  $msgF = Join-Path $raiz "mobile\.logs\mensaje.txt"
+  if (Test-Path $msgF) { git commit -F $msgF; Remove-Item $msgF } else { git commit -m "COLBily Mobile: cambios" }
 }
 git push -u origin $rama
 if ($LASTEXITCODE -eq 0) {

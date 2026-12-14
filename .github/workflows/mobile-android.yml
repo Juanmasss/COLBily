@@ -56,20 +56,20 @@ jobs:
           fi
           echo "si=si" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.toca.outputs.si == 'si'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.toca.outputs.si == 'si'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: steps.toca.outputs.si == 'si'
         with:
           distribution: zulu
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         if: steps.toca.outputs.si == 'si'
 
       - name: Dependencias
@@ -108,7 +108,7 @@ jobs:
           echo "nombre=$N" >> "$GITHUB_OUTPUT"
           rm -f "$RUNNER_TEMP/colbily.keystore"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.toca.outputs.si == 'si'
         with:
           name: ${{ steps.apk.outputs.nombre }}

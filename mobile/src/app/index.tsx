@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
+import * as SecureStore from 'expo-secure-store';
 import { C } from '@/theme/colores';
 import { Tarjeta, hayLiquidGlass } from '@/components/Tarjeta';
 
@@ -18,9 +19,21 @@ export default function Bienvenida() {
   const [toques, setToques] = useState(0);
   const [bio, setBio] = useState<string>('Revisando…');
   const [resultado, setResultado] = useState<string | null>(null);
+  const [aperturas, setAperturas] = useState<number | null>(null);
 
   const ios = Platform.OS === 'ios';
   const nombreBio = ios ? 'Face ID' : 'huella o rostro';
+
+  // Prueba de "actualizar sin perder datos": cuenta cuántas veces se abre la app y lo guarda
+  // cifrado (Keychain en iPhone, Keystore en Android). Si al instalar una versión nueva el número
+  // sigue subiendo, la actualización conservó los datos.
+  useEffect(() => {
+    (async () => {
+      const antes = Number((await SecureStore.getItemAsync('colbily.aperturas')) ?? '0') || 0;
+      await SecureStore.setItemAsync('colbily.aperturas', String(antes + 1));
+      setAperturas(antes + 1);
+    })().catch(() => setAperturas(-1));
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -86,10 +99,11 @@ export default function Bienvenida() {
         <Fila k="Versión" v={`${Application.nativeApplicationVersion ?? '—'} (${Application.nativeBuildVersion ?? '—'})`} />
         <Fila k="Identificador" v={Application.applicationId ?? '—'} />
         <Fila k="Biometría" v={bio} />
+        <Fila k="Veces abierta" v={aperturas == null ? '…' : aperturas < 0 ? 'No se pudo guardar' : String(aperturas)} />
         {ios && <Fila k="Liquid Glass" v={hayLiquidGlass ? 'Sí' : 'No disponible'} />}
       </Tarjeta>
 
-      <Text style={s.pie}>Fase 1 · prueba del flujo de compilación</Text>
+      <Text style={s.pie}>Fase 1 · prueba de actualización (v0.1.1)</Text>
     </ScrollView>
   );
 }

@@ -57,9 +57,9 @@ jobs:
         run: |
           if [ "$PEDIDA" != "ambas" ] && [ "$PEDIDA" != "$APP_VARIANT" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; else echo "si=si" >> "$GITHUB_OUTPUT"; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.toca.outputs.si == 'si'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.toca.outputs.si == 'si'
         with:
           node-version: 24
@@ -113,7 +113,7 @@ jobs:
           ls -lh "../salida/$N"
           echo "nombre=$N" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.toca.outputs.si == 'si'
         with:
           name: ${{ steps.ipa.outputs.nombre }}
@@ -121,7 +121,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure() && steps.toca.outputs.si == 'si'
         with:
           name: xcodebuild-log-${{ matrix.variante }}
