@@ -28,8 +28,10 @@ export const BARRA_LISTO = 'colbily-listo';
  * - iPhone: lo hace el sistema (automaticallyAdjustKeyboardInsets) y el teclado numérico trae "Listo".
  * - Android: se deja espacio abajo del alto del teclado y se sube el campo hasta quedar a la vista.
  */
-export function Pagina({ children, onRefrescar, refrescando = false, estilo }: {
+export function Pagina({ children, onRefrescar, refrescando = false, estilo, conEncabezado }: {
   children: ReactNode; onRefrescar?: () => void; refrescando?: boolean; estilo?: StyleProp<ViewStyle>;
+  /** la pantalla tiene la barra de arriba nativa (detalle, editar): no se deja el espacio de la barra de estado */
+  conEncabezado?: boolean;
 }) {
   const t = useTema();
   const { sinCentavos } = useApp();
@@ -60,32 +62,47 @@ export function Pagina({ children, onRefrescar, refrescando = false, estilo }: {
     return () => { mostrar.remove(); ocultar.remove(); };
   }, [altoVentana]);
 
+  /* la barra "Listo" encima del teclado numérico del iPhone. OJO: el componente nativo de React Native
+     se queda pintado arriba de la pantalla (una franja gris de 44 pt) si se le pone color o tamaño:
+     por eso va dentro de una caja de tamaño cero que no se ve ni recibe toques, y el color va adentro.
+     La barra de verdad la pone iOS encima del teclado, fuera de esta caja. */
+  const barra = IOS ? (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', opacity: 0 }}>
+      <InputAccessoryView nativeID={BARRA_LISTO}>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: t.claro ? '#D1D3D9' : '#2C2C2E' }}>
+          <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
+            <Text style={{ color: t.claro ? '#007AFF' : t.a1, fontSize: 17, fontWeight: '600' }}>Listo</Text>
+          </Pressable>
+        </View>
+      </InputAccessoryView>
+    </View>
+  ) : null;
+  /* en iPhone, con la barra de arriba nativa, la lista tiene que ser lo primero de la pantalla:
+     así iOS la pone debajo de la barra (si va dentro de otra vista, el contenido queda tapado) */
+  const raiz = conEncabezado && IOS;
+  const lista = (
+    <ScrollView
+      ref={ref}
+      style={{ flex: 1, backgroundColor: raiz ? t.fondo : undefined }}
+      contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
+      onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
+      scrollEventThrottle={32}
+      contentContainerStyle={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: (IOS ? 24 : 32) + teclado, gap: 12 }, estilo]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={IOS ? 'interactive' : 'on-drag'}
+      refreshControl={onRefrescar ? <RefreshControl refreshing={refrescando} onRefresh={onRefrescar} tintColor={t.a1} colors={[t.a1]} progressBackgroundColor={t.tarjeta} /> : undefined}
+    >
+      {/* al tocar ",00" la página se vuelve a pintar entera: todos los montos cambian a la vez */}
+      <Fragment key={clave ? 'sin' : 'con'}>{children}</Fragment>
+      {raiz && barra}
+    </ScrollView>
+  );
+  if (raiz) return lista;
   return (
-    <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: ins.top }}>
-      <ScrollView
-        ref={ref}
-        style={{ flex: 1 }}
-        contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
-        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
-        scrollEventThrottle={32}
-        contentContainerStyle={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: (IOS ? 24 : 32) + teclado, gap: 12 }, estilo]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={IOS ? 'interactive' : 'on-drag'}
-        refreshControl={onRefrescar ? <RefreshControl refreshing={refrescando} onRefresh={onRefrescar} tintColor={t.a1} colors={[t.a1]} progressBackgroundColor={t.tarjeta} /> : undefined}
-      >
-        {/* al tocar ",00" la página se vuelve a pintar entera: todos los montos cambian a la vez */}
-        <Fragment key={clave ? 'sin' : 'con'}>{children}</Fragment>
-      </ScrollView>
-      {IOS && (
-        <InputAccessoryView nativeID={BARRA_LISTO} backgroundColor={t.claro ? '#D1D3D9' : '#2C2C2E'}>
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingVertical: 6 }}>
-            <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
-              <Text style={{ color: t.claro ? '#007AFF' : t.a1, fontSize: 17, fontWeight: '600' }}>Listo</Text>
-            </Pressable>
-          </View>
-        </InputAccessoryView>
-      )}
+    <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: conEncabezado ? 0 : ins.top }}>
+      {lista}
+      {barra}
     </View>
   );
 }

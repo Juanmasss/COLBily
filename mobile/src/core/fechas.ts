@@ -40,3 +40,20 @@ export function fechaCorta(f: string, hoy = hoyISO()) {
   const txt = `${DIAS_N[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES_N[d.getMonth()].slice(0, 3)}`;
   return d.getFullYear() === fechaD(hoy).getFullYear() ? txt : `${txt} ${d.getFullYear()}`;
 }
+/* los meses cortos y las fechas como las escribe el navegador en es-CO (toLocaleDateString, ICU reciente) */
+const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+/** "14 de dic de 2026" */
+export const fechaMedia = (f: string | Date) => { const d = typeof f === 'string' ? fechaD(f) : f; return `${d.getDate()} de ${MES_C[d.getMonth()]} de ${d.getFullYear()}`; };
+/** "lunes, 14 de diciembre de 2026" */
+export const fechaCompleta = (f: string) => { const d = fechaD(f); return `${DIAS_N[d.getDay()]}, ${d.getDate()} de ${MESES_N[d.getMonth()]} de ${d.getFullYear()}`; };
+/** "4 de dic" o "04 de dic de 2025" si es de otro año (la fecha de cada fila de movimientos, igual que la web) */
+export const fechaFila = (f: string, hoy = new Date()) => {
+  const d = fechaD(f);
+  return d.getFullYear() !== hoy.getFullYear() ? `${String(d.getDate()).padStart(2, '0')} de ${MES_C[d.getMonth()]} de ${d.getFullYear()}` : `${d.getDate()} de ${MES_C[d.getMonth()]}`;
+};
+/** "enero, febrero y marzo" (listaMeses de la web) */
+export function listaMeses(mks: string[], y = new Date().getFullYear()) {
+  const nom = (mk: string) => { const d = fechaD(mk); return MESES_N[d.getMonth()] + (d.getFullYear() !== y ? ' ' + d.getFullYear() : ''); };
+  const n = [...mks].sort().map(nom);
+  return n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];
+}

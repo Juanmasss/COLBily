@@ -114,13 +114,17 @@ export type BM = {
   W: Conteo; MW: Conteo; baseDest: Conteo;
 };
 export type Lado = 'entra' | 'sale' | 'mentra' | 'msale';
-export type Pedido = { modo: ModoB; dir: 1 | -1; monto: number; caja: string; exacto: boolean; destino: string | null; titulo: string; sub: string };
+export type Pedido = {
+  modo: ModoB; dir: 1 | -1; monto: number; caja: string; exacto: boolean; destino: string | null; titulo: string; sub: string;
+  /* al editar: la billetera como si el movimiento no estuviera (base, mbase y baseDest de la web) */
+  base?: Record<number, number> | null; mbase?: Record<number, number> | null; baseDest?: Record<number, number> | null;
+};
 
 export function crearBM(d: Datos, o: Pedido): BM {
   const bm: BM = {
     ...o, conMonedas: false, gm: !o.exacto && guardaMon(d, o.caja),
     entra: {}, sale: {}, mentra: {}, msale: {},
-    W: d.billeteras[o.caja] || {}, MW: d.monederos[o.caja] || {}, baseDest: (o.destino && d.billeteras[o.destino]) || {},
+    W: o.base || d.billeteras[o.caja] || {}, MW: o.mbase || d.monederos[o.caja] || {}, baseDest: o.baseDest || (o.destino && d.billeteras[o.destino]) || {},
   };
   return autoLlenar(bm);
 }

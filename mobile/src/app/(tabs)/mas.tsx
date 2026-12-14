@@ -1,7 +1,7 @@
 import { Linking, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp, useTema } from '@/estado/app';
-import { deudores } from '@/core/cuentas';
+import { deudores, plataAct, tarjAct } from '@/core/cuentas';
 import { money } from '@/core/pesos';
 import { Boton, Encabezado, Icono, Pagina, Tarjeta, Texto, hexA } from '@/ui/base';
 
@@ -13,13 +13,16 @@ export default function Mas() {
   return (
     <Pagina>
       <Encabezado titulo="Más" sub="Datos, cobros, préstamos, categorías, cuentas y cuadrar" />
-      <Item ico="paintpalette.fill" md="palette" color="#EC4899" titulo="Ajustes" sub={`Colores: ${t.nombre}`} onPress={() => router.push('/ajustes')} />
+      <Item ico="paintpalette.fill" md="palette" color="#EC4899" titulo="Ajustes" sub={`Colores: ${t.nombre} · monedas`} onPress={() => router.push('/ajustes')} />
+      <Item ico="creditcard.fill" md="credit_card" color="#22D3EE" titulo="Cuentas y tarjetas"
+        sub={d ? `${plataAct(d).length} cuenta${plataAct(d).length === 1 ? '' : 's'} · ${tarjAct(d).length} tarjeta${tarjAct(d).length === 1 ? '' : 's'}${d.cuentas.some((k) => k.borrada) ? ` · ${d.cuentas.filter((k) => k.borrada).length} en la papelera` : ''}` : 'Crear, renombrar y papelera'}
+        onPress={() => router.push('/cuentas')} />
+      <Item ico="scalemass.fill" md="balance" color="#A3E635" titulo="Cuadrar saldos" sub="Cuando lo que dice el banco o lo que tienes en la mano no da" onPress={() => router.push('/cuadrar')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>TODAVÍA EN LA WEB (VIENEN EN LOS PRÓXIMOS PASOS)</Texto>
       <Item ico="chart.pie.fill" md="pie_chart" color="#8B5CF6" titulo="Datos" sub="Gráficas del mes y en el tiempo" />
       <Item ico="dollarsign.circle.fill" md="payments" color="#34D399" titulo="Cobros" sub="Quién te paga cada mes" />
       <Item ico="person.2.fill" md="handshake" color="#F472B6" titulo="Préstamos" sub={tot > 0 ? `Te deben ${money(tot)} · ${deben.length} ${deben.length === 1 ? 'persona' : 'personas'}` : 'A quién le prestaste y quién te debe'} />
       <Item ico="tag.fill" md="sell" color="#FBBF24" titulo="Categorías" sub="Crear, editar y borrar" />
-      <Item ico="creditcard.fill" md="credit_card" color="#22D3EE" titulo="Cuentas y tarjetas" sub="Crear, renombrar y papelera" />
       <Boton tipo="tonal" texto="Abrir colbily.com" onPress={() => Linking.openURL('https://colbily.com')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>PRUEBAS DE LA FASE 1</Texto>
       <Item ico="hammer.fill" md="build" color="#60A5FA" titulo="Pruebas" sub="Vibración, Face ID, notificación, Excel y gráfica" onPress={() => router.push('/pruebas/bienvenida')} />

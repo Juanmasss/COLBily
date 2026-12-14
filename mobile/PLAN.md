@@ -25,8 +25,8 @@ Anotar completo: efectivo con billetes y monedas (hoja nativa con el motor de la
 1. Base: lógica compartida (fechas, cálculos, saldos) con pruebas contra index.html; conexión
    Supabase (+2 pasos); paletas.
 2. Cartera y Anotar.
-3. Movimientos (incluye divididos y pagos con varias carteras).
-4. Cuentas, bolsillos, tarjetas, billetes y monedas.
+3. Movimientos (incluye divididos y pagos con varias carteras). ✅ Este mes, buscador (los mismos filtros de la web), detalle (cuotas, billetes, carteras, cobro, préstamo), eliminar y editar (vuelve a preguntar los billetes con la billetera sin ese movimiento; si las partes fallan, todo vuelve a como estaba). Probado contra la web y una base local.
+4. Cuentas, bolsillos, tarjetas, billetes y monedas. ✅ Cuentas y tarjetas (crear con saldo, billetes, intereses, monedas y día de pago; ordenar; papelera), la billetera de cada cuenta (bolsillos, pasar plata, billetes), Cuadrar saldos y contar monedas en Ajustes. Probado contra una base local.
 5. Cobros, préstamos y abonos.
 6. Datos y gráficas, Excel, notificaciones locales.
 7. Tutoriales, ayuda, Business.

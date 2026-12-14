@@ -16,6 +16,14 @@ import { confirmar, crearBM, evaluar, tocar, type Pedido } from '../../src/core/
 import type { Datos } from '../../src/data/tipos';
 import { deudores } from '../../src/core/cuentas';
 import { hoyISO } from '../../src/core/fechas';
+import * as E from '../../src/core/editar';
+import { filaEditada } from '../../src/core/editar';
+import { paramsDe, filtroVacio } from '../../src/core/buscar';
+import { filasDetalle, avisoBorrar } from '../../src/core/detalle';
+import { partesDe, agrupar } from '../../src/core/movs';
+import * as A from '../../src/core/admin';
+import * as AD from '../../src/data/admin';
+import { buscarMovs, borrarMov, guardarEdicion, partesPago, traerMov } from '../../src/data/movimientos';
 
 const ANON = fs.readFileSync('/home/claude/stack/anon.key', 'utf8').trim();
 const SECRETO = fs.readFileSync('/home/claude/stack/totp.secret', 'utf8').trim();
@@ -226,6 +234,183 @@ test('pagado con varias carteras: un movimiento por cartera, el efectivo con sus
   d = await cargarDatos(sb);
   expect([s(ID.Bancolombia), s(ID.Nequi), s(ID['Alcancía'])]).toEqual([antes.b - 45000, antes.n - 5000, antes.a - 50000]);
   expect(d.billeteras[ID['Alcancía']] ?? {}).toEqual({});
+});
+
+/* ---------------- Movimientos: buscar, detalle, editar y borrar ---------------- */
+const editar = async (d: Datos, id: string, cambio: (e: E.Edicion) => Partial<E.Edicion>, contarB = true) => {
+  const x = (await traerMov(sb, id))!;
+  let e = E.vistaEdicion(d, E.abrirEdicion(d, x)).e;
+  e = E.vistaEdicion(d, { ...e, ...cambio(e) }).e;
+  const n = filaEditada(d, e);
+  expect(E.validarEdicion(d, e, n)).toBeNull();
+  let { n: fila, pedido } = E.billetesEdicion(d, x, n, d.anclas);
+  if (pedido) { expect(contarB).toBe(true); fila = { ...fila, ...contar(d, pedido) }; }
+  const viejas = partesDe(x).map((p) => ({ categoria: p.categoria, monto: Number(p.monto), nota: p.nota || null }));
+  const dp = (fila.tipo === 'gasto' || fila.tipo === 'ingreso') && e.dividir ? E.datosPartes(e.dividir) : null;
+  const nuevas = dp && dp.ok ? dp.partes : [];
+  await guardarEdicion(sb, x, fila, nuevas, viejas, E.firmaPartes(nuevas) !== E.firmaPartes(viejas) || (fila.tipo !== x.tipo && viejas.length > 0));
+  return { x, fila, pedido };
+};
+
+test('buscar: los mismos filtros de la web (texto, categoría con su parte, cuentas)', async () => {
+  const d = await cargarDatos(sb);
+  const r = await buscarMovs(sb, paramsDe({ ...filtroVacio(), texto: 'MERCADO' }), 5, 0);
+  expect(r.filas.map((x) => x.nota)).toContain('mercado');   // busca en la nota y en la categoría, sin tildes ni mayúsculas
+  const [, c2] = d.categorias.filter((c) => c.tipo === 'gasto').map((c) => c.nombre);
+  const rc = await buscarMovs(sb, paramsDe({ ...filtroVacio(), categoria: c2, texto: 'claro' }), null, 0);
+  expect(rc.filas.map((x) => Number(x.monto_cat))).toEqual([30000.25]);
+  const rg = await buscarMovs(sb, paramsDe({ ...filtroVacio(), texto: 'regalo' }), 5, 0);
+  expect(rg.total).toBe(1);                                   // un pago con 3 carteras cuenta como uno
+  expect(agrupar(rg.filas)).toHaveLength(1);
+});
+
+test('editar un gasto del banco: cambia monto y nota, y el saldo', async () => {
+  let d = await cargarDatos(sb);
+  const antes = d.cuentas.find((k) => k.id === ID.Bancolombia)!.saldo;
+  const { data } = await sb.from('movimientos').select('id').eq('nota', 'almuerzo').single();
+  const { fila, pedido } = await editar(d, data!.id, () => ({ monto: '25000', nota: 'almuerzo con Juanes' }));
+  expect(pedido).toBeNull();
+  igual((await traerMov(sb, data!.id)) as unknown as Record<string, unknown>, fila as unknown as Fila);
+  d = await cargarDatos(sb);
+  expect(d.cuentas.find((k) => k.id === ID.Bancolombia)!.saldo).toBe(antes + 5000.5);
+});
+
+test('editar en efectivo: pregunta los billetes otra vez con la billetera sin ese movimiento', async () => {
+  let d = await cargarDatos(sb);
+  const cI = d.categorias.find((c) => c.tipo === 'ingreso')!.nombre;
+  const a = armar(d, { ...base(), tipo: 'ingreso', selCta: ID.Efectivo, categoria: cI, monto: '100000', nota: 'venta' }, () => crypto.randomUUID());
+  if (!a.ok) throw new Error(a.err);
+  await guardarPlan(sb, [{ ...a.filas[0], ...contar(d, a.pedidos[0]!) }], null);
+  d = await cargarDatos(sb);
+  expect(d.billeteras[ID.Efectivo]).toEqual({ 100000: 1 });
+  const id = (await ultimos(1))[0].id;
+  const r = await editar(d, id, () => ({ monto: '120000' }));
+  expect(r.pedido).toMatchObject({ modo: 'ingreso', dir: 1, monto: 120000, base: { 100000: 0 }, sub: 'venta · editado' });
+  d = await cargarDatos(sb);
+  expect(d.billeteras[ID.Efectivo]).toEqual({ 100000: 1, 20000: 1 });
+  expect(d.cuentas.find((k) => k.id === ID.Efectivo)!.saldo).toBe(120000);
+  /* a otra cuenta: los billetes se borran y el efectivo vuelve a como estaba */
+  const r2 = await editar(d, id, () => ({ cta: ID.Nequi }));
+  expect(r2.fila).toMatchObject({ cuenta: ID.Nequi, billetes: null, monedas: 0, monedas_det: null });
+  d = await cargarDatos(sb);
+  expect(d.billeteras[ID.Efectivo] ?? {}).toEqual({});
+});
+
+test('editar las partes; si la base no las acepta, todo vuelve a como estaba', async () => {
+  let d = await cargarDatos(sb);
+  const { data } = await sb.from('movimiento_partes').select('movimiento_id').eq('nota', 'Claro').single();
+  const id = data!.movimiento_id as string;
+  const [c1, c2, c3] = d.categorias.filter((c) => c.tipo === 'gasto').map((c) => c.nombre);
+  await editar(d, id, (e) => ({ dividir: [...e.dividir!, { k: 99, categoria: c3, monto: '7999.75', nota: 'extra' }] }));
+  let x = (await traerMov(sb, id))!;
+  expect(Number(x.monto)).toBe(50000);
+  expect(partesDe(x).map((p) => [p.categoria, Number(p.monto), p.nota])).toEqual([[c1, 12000, null], [c2, 30000.25, 'Claro'], [c3, 7999.75, 'extra']]);
+  /* una categoría de ingresos en un gasto (la pantalla no la deja escoger; aquí se fuerza): la base no la acepta y no se guarda nada */
+  d = await cargarDatos(sb);
+  const cI = d.categorias.find((c) => c.tipo === 'ingreso')!.nombre;
+  const x0 = (await traerMov(sb, id))!;
+  const viejas = partesDe(x0).map((p) => ({ categoria: p.categoria, monto: Number(p.monto), nota: p.nota || null }));
+  const nuevas = viejas.map((p, i) => (i === 0 ? { ...p, categoria: cI, monto: 13000 } : p));
+  const n = { ...filaEditada(d, E.vistaEdicion(d, E.abrirEdicion(d, x0)).e), nota: 'cambio', monto: 51000 };
+  await expect(guardarEdicion(sb, x0, n, nuevas, viejas, true)).rejects.toThrow(/^No se guardó: .*no es de gastos/);
+  x = (await traerMov(sb, id))!;
+  expect(Number(x.monto)).toBe(50000);
+  expect(x.nota).toBeNull();
+  expect(partesDe(x)).toHaveLength(3);
+});
+
+test('detalle: las filas de la web (cuotas, carteras, billetes) y borrar un pago entero', async () => {
+  const d = await cargarDatos(sb);
+  const { data: tc } = await sb.from('movimientos').select('id').eq('cuenta', ID['Tarjeta de crédito']).eq('tipo', 'gasto').single();
+  const fx = filasDetalle(d, (await traerMov(sb, tc!.id))!, null, null);
+  expect(fx.find((f) => f.k === 'Cuotas')!.v).toMatch(/^12 de \$\d/);
+  expect(fx.find((f) => f.k === 'De dónde salió')!.v).toBe('Lo anotaste tú');
+  const { data: g } = await sb.from('movimientos').select('id,pago_grupo').eq('nota', 'regalo').limit(1);
+  const grupo = (await partesPago(sb, g![0].pago_grupo))!;
+  const x = grupo.find((r) => r.billetes)!;
+  const fg = filasDetalle(d, x, grupo, null);
+  expect(fg.find((f) => f.k === 'Pagado con 3 carteras')!.lineas!.map((l) => l.der)).toEqual(['$50.000', '$45.000', '$5.000']);
+  expect(fg.find((f) => f.k === 'Pagaste con')!.billetes).toEqual({ b: { 50000: 1 }, m: {} });
+  const ab = avisoBorrar(d, x, grupo, null);
+  expect(ab).toEqual({ grupo: true, aviso: '¿Borrar este pago? Se borran sus 3 partes (Alcancía, Bancolombia, Nequi) y cada cartera vuelve a como estaba.' });
+  await borrarMov(sb, x, true, false);
+  expect((await sb.from('movimientos').select('id').eq('pago_grupo', g![0].pago_grupo)).data).toEqual([]);
+});
+
+/* ---------------- Cuentas, bolsillos y cuadrar ---------------- */
+test('cuentas: crear (con intereses, monedas y día de pago), ordenar, papelera y recuperar', async () => {
+  let d = await cargarDatos(sb);
+  await AD.contarMonedas(sb, true);
+  d = await cargarDatos(sb);
+  expect(d.contarMonedas).toBe(true);
+  const plan = <T,>(r: T) => { if (!(r as { ok: boolean }).ok) throw new Error((r as unknown as { err: string }).err); return r as Extract<T, { ok: true }>; };
+  const v = A.abrirCuenta(d, null, 'virtual');
+  const idV = await AD.guardarCuenta(sb, plan(A.planCuenta(d, { ...v, nombre: 'Davibank', saldo: '250000.5', int: { ...v.int, on: true, tasa: '9,5', per: 'anio', liq: 'mensual' } })), null);
+  const e = A.abrirCuenta(d, null, 'efectivo');
+  const idE = await AD.guardarCuenta(sb, plan(A.planCuenta(d, { ...e, nombre: 'Caja menor', bill: { 20000: 2 }, mon: { on: true, cnt: { 500: 3 } } })), null);
+  const t = A.abrirCuenta(d, null, 'tarjeta');
+  const idT = await AD.guardarCuenta(sb, plan(A.planCuenta(d, { ...t, nombre: 'Nu', corte: '7', pago: 31 })), null);
+  d = await cargarDatos(sb);
+  const c = (id: string) => d.cuentas.find((k) => k.id === id)!;
+  expect([c(idV).saldo, c(idV).interes_tasa, c(idV).interes_periodo, c(idV).interes_liquida]).toEqual([250000.5, 9.5, 'anio', 'mensual']);
+  expect([c(idE).saldo, d.billeteras[idE], d.monederos[idE], c(idE).guarda_monedas]).toEqual([41500, { 20000: 2 }, { 500: 3 }, true]);
+  expect([c(idT).tipo, c(idT).dia_corte, c(idT).dia_pago]).toEqual(['tarjeta', 7, 31]);
+  /* renombrar: no toca los movimientos (guardan el id) */
+  await AD.guardarCuenta(sb, plan(A.planCuenta(d, { ...A.abrirCuenta(d, idV), nombre: 'Davivienda' })), idV);
+  /* ordenar */
+  const ids = d.cuentas.filter((k) => !k.borrada && k.tipo !== 'tarjeta').map((k) => k.id).reverse();
+  await AD.ordenarCuentas(sb, ids);
+  d = await cargarDatos(sb);
+  expect(d.cuentas.filter((k) => !k.borrada && k.tipo !== 'tarjeta').map((k) => k.id)).toEqual(ids);
+  expect(c(idV).nombre).toBe('Davivienda');
+  /* papelera y vuelta */
+  await AD.borrarCuenta(sb, idE);
+  d = await cargarDatos(sb);
+  expect(c(idE).borrada).toBe(true);
+  await AD.restaurarCuenta(sb, idE);
+  d = await cargarDatos(sb);
+  expect(c(idE).borrada).toBe(false);
+  ID.Davivienda = idV; ID['Caja menor'] = idE;
+});
+
+test('bolsillos: crear con plata, pasar entre ellos, papelera y recuperar', async () => {
+  let d = await cargarDatos(sb);
+  const c = ID.Davivienda;
+  const ok = <T,>(r: T) => r as Extract<T, { ok: true }>;
+  await AD.guardarBolsillo(sb, ok(A.planBolsillo(d, { id: null, cuenta: c, nombre: 'Viaje', icono: '✈️', monto: '100000' })));
+  await AD.guardarBolsillo(sb, ok(A.planBolsillo(d, { id: null, cuenta: c, nombre: 'Casa', icono: '🏠', monto: '' })));
+  d = await cargarDatos(sb);
+  const [viaje, casa] = ['Viaje', 'Casa'].map((n) => d.bolsillos.find((b) => b.nombre === n && b.cuenta === c)!);
+  expect([viaje.saldo, casa.saldo, A.billetera(d, c).sinDividir]).toEqual([100000, 0, 150000.5]);
+  await AD.pasarPlata(sb, ok(A.planPasar(d, { c, desde: viaje.id, hacia: casa.id, monto: '40000' })));
+  d = await cargarDatos(sb);
+  expect(A.billetera(d, c).bolsillos.map((b) => [b.nombre, b.saldo])).toEqual([['Viaje', 60000], ['Casa', 40000]]);
+  expect(A.planPasar(d, { c, desde: casa.id, hacia: viaje.id, monto: '40001' })).toEqual({ ok: false, err: 'No alcanza: 🏠 Casa tiene $40.000' });
+  await AD.borrarBolsillo(sb, casa.id);
+  d = await cargarDatos(sb);
+  expect(A.billetera(d, c).sinDividir).toBe(190000.5);                     // la plata vuelve a sin dividir
+  expect(d.cuentas.find((k) => k.id === c)!.saldo).toBe(250000.5);           // el saldo no cambia
+  await AD.restaurarBolsillo(sb, casa.id);
+  d = await cargarDatos(sb);
+  expect(A.billetera(d, c).bolsillos.map((b) => b.nombre)).toEqual(['Viaje', 'Casa']);
+});
+
+test('cuadrar: queda mostrando exactamente lo que hay de verdad', async () => {
+  let d = await cargarDatos(sb);
+  const ini = A.cuadrarInicial(d);
+  const ajb = { ...ini.ajb, [ID['Caja menor']]: { 50000: 1, 10000: 3 } };
+  const ajm = { ...ini.ajm, [ID['Caja menor']]: { 1000: 1, 200: 2 } };
+  const saldos = { ...ini.saldos, [ID.Bancolombia]: '777777.77', [ID.Nequi]: '' };
+  const nequiAntes = d.cuentas.find((k) => k.id === ID.Nequi)!.saldo;
+  await AD.cuadrar(sb, A.planCuadrar(d, ajb, ajm, saldos));
+  d = await cargarDatos(sb);
+  const s = (id: string) => d.cuentas.find((k) => k.id === id)!.saldo;
+  expect(s(ID.Bancolombia)).toBe(777777.77);
+  expect(s(ID.Nequi)).toBe(nequiAntes);                                       // vacío = no se tocó
+  expect(s(ID['Caja menor'])).toBe(81400);                                    // billetes + monedas contados
+  expect(d.billeteras[ID['Caja menor']]).toEqual({ 50000: 1, 10000: 3 });
+  expect(d.monederos[ID['Caja menor']]).toEqual({ 1000: 1, 200: 2 });
+  expect(A.billetera(d, ID['Caja menor']).aviso).toBeNull();
 });
 
 test('la paleta se guarda en la base (la web la lee de ahí)', async () => {

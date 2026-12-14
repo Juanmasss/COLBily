@@ -3,6 +3,7 @@ import { calcularCuotas, type Cuotas } from '@/core/cuotas';
 import { ctaNom, esCaja, esTC, plataAct } from '@/core/cuentas';
 import { money } from '@/core/pesos';
 import type { Pedido } from '@/core/billetes';
+import { textoError } from '@/core/movs';
 import type { Datos } from './tipos';
 
 /**
@@ -139,7 +140,7 @@ export async function guardarPlan(sb: SupabaseClient, filas: Fila[], partes: Par
     const r = await sb.rpc('guardar_partes', { p_movimiento: data.id, p_partes: partes });
     if (r.error) {
       await sb.from('movimientos').delete().eq('id', data.id);   // no queda nada a medias
-      throw new Error('No se guardó: ' + r.error.message);
+      throw new Error('No se guardó: ' + textoError(r.error));
     }
     return `Movimiento guardado, dividido en ${partes.length} categorías`;
   }

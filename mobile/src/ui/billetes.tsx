@@ -147,7 +147,7 @@ function Contador({ d, pedido, onListo, onCancelar }: { d: Datos; pedido: Pedido
 }
 
 /** una fila de billete o moneda con − n + (como filaB / filaM de la web) */
-function FilaConteo({ f, etq, onTocar }: { f: Fila; etq: string; onTocar: (k: 1 | -1) => void }) {
+export function FilaConteo({ f, etq, onTocar }: { f: Fila; etq: string; onTocar: (k: 1 | -1) => void }) {
   const t = useTema();
   const tope = f.max != null && f.n >= f.max;
   const foto = f.moneda ? `data:image/png;base64,${FOTO_MONEDA[f.d]}` : `data:image/jpeg;base64,${FOTO_BILLETE[f.d]}`;

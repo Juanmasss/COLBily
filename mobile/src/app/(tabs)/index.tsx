@@ -8,7 +8,7 @@ import { fcorte, fechaLarga, MESES_N, saludo } from '@/core/fechas';
 import { money } from '@/core/pesos';
 import { entraPlata, nombreMov, type Mov } from '@/core/movs';
 import type { Cuenta, Datos } from '@/data/tipos';
-import { Icono, Mensaje, Pagina, Tarjeta, Texto, hexA } from '@/ui/base';
+import { Boton, Icono, Mensaje, Pagina, Tarjeta, Texto, hexA } from '@/ui/base';
 
 /**
  * Cartera: lo mismo que la web. Arriba, grande, el total (la suma de las cuentas; la tarjeta no,
@@ -102,6 +102,7 @@ function Contenido({ d }: { d: Datos }) {
       </View>
 
       {tcs.map((k) => <TarjetaCredito key={k.id} k={k} />)}
+      <Boton tipo="texto" texto="＋ Cuentas y tarjetas ›" estilo={{ alignSelf: 'flex-end', minHeight: 36, paddingHorizontal: 4 }} onPress={() => router.push('/cuentas')} />
 
       <Tarjeta onPress={() => router.navigate('/movimientos')}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -152,11 +153,11 @@ function CuentaCard({ k, d, ancho }: { k: Cuenta; d: Datos; ancho: boolean }) {
   const nb = d.bolsillos.filter((b) => b.cuenta === k.id && !b.borrada).length;
   return (
     <View style={{ width: ancho ? '100%' : '47.5%', flexGrow: 1 }}>
-      <Tarjeta estilo={{ minHeight: 96 }}>
+      <Tarjeta estilo={{ minHeight: 96 }} onPress={() => router.push({ pathname: '/billetera/[id]', params: { id: k.id } })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k.color || t.a1 }} />
           <Texto tono="suave2" tam={13} peso="600" lineas={1} estilo={{ flex: 1 }}>{k.nombre}</Texto>
-          {nb ? <Texto tono="tenue" tam={12}>{nb} 👛</Texto> : null}
+          <Texto tono="tenue" tam={12}>{nb ? `${nb} 👛` : 'ver ›'}</Texto>
         </View>
         <Text adjustsFontSizeToFit numberOfLines={1} minimumFontScale={0.5}
           style={{ color: k.saldo < 0 ? t.baja : t.texto, fontSize: 24, fontWeight: '800', marginTop: 10, fontVariant: ['tabular-nums'] }}>

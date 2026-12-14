@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -6,6 +7,8 @@ import * as SystemUI from 'expo-system-ui';
 import { AppProvider, useApp } from '@/estado/app';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+/* lo que se edita se abre como hoja en iPhone; en Android, como pantalla */
+const hoja = Platform.OS === 'ios' ? 'modal' : 'card';
 
 /**
  * La raíz: sin sesión con los 2 pasos solo existe la pantalla de entrar (igual que la web).
@@ -35,6 +38,14 @@ function Raiz() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="ajustes" options={{ headerShown: true, title: 'Ajustes', headerLargeTitle: true, headerTransparent: false }} />
           <Stack.Screen name="pruebas" options={{ headerShown: false }} />
+          <Stack.Screen name="movimiento/[id]" options={{ headerShown: true, title: 'Movimiento' }} />
+          <Stack.Screen name="editar/[id]" options={{ headerShown: true, title: 'Editar movimiento', presentation: hoja }} />
+          <Stack.Screen name="cuentas" options={{ headerShown: true, title: 'Cuentas y tarjetas' }} />
+          <Stack.Screen name="cuenta/[id]" options={{ headerShown: true, title: 'Cuenta', presentation: hoja }} />
+          <Stack.Screen name="billetera/[id]" options={{ headerShown: true, title: 'Billetera' }} />
+          <Stack.Screen name="bolsillo/[id]" options={{ headerShown: true, title: 'Bolsillo', presentation: hoja }} />
+          <Stack.Screen name="pasar" options={{ headerShown: true, title: 'Pasar plata', presentation: hoja }} />
+          <Stack.Screen name="cuadrar" options={{ headerShown: true, title: 'Cuadrar saldos' }} />
         </Stack.Protected>
         <Stack.Protected guard={!adentro}>
           <Stack.Screen name="entrar" />

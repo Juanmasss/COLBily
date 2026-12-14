@@ -1,20 +1,21 @@
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
-import { useApp, useTema } from '@/estado/app';
+import { useApp } from '@/estado/app';
 import type { Pedido } from '@/core/billetes';
 import { bolsDe, catsAct, ctaNom, cuenta, dispBol, esCaja, plataAct, tarjAct } from '@/core/cuentas';
-import { calcularCuotas, pct, tasaEA, type Cuotas } from '@/core/cuotas';
+import type { Cuotas } from '@/core/cuotas';
 import { hoyISO } from '@/core/fechas';
 import { money } from '@/core/pesos';
 import { armar, guardarPlan, restoVarias, sumaPartes, variasAplica, type Formulario, type Otra, type Parte, type TipoMov } from '@/data/anotar';
 import type { Datos } from '@/data/tipos';
-import { BARRA_LISTO, Boton, Encabezado, Etiqueta, Ficha, Fichas, IOS, Mensaje, Pagina, Tarjeta, Texto, hexA } from '@/ui/base';
+import { Boton, Encabezado, Etiqueta, Ficha, Fichas, IOS, Mensaje, Pagina, Tarjeta, Texto } from '@/ui/base';
 import { HojaBilletes, type ResultadoB } from '@/ui/billetes';
 import { CampoFecha } from '@/ui/fecha';
 import { CampoPesos } from '@/ui/pesos';
+import { Cabeza, CuotasCampo, Division, Quitar, campo } from '@/ui/form';
 
 /**
  * Anotar: un gasto, un ingreso, un pago de tarjeta o un traslado. Guarda EXACTAMENTE lo que guarda la web,
@@ -136,7 +137,6 @@ function Formul({ d }: { d: Datos }) {
     const s = sumaPartes(dividir ?? []);
     pon({ dividir: null, categoria: mayor?.categoria || categoria, monto: s ? String(s) : '' });
   };
-  const ponParte = (i: number, x: Partial<Parte>) => pon({ dividir: (dividir ?? []).map((p, j) => (j === i ? { ...p, ...x } : p)) });
   /* varias carteras */
   const ponOtra = (i: number, x: Partial<Otra>) => pon({ varias: (varias ?? []).map((o, j) => (j === i ? { ...o, ...x } : o)) });
   const resto = restoVarias(Math.round(montoTotal * 100) / 100, varias ?? []);
@@ -274,29 +274,8 @@ function Formul({ d }: { d: Datos }) {
               {!varias && <Boton tipo="texto" texto="➗ Dividir en varias categorías" estilo={{ alignSelf: 'flex-start', paddingHorizontal: 0, marginTop: 4 }} onPress={activarDivision} />}
             </>
           ) : (
-            <View style={{ gap: 10 }}>
-              <Cabeza titulo={`Dividido en ${dividir.length} partes`} boton="Quitar división" onPress={quitarDivision} />
-              {dividir.map((p, i) => (
-                <View key={(p as ParteUI).k} style={{ gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.linea, paddingTop: i ? 10 : 0 }}>
-                  <Texto tono="suave2" tam={12} peso="700">PARTE {i + 1}</Texto>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                    {cats.map((c) => <Ficha key={c.id} texto={`${c.icono} ${c.nombre}`} on={c.nombre === p.categoria} onPress={() => ponParte(i, { categoria: c.nombre })} />)}
-                  </ScrollView>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <CampoPesos centavos valor={p.monto} onCambio={(monto) => ponParte(i, { monto })} placeholder="Monto" estilo={campo(t)} />
-                    <Quitar desactivado={dividir.length <= 2} onPress={() => pon({ dividir: dividir.filter((_, j) => j !== i) as ParteUI[] })} />
-                  </View>
-                  <TextInput value={p.nota} onChangeText={(nota) => ponParte(i, { nota })} maxLength={60} placeholder="¿Qué fue? (opcional, ej. Claro)"
-                    placeholderTextColor={t.tenue} selectionColor={t.a1} cursorColor={t.a1} returnKeyType="done" style={campo(t)} />
-                </View>
-              ))}
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {dividir.length < 20 && <Boton tipo="texto" texto="＋ Agregar parte" estilo={{ paddingHorizontal: 0 }}
-                  onPress={() => pon({ dividir: [...(dividir as ParteUI[]), { k: ++llave, categoria: '', monto: '', nota: '' }] })} />}
-                <View style={{ flex: 1 }} />
-                <Texto tono="suave">Total: <Text style={{ fontWeight: '700', color: t.texto }}>{money(montoTotal)}</Text></Texto>
-              </View>
-            </View>
+            <Division partes={dividir as ParteUI[]} cats={cats} onCambio={(l) => pon({ dividir: l })} onQuitar={quitarDivision}
+              nueva={() => ({ k: ++llave, categoria: '', monto: '', nota: '' })} />
           )}
         </Tarjeta>
       )}
@@ -318,70 +297,3 @@ function Formul({ d }: { d: Datos }) {
   );
 }
 
-const campo = (t: ReturnType<typeof useTema>) => ({
-  backgroundColor: t.relleno2, color: t.texto, fontSize: 16, borderRadius: IOS ? 12 : 10, paddingHorizontal: 12, paddingVertical: 10, flex: 1,
-  borderWidth: IOS ? 0 : 1, borderColor: t.borde,
-}) as const;
-
-function Cabeza({ titulo, boton, onPress }: { titulo: string; boton: string; onPress: () => void }) {
-  const t = useTema();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Text style={{ flex: 1, color: t.texto, fontSize: 16, fontWeight: '700' }}>{titulo}</Text>
-      <Pressable onPress={() => { Haptics.selectionAsync(); onPress(); }} hitSlop={8}>
-        <Text style={{ color: t.acentoTexto, fontSize: 14, fontWeight: '600' }}>{boton}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function Quitar({ onPress, desactivado }: { onPress: () => void; desactivado?: boolean }) {
-  const t = useTema();
-  return (
-    <Pressable onPress={() => { Haptics.selectionAsync(); onPress(); }} disabled={desactivado} hitSlop={6}
-      android_ripple={{ color: hexA(t.baja, 0.2), borderless: true }}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: t.relleno2, opacity: desactivado ? 0.3 : 1 }}>
-      <Text style={{ color: t.baja, fontSize: 16, fontWeight: '700' }}>✕</Text>
-    </Pressable>
-  );
-}
-
-/** Compra a cuotas con la tarjeta (igual que en la web: tasa o valor de la cuota, la otra se calcula). */
-function CuotasCampo({ monto, c, onCambio }: { monto: number; c: Cuotas; onCambio: (c: Cuotas) => void }) {
-  const t = useApp().tema;
-  const r = calcularCuotas(monto, c);
-  const OP = [1, 2, 3, 6, 12, 24, 36];
-  const campo = { backgroundColor: t.relleno2, color: t.texto, fontSize: 16, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, flex: 1 } as const;
-  return (
-    <>
-      <Etiqueta>¿A cuántas cuotas?</Etiqueta>
-      <Fichas>{OP.map((n) => <Ficha key={n} texto={String(n)} on={c.n === n} onPress={() => onCambio({ ...c, n })} />)}</Fichas>
-      {c.n <= 1 ? <Texto tono="suave" tam={13}>A 1 cuota no hay intereses.</Texto> : (
-        <>
-          <Texto tono="suave" tam={13}>Escribe una de las dos; la otra se calcula sola.</Texto>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-            <View style={{ flex: 1 }}>
-              <Texto tono="suave2" tam={12}>Tasa mensual %</Texto>
-              <TextInput style={campo} keyboardType="decimal-pad" placeholder="ej. 1,9" placeholderTextColor={t.tenue} inputAccessoryViewID={BARRA_LISTO}
-                value={c.fuente === 'valor' ? (r.tasa != null ? pct(r.tasa, 4) : '') : c.tasa}
-                onChangeText={(v) => onCambio({ ...c, fuente: 'tasa', tasa: v.replace('.', ',') })} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Texto tono="suave2" tam={12}>Valor de cada cuota</Texto>
-              <CampoPesos centavos valor={c.fuente === 'tasa' ? (r.cuota != null ? String(Math.round(r.cuota)) : '') : c.valor}
-                onCambio={(v) => onCambio({ ...c, fuente: 'valor', valor: v })} estilo={campo} placeholder="ej. 88.000" />
-            </View>
-          </View>
-          {r.ok && r.cuota != null && r.tasa != null ? (
-            <View style={{ backgroundColor: t.relleno, borderRadius: 12, padding: 12, marginTop: 8, gap: 4 }}>
-              <Texto tam={14}>Cada mes: <Text style={{ fontWeight: '700' }}>{money(r.cuota)}</Text> × {r.n}</Texto>
-              <Texto tam={14} tono={r.tasa ? 'baja' : 'texto'}>Intereses: {r.tasa ? money(Math.max(r.cuota * r.n - monto, 0)) : 'sin intereses'}</Texto>
-              <Texto tam={14}>Pagas en total: <Text style={{ fontWeight: '700' }}>{money(r.cuota * r.n)}</Text></Texto>
-              <Texto tam={13} tono="suave">Tasa: {pct(r.tasa)}% mensual · ≈ {pct(tasaEA(r.tasa), 1)}% al año</Texto>
-            </View>
-          ) : !r.ok ? <Texto tono="suave" tam={13}>{r.err}</Texto> : null}
-        </>
-      )}
-    </>
-  );
-}

@@ -39,3 +39,33 @@ export function CampoFecha({ valor, onCambio }: { valor: string; onCambio: (f: s
     </View>
   );
 }
+
+/** Una fecha que puede quedar vacía (el "Desde" y "Hasta" del buscador): vacía no filtra */
+export function FechaOpcional({ valor, onCambio, vacio }: { valor: string; onCambio: (f: string) => void; vacio: string }) {
+  const t = useTema();
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {IOS && valor ? (
+        <DateTimePicker value={fechaD(valor)} mode="date" display="compact" accentColor={t.a1} themeVariant={t.claro ? 'light' : 'dark'}
+          onValueChange={(_e, d) => onCambio(iso(d))} />
+      ) : (
+        <Pressable onPress={() => (IOS ? onCambio(hoyISO()) : setAbierto(true))} android_ripple={{ color: t.a1Suave }}
+          style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: IOS ? 18 : 10, borderWidth: IOS ? 0 : 1, overflow: 'hidden',
+            borderColor: valor ? t.a1 : t.borde, backgroundColor: valor ? t.a1Suave : t.relleno2 }}>
+          <Text style={{ color: valor ? t.acentoTexto : t.suave, fontSize: 15 }}>📅 {valor ? fechaCorta(valor) : vacio}</Text>
+        </Pressable>
+      )}
+      {!!valor && (
+        <Pressable onPress={() => onCambio('')} hitSlop={8}>
+          <Text style={{ color: t.suave, fontSize: 14 }}>✕ Quitar</Text>
+        </Pressable>
+      )}
+      {!IOS && abierto && (
+        <DateTimePicker value={valor ? fechaD(valor) : new Date()} mode="date" accentColor={t.a1} themeVariant={t.claro ? 'light' : 'dark'}
+          positiveButton={{ label: 'Listo' }} negativeButton={{ label: 'Cancelar' }}
+          onChange={(e, d) => { setAbierto(false); if (e.type === 'set' && d) onCambio(iso(d)); }} />
+      )}
+    </View>
+  );
+}

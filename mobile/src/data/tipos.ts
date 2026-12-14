@@ -5,14 +5,15 @@ export type Cuenta = {
   saldo: number; saldo_inicial: number; corte_anterior: number; corte_actual: number; total_pagar: number; cuotas_futuras: number;
   corte_desde: string | null; corte_hasta: string | null;
   guarda_monedas: boolean; interes_tasa: number | null; dia_pago: number | null;
+  interes_periodo?: string | null; interes_liquida?: string | null; interes_desde?: string | null;
 };
 export type Categoria = { id: string; nombre: string; tipo: 'gasto' | 'ingreso'; icono: string; orden: number | null; borrada_en: string | null };
-export type Bolsillo = { id: string; cuenta: string; nombre: string; icono: string; orden: number; borrada: boolean; saldo: number };
+export type Bolsillo = { id: string; cuenta: string; nombre: string; icono: string; orden: number; borrada: boolean; saldo: number; usos?: number };
 export type Prestamo = {
   id: string; persona: string; monto: number; fecha: string; cuotas: number | null; cuota_valor: number | null;
-  tasa_mensual: number | null; perdonado: number;
+  tasa_mensual: number | null; perdonado: number; movimiento_id?: string | null;
 };
-export type PrestamoPago = { prestamo_id: string; monto: number; cuotas: number | null };
+export type PrestamoPago = { prestamo_id: string; monto: number; cuotas: number | null; movimiento_id?: string | null };
 export type Apariencia = { tema: string; app_nombre: string; usuario_nombre: string; logo: string | null; logo_v: string | null; edicion: 'personal' | 'business' };
 export type Recordatorio = { id: string; titulo: string; ultimo: string };
 export type MovMes = { total: number; ultimo: { nota: string | null; tipo: string; monto: number; categoria: string | null; cuenta: string; cuenta_origen: string | null } | null };
@@ -30,5 +31,7 @@ export type Datos = {
   recordatorios: Recordatorio[];
   mes: MovMes | null;
   version: number | null;
+  /** cuenta → cuándo se contaron sus billetes (ms); lo de antes ya no cuenta en la billetera */
+  anclas: Record<string, number>;
   cargadoEn: number;
 };
