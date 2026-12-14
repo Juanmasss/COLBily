@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
      scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
-<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-z67KsBMCtGqNVC4v/Lfdgg4Xt4NUBq2Gqcj1D0QthhM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-k6+ByRm953XjdEcgW7tRj7KwSy51aQYvT8r427cUQB8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
@@ -921,6 +921,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
 .efec .fl{flex:1;min-width:0;}
 .efec .val{font-size:26px;}
 .efec .det{font-family:var(--f-m);font-size:10.5px;color:var(--muted);margin:5px 0 0;line-height:1.5;}
+.cent{margin-left:auto;min-width:44px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;
+  font-family:var(--f-n);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums;
+  background:var(--a1-soft);color:var(--acc-text);border:1px solid var(--a1-line);}
+.cent.off{background:transparent;color:var(--muted);border-color:var(--line-s);text-decoration:line-through;}
+.cent:focus-visible{outline:2px solid var(--a1);outline-offset:2px;}
 @keyframes pie-entra{from{opacity:0;transform:translate(-50%,40%);}}
 @keyframes pie-sube{40%{transform:translateY(-4px) scale(1.14);}}
 @keyframes pie-brillo{0%{transform:scale(.82);filter:drop-shadow(0 0 0 transparent);}45%{transform:scale(1.16);filter:drop-shadow(0 0 7px currentColor);}100%{filter:drop-shadow(0 0 2px currentColor);}}
@@ -3062,8 +3067,11 @@ const sb=CONX?supabase.createClient(CONX.url,CONX.key,{auth:{storage:ALMACEN,sto
   persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 /* pesos colombianos: $1.019.916,64 (los centavos solo si los hay) */
 const money=n=>{ n=Number(n)||0; const a=Math.abs(n), c=Math.abs(a-Math.round(a))>=0.005;
-  return (n<0&&a>=0.005?'-$':'$')+(c?a.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})
-                                     :Math.round(a).toLocaleString('es-CO')); };
+  return (n<0&&a>=0.005?'-$':'$')+(c&&!SIN_CENT?a.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})
+                                     :(c?Math.floor(a):Math.round(a)).toLocaleString('es-CO')); };
+/* el botón ",00" del Total: oculta los centavos al MOSTRAR los montos (nada se redondea ni se guarda distinto).
+   Se recuerda en este navegador. */
+let SIN_CENT=(()=>{ try{ return localStorage.getItem('finanzas.sincent')==='1'; }catch(e){ return false; } })();
 /* $1,2M / $850k para los ejes y lugares apretados */
 /* ---------- montos en pesos: el punto de miles se pone solo ----------
    <input class="pesos">: al escribir 3000 se ve 3.000 (el punto aparece al pasar de 3 cifras).
@@ -3721,11 +3729,18 @@ function pintarEfectivo(pl,total,ntc){
   const det=`${pl.length===1?'1 cuenta':`${pl.length} cuentas`}${ntc?' · sin lo que debes en la tarjeta':''}${mon?` · ${money(mon)} en monedas`:''}`;
   el.innerHTML=`<div class="card total efec" style="--accent:var(--c2);cursor:default">
     <span class="nico" style="--c:52,211,153">💰</span>
-    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>Total</span>
+    <span class="fl"><span class="lab" style="display:flex"><i class="dot"></i>Total
+      <button type="button" class="cent${SIN_CENT?' off':''}" data-cent aria-pressed="${!SIN_CENT}"
+        aria-label="${SIN_CENT?'Mostrar':'Ocultar'} los centavos" title="${SIN_CENT?'Mostrar':'Ocultar'} los centavos">,00</button></span>
       <span class="val" id="v-total" style="display:block">${money(total)}</span>
       <span class="det" style="display:block">${det}</span></span></div>`;
 }
 document.getElementById('efec').addEventListener('click',e=>{
+  if(e.target.closest('[data-cent]')){
+    SIN_CENT=!SIN_CENT;
+    try{ localStorage.setItem('finanzas.sincent',SIN_CENT?'1':'0'); }catch(err){}
+    return cargar();                                 // se vuelve a pintar todo con o sin centavos
+  }
   const b=e.target.closest('[data-caja]'); if(b) return abrirBilletera(b.dataset.caja);
 });
 document.getElementById('saldos').addEventListener('click',e=>{
