@@ -103,7 +103,7 @@ export default function Bienvenida() {
         {ios && <Fila k="Liquid Glass" v={hayLiquidGlass ? 'Sí' : 'No disponible'} />}
       </Tarjeta>
 
-      <Text style={s.pie}>Fase 1 · prueba de actualización (v0.1.1)</Text>
+      <Text style={s.pie}>Fase 1 · actualización comprobada (v0.1.2)</Text>
     </ScrollView>
   );
 }

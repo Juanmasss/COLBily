@@ -14,9 +14,9 @@ import type { ExpoConfig } from 'expo/config';
 const DEV = process.env.APP_VARIANT === 'development';
 
 // La versión que ve la gente. Súbela en cada release (también en GitHub Releases).
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 // Número interno de compilación: Android exige que suba en cada actualización.
-const BUILD = 2;
+const BUILD = 3;
 
 const config: ExpoConfig = {
   name: DEV ? 'COLBily Dev' : 'COLBily',
