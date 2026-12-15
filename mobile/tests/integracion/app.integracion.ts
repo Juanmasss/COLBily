@@ -22,6 +22,10 @@ import { paramsDe, filtroVacio } from '../../src/core/buscar';
 import { filasDetalle, avisoBorrar } from '../../src/core/detalle';
 import { partesDe, agrupar } from '../../src/core/movs';
 import * as A from '../../src/core/admin';
+import * as K from '../../src/core/cobros';
+import * as KD from '../../src/data/cobros';
+import * as P from '../../src/core/prestamos';
+import * as PD from '../../src/data/prestamos';
 import * as AD from '../../src/data/admin';
 import { buscarMovs, borrarMov, guardarEdicion, partesPago, traerMov } from '../../src/data/movimientos';
 
@@ -427,4 +431,125 @@ test('te deben: lo mismo que la web', async () => {
     { nombre: 'Sophia Artes', saldo: 825000, n: 1 },
     { nombre: 'Hannah', saldo: 40000, n: 2 },
   ]);
+});
+
+/* ---------------- Cobros ---------------- */
+test('cobros: lista, grupo, persona, marcar pagado (banco y efectivo), varios meses, quitar y papelera', async () => {
+  const lid = await KD.guardarLista(sb, { p_id: null, p_nombre: 'Suscripciones prueba', p_tipo: 'ingreso', p_categoria: null, p_icono: '📺' });
+  let C = await KD.cargarCobros(sb);
+  let d = await cargarDatos(sb);
+  const l = K.listaDe(C, lid)!;
+  expect(l).toMatchObject({ nombre: 'Suscripciones prueba', tipo: 'ingreso' });
+  const g = K.planGrupo({ id: null, lista: lid!, nombre: '', dia: 5, miembros: [] });
+  if (!g.ok) throw new Error(g.err);
+  expect(g.args.p_nombre).toBe('Día 5 del mes');
+  await KD.guardarGrupo(sb, g.args);
+  C = await KD.cargarCobros(sb);
+  const mk = K.mesKey(new Date());
+  const nueva = (nombre: string, monto: string) => {
+    const f = K.abrirPersona(d, C, null, K.listaDe(C, lid)!, mk);
+    return K.planPersona(d, C, { ...f, nombre, svc: [{ k: 1, servicio: 'Spotify', monto }] }, hoyISO());
+  };
+  for (const [n, m] of [['Monki', '8500'], ['Hermano', '9000']] as const) {
+    const pl = nueva(n, m); if (!pl.ok) throw new Error(pl.err);
+    await KD.guardarPersona(sb, null, pl.rpc, pl.cambios, pl.auto);
+  }
+  C = await KD.cargarCobros(sb);
+  const [monki, hermano] = ['Monki', 'Hermano'].map((n) => C.personas.find((p) => p.nombre === n && p.lista_id === lid)!);
+  expect(K.grupoDe(C, monki)?.nombre).toBe('Día 1 del mes');        // la lista nueva trae su grupo del día 1, y va de primero
+  expect(K.vistaCobros(d, C, K.listaDe(C, lid)!, mk).prog).toBe('0/2');
+  /* Monki paga al banco */
+  const f1 = K.abrirCobro(d, C, monki, [mk]);
+  const p1 = K.planCobro(d, C, monki, [mk], { ...f1, cuenta: ID.Bancolombia });
+  if (!p1.ok) throw new Error(p1.err);
+  const antes = d.cuentas.find((k) => k.id === ID.Bancolombia)!.saldo;
+  await KD.guardarCobro(sb, { ...p1.fila, billetes: null, monedas: 0, monedas_det: null }, p1.pagos);
+  /* Hermano paga 3 meses en efectivo, con billetes */
+  const meses = K.mesesMulti(C, hermano.id, mk, 3);
+  const p2 = K.planCobro(d, C, hermano, meses, { ...K.abrirCobro(d, C, hermano, meses), cuenta: ID.Efectivo });
+  if (!p2.ok) throw new Error(p2.err);
+  expect(p2.total).toBe(27000);
+  const din = contar(d, { modo: 'ingreso', dir: 1, monto: p2.total, caja: ID.Efectivo, exacto: false, destino: null, titulo: p2.titulo, sub: p2.sub });
+  await KD.guardarCobro(sb, { ...p2.fila, ...din }, p2.pagos);
+  C = await KD.cargarCobros(sb); d = await cargarDatos(sb);
+  expect(d.cuentas.find((k) => k.id === ID.Bancolombia)!.saldo).toBe(antes + 8500);
+  const v = K.vistaCobros(d, C, K.listaDe(C, lid)!, mk);
+  expect(v.prog).toBe('2/2');
+  expect(v.secciones.flatMap((s) => s.filas).find((f) => f.p.id === hermano.id)!.sub).toBe('Spotify · 3 meses juntos');
+  const { data: mv } = await sb.from('movimientos').select('*').eq('nota', String(p2.fila.nota)).single();
+  expect([Number(mv!.monto), mv!.categoria, mv!.billetes]).toEqual([27000, 'Otro ingreso', din.billetes ? JSON.parse(JSON.stringify(din.billetes)) : null]);
+  /* quitar el de varios meses: se van los 3 meses y el movimiento */
+  const { ex, aviso } = K.avisoQuitar(C, hermano, mk);
+  expect(aviso).toMatch(/^Este pago cubrió 3 meses/);
+  await KD.quitarCobro(sb, ex);
+  C = await KD.cargarCobros(sb);
+  expect(C.pagos.filter((x) => x.persona_id === hermano.id)).toEqual([]);
+  expect((await sb.from('movimientos').select('id').eq('id', mv!.id)).data).toEqual([]);
+  /* quitar a Monki de aquí en adelante: ya pagó este mes, así que se va el que sigue */
+  const b = K.bajaDe(C, monki);
+  expect(b.baja).toBe(K.mesSig(mk));
+  await KD.quitarPersona(sb, monki.id, b.baja);
+  /* papelera de la lista y vuelta */
+  await KD.borrarLista(sb, lid!);
+  C = await KD.cargarCobros(sb);
+  expect(K.listasAct(C).some((x) => x.id === lid)).toBe(false);
+  await KD.restaurarLista(sb, lid!);
+  C = await KD.cargarCobros(sb);
+  expect(K.listasAct(C).some((x) => x.id === lid)).toBe(true);
+  expect(C.pagos.filter((x) => x.persona_id === monki.id)).toHaveLength(1);   // sus pagos siguen
+});
+
+/* ---------------- Préstamos ---------------- */
+test('préstamos: prestar (banco, efectivo con billetes y deuda sin plata), abono, pago con regalo, quitar y borrar', async () => {
+  let d = await cargarDatos(sb);
+  const s = (id: string) => d.cuentas.find((k) => k.id === id)!.saldo;
+  const banco0 = s(ID.Bancolombia);
+  const hannah = () => P.deudoresD(d).find((x) => P.clavePer(x.nombre) === 'hannah') ?? { saldo: 0, n: 0 };
+  const h0 = hannah();
+  const v1 = P.validarPrestamo({ persona: 'Hannah', monto: '30000', fecha: hoyISO(), nota: 'almuerzo', de: ID.Bancolombia });
+  if (!v1.ok) throw new Error(v1.err);
+  await PD.guardarPrestamo(sb, d, { ...v1, cq: { cuotas: null, cuota_valor: null, tasa_mensual: null } });
+  d = await cargarDatos(sb);
+  const v2 = P.validarPrestamo({ persona: ' hannah ', monto: '20000', fecha: hoyISO(), nota: '', de: 'nada' });
+  if (!v2.ok) throw new Error(v2.err);
+  await PD.guardarPrestamo(sb, d, { ...v2, cq: { cuotas: null, cuota_valor: null, tasa_mensual: null } });
+  d = await cargarDatos(sb);
+  expect(s(ID.Bancolombia)).toBe(banco0 - 30000);
+  expect(hannah()).toMatchObject({ saldo: h0.saldo + 50000, n: h0.n + 2 });
+  expect(P.persAct(d).filter((x) => P.clavePer(x.nombre) === 'hannah')).toHaveLength(1);   // una sola persona, sin importar mayúsculas
+  const { data: mvP } = await sb.from('movimientos').select('*').eq('nota', 'Préstamo a Hannah · almuerzo').single();
+  expect([mvP!.tipo, mvP!.categoria, Number(mvP!.monto)]).toEqual(['gasto', 'Préstamos', 30000]);
+  const pr = d.prestamos!.find((p) => p.nota === 'almuerzo')!;
+  expect(pr.movimiento_id).toBe(mvP!.id);
+  /* abono en efectivo: con billetes, categoría Abonos */
+  let f = { ...P.abrirPago(d, pr, 'abono', hoyISO()), monto: '10000', a: ID.Efectivo };
+  let val = P.validarPago(d, pr, f); if (!val.ok) throw new Error(val.err);
+  const din = contar(d, { modo: 'ingreso', dir: 1, monto: val.monto, caja: ID.Efectivo, exacto: false, destino: null, titulo: val.titulo, sub: '' });
+  await PD.guardarPago(sb, d, pr, val, din);
+  d = await cargarDatos(sb);
+  const { data: mvA } = await sb.from('movimientos').select('*').eq('categoria', 'Abonos').single();
+  expect([mvA!.nota, Number(mvA!.monto), mvA!.billetes]).toEqual(['Abono de Hannah al préstamo: almuerzo · quedan $20.000', 10000, { 10000: 1 }]);
+  /* pagó todo, con menos, y le regalo lo que falta */
+  const pr2 = d.prestamos!.find((p) => p.id === pr.id)!;
+  f = { ...P.abrirPago(d, pr2, 'pago', hoyISO()), monto: '15000', a: ID.Nequi, falta: 'regalo' };
+  val = P.validarPago(d, pr2, f); if (!val.ok) throw new Error(val.err);
+  expect(val.perdon).toBe(5000);
+  await PD.guardarPago(sb, d, pr2, val);
+  d = await cargarDatos(sb);
+  const pr3 = d.prestamos!.find((p) => p.id === pr.id)!;
+  expect([P.pSaldoD(d, pr3), Number(pr3.perdonado)]).toEqual([0, 5000]);
+  expect((await sb.from('movimientos').select('categoria,nota').eq('nota', 'Hannah pagó el préstamo: almuerzo').single()).data).toEqual({ categoria: 'Préstamos que me pagan', nota: 'Hannah pagó el préstamo: almuerzo' });
+  expect(hannah()).toMatchObject({ saldo: h0.saldo + 20000, n: h0.n + 1 });
+  /* quitar un pago: vuelve a deber, el movimiento se queda */
+  const det = P.detallePrestamo(d, pr3);
+  expect(det.pagos.map((x) => x.texto.split(' · ').slice(1))).toEqual([['Efectivo', 'abono', 'quedaban $20.000'], ['Nequi', 'abono', 'quedaban $5.000']]);   // como la web: lo regalado no cuenta en «quedaban»
+  await PD.quitarPago(sb, det.pagos[0].id);
+  d = await cargarDatos(sb);
+  expect(P.pSaldoD(d, d.prestamos!.find((p) => p.id === pr.id)!)).toBe(10000);   // 30.000 − 15.000 − 5.000 regalado
+  expect((await sb.from('movimientos').select('id').eq('id', mvA!.id)).data).toHaveLength(1);
+  /* borrar el préstamo: sus movimientos se quedan */
+  await PD.borrarPrestamo(sb, pr.id);
+  d = await cargarDatos(sb);
+  expect(d.prestamos!.some((p) => p.id === pr.id)).toBe(false);
+  expect((await sb.from('movimientos').select('id').eq('id', mvP!.id)).data).toHaveLength(1);
 });

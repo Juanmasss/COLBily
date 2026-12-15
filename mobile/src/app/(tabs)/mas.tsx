@@ -17,11 +17,12 @@ export default function Mas() {
       <Item ico="creditcard.fill" md="credit_card" color="#22D3EE" titulo="Cuentas y tarjetas"
         sub={d ? `${plataAct(d).length} cuenta${plataAct(d).length === 1 ? '' : 's'} · ${tarjAct(d).length} tarjeta${tarjAct(d).length === 1 ? '' : 's'}${d.cuentas.some((k) => k.borrada) ? ` · ${d.cuentas.filter((k) => k.borrada).length} en la papelera` : ''}` : 'Crear, renombrar y papelera'}
         onPress={() => router.push('/cuentas')} />
+      <Item ico="dollarsign.circle.fill" md="payments" color="#34D399" titulo="Cobros" sub="Lo que te pagan y lo que pagas cada mes" onPress={() => router.push('/cobros')} />
+      <Item ico="person.2.fill" md="handshake" color="#F472B6" titulo="Préstamos" onPress={() => router.push('/prestamos')}
+        sub={!d?.prestamos ? 'Tu base necesita ponerse al día' : tot > 0 ? `Te deben ${money(tot)} · ${deben.length} ${deben.length === 1 ? 'persona' : 'personas'}` : 'Nadie te debe · prestar y cobrar'} />
       <Item ico="scalemass.fill" md="balance" color="#A3E635" titulo="Cuadrar saldos" sub="Cuando lo que dice el banco o lo que tienes en la mano no da" onPress={() => router.push('/cuadrar')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>TODAVÍA EN LA WEB (VIENEN EN LOS PRÓXIMOS PASOS)</Texto>
       <Item ico="chart.pie.fill" md="pie_chart" color="#8B5CF6" titulo="Datos" sub="Gráficas del mes y en el tiempo" />
-      <Item ico="dollarsign.circle.fill" md="payments" color="#34D399" titulo="Cobros" sub="Quién te paga cada mes" />
-      <Item ico="person.2.fill" md="handshake" color="#F472B6" titulo="Préstamos" sub={tot > 0 ? `Te deben ${money(tot)} · ${deben.length} ${deben.length === 1 ? 'persona' : 'personas'}` : 'A quién le prestaste y quién te debe'} />
       <Item ico="tag.fill" md="sell" color="#FBBF24" titulo="Categorías" sub="Crear, editar y borrar" />
       <Boton tipo="tonal" texto="Abrir colbily.com" onPress={() => Linking.openURL('https://colbily.com')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>PRUEBAS DE LA FASE 1</Texto>

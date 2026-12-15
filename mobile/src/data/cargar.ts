@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hoyISO, finMes, iniMes } from '@/core/fechas';
-import type { Apariencia, Bolsillo, Categoria, Cuenta, Datos, MovMes, Prestamo, PrestamoPago, Recordatorio } from './tipos';
+import type { Apariencia, Bolsillo, Categoria, Cuenta, Datos, MovMes, Prestamo, PrestamoPago, PrestamoPersona, Recordatorio } from './tipos';
 
 /**
  * Carga lo que muestran Cartera y Anotar, con las MISMAS consultas de la web (cargar() en index.html).
@@ -19,7 +19,7 @@ export class ErrorCarga extends Error {
 export async function cargarDatos(sb: SupabaseClient, logoPrevio?: { v: string | null; logo: string | null }): Promise<Datos> {
   const hoy = hoyISO();
   const h = new Date();
-  const [sc, cat, bw, ap, bo, cx, mo, cm, pr, pq, av, ae, cdp, mes, info, bi] = await Promise.all([
+  const [sc, cat, bw, ap, bo, cx, mo, cm, pr, pq, av, ae, cdp, mes, info, bi, ppe] = await Promise.all([
     sb.rpc('saldos_cuentas', { p_hoy: hoy }),
     sb.from('categorias').select('*').order('orden').order('nombre'),
     sb.rpc('billeteras'),
@@ -28,14 +28,15 @@ export async function cargarDatos(sb: SupabaseClient, logoPrevio?: { v: string |
     sb.from('cuentas').select('id,interes_tasa,interes_periodo,interes_liquida,interes_desde,guarda_monedas'),
     sb.rpc('monederos'),
     sb.from('config').select('contar_monedas').eq('id', 1),
-    sb.from('prestamos').select('id,persona,monto,fecha,cuotas,cuota_valor,tasa_mensual,perdonado,movimiento_id').order('fecha', { ascending: false }),
-    sb.from('prestamo_pagos').select('prestamo_id,monto,cuotas,movimiento_id'),
+    sb.from('prestamos').select('*').order('fecha', { ascending: false }).order('created_at', { ascending: false }),
+    sb.from('prestamo_pagos').select('*').order('fecha').order('created_at'),
     sb.from('avisos').select('id,tipo').is('borrado_en', null),
     sb.from('aviso_envios').select('id,aviso_id,titulo,ultimo,listo_en').order('ultimo', { ascending: false }).limit(60),
     sb.from('cuentas').select('id,dia_pago'),
     sb.rpc('buscar_movimientos', { p_desde: iniMes(h.getFullYear(), h.getMonth()), p_hasta: finMes(h.getFullYear(), h.getMonth()), p_limite: 1, p_offset: 0 }),
     sb.rpc('colbily_info'),
     sb.from('billetera_inicial').select('cuenta,actualizado_en'),
+    sb.from('prestamo_personas').select('*').order('orden').order('nombre'),
   ]);
   const err = [sc, cat].find((x) => x.error)?.error;
   if (err) throw new ErrorCarga(err.message, err.code === 'PGRST202');
@@ -99,8 +100,9 @@ export async function cargarDatos(sb: SupabaseClient, logoPrevio?: { v: string |
     billeteras: bw.error ? {} : porDen(bw.data),
     monederos: mo.error ? {} : porDen(mo.data),
     contarMonedas: !cm.error && !!cm.data?.[0]?.contar_monedas,
-    prestamos: pr.error ? null : (pr.data ?? []) as Prestamo[],
-    prestamoPagos: pq.error ? [] : (pq.data ?? []) as PrestamoPago[],
+    prestamos: pr.error ? null : ((pr.data ?? []) as Prestamo[]).map((p) => ({ ...p, monto: Number(p.monto), perdonado: Number(p.perdonado) || 0 })),
+    prestamoPagos: pq.error ? [] : ((pq.data ?? []) as PrestamoPago[]).map((x) => ({ ...x, monto: Number(x.monto) })),
+    prestamoPersonas: ppe.error ? [] : (ppe.data ?? []) as PrestamoPersona[],
     apariencia,
     recordatorios,
     mes: m ? { total: Number(m.total) || 0, ultimo: m.filas?.[0] ?? null } : null,

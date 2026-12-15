@@ -93,7 +93,8 @@ function FilaDet({ f, primera }: { f: FilaD; primera: boolean }) {
         <View style={{ flex: 1, alignItems: 'flex-end', gap: 3 }}>
           {f.v ? <Text style={{ color, fontSize: 15, fontWeight: f.fuerte ? '700' : '500', textAlign: 'right' }}>{f.v}</Text> : null}
           <Eti txt={f.eti} />
-          {f.prestamo && <Texto tono="tenue" tam={11}>Préstamos llega a la app en el paso 5</Texto>}
+          {f.prestamo && <Pressable hitSlop={8} onPress={() => router.push({ pathname: '/prestamo/[id]', params: { id: f.prestamo! } })}>
+            <Text style={{ color: t.acentoTexto, fontSize: 13, fontWeight: '600' }}>Ver ›</Text></Pressable>}
           {f.nota && !f.lineas ? <Text style={{ color: t.suave, fontSize: 12, textAlign: 'right' }}>{f.nota}</Text> : null}
         </View>
       </View>

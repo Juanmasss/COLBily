@@ -12,8 +12,13 @@ export type Bolsillo = { id: string; cuenta: string; nombre: string; icono: stri
 export type Prestamo = {
   id: string; persona: string; monto: number; fecha: string; cuotas: number | null; cuota_valor: number | null;
   tasa_mensual: number | null; perdonado: number; movimiento_id?: string | null;
+  persona_id?: string | null; nota?: string | null; cuenta?: string | null; created_at?: string;
 };
-export type PrestamoPago = { prestamo_id: string; monto: number; cuotas: number | null; movimiento_id?: string | null };
+export type PrestamoPago = {
+  prestamo_id: string; monto: number; cuotas: number | null; movimiento_id?: string | null;
+  id?: string; fecha?: string; cuenta?: string | null; created_at?: string;
+};
+export type PrestamoPersona = { id: string; nombre: string; orden: number | null; borrada_en: string | null };
 export type Apariencia = { tema: string; app_nombre: string; usuario_nombre: string; logo: string | null; logo_v: string | null; edicion: 'personal' | 'business' };
 export type Recordatorio = { id: string; titulo: string; ultimo: string };
 export type MovMes = { total: number; ultimo: { nota: string | null; tipo: string; monto: number; categoria: string | null; cuenta: string; cuenta_origen: string | null } | null };
@@ -27,6 +32,7 @@ export type Datos = {
   contarMonedas: boolean;
   prestamos: Prestamo[] | null;          // null = la base no tiene préstamos (COLBily 4)
   prestamoPagos: PrestamoPago[];
+  prestamoPersonas: PrestamoPersona[];
   apariencia: Apariencia;
   recordatorios: Recordatorio[];
   mes: MovMes | null;

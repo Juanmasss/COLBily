@@ -69,3 +69,31 @@ export function FechaOpcional({ valor, onCambio, vacio }: { valor: string; onCam
     </View>
   );
 }
+
+/** Escoger la hora ("08:00"): la rueda compacta de iOS en iPhone; el reloj de Material en Android */
+export function CampoHora({ valor, onCambio }: { valor: string; onCambio: (h: string) => void }) {
+  const t = useTema();
+  const [abierto, setAbierto] = useState(false);
+  const [H, M] = (valor || '08:00').split(':').map(Number);
+  const fecha = new Date(2000, 0, 1, H || 0, M || 0);
+  const aTexto = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (IOS) return (
+    <View style={{ alignItems: 'flex-start' }}>
+      <DateTimePicker value={fecha} mode="time" display="compact" accentColor={t.a1} themeVariant={t.claro ? 'light' : 'dark'} onValueChange={(_e, d) => onCambio(aTexto(d))} />
+    </View>
+  );
+  const h12 = `${((H + 11) % 12) + 1}:${String(M || 0).padStart(2, '0')} ${H < 12 ? 'a. m.' : 'p. m.'}`;
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <Pressable onPress={() => setAbierto(true)} android_ripple={{ color: t.a1Suave }}
+        style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1, overflow: 'hidden', borderColor: t.a1, backgroundColor: t.a1Suave }}>
+        <Text style={{ color: t.acentoTexto, fontSize: 15 }}>🕗 {h12}</Text>
+      </Pressable>
+      {abierto && (
+        <DateTimePicker value={fecha} mode="time" accentColor={t.a1} themeVariant={t.claro ? 'light' : 'dark'}
+          positiveButton={{ label: 'Listo' }} negativeButton={{ label: 'Cancelar' }}
+          onChange={(e, d) => { setAbierto(false); if (e.type === 'set' && d) onCambio(aTexto(d)); }} />
+      )}
+    </View>
+  );
+}

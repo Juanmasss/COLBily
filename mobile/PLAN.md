@@ -27,7 +27,7 @@ Anotar completo: efectivo con billetes y monedas (hoja nativa con el motor de la
 2. Cartera y Anotar.
 3. Movimientos (incluye divididos y pagos con varias carteras). ✅ Este mes, buscador (los mismos filtros de la web), detalle (cuotas, billetes, carteras, cobro, préstamo), eliminar y editar (vuelve a preguntar los billetes con la billetera sin ese movimiento; si las partes fallan, todo vuelve a como estaba). Probado contra la web y una base local.
 4. Cuentas, bolsillos, tarjetas, billetes y monedas. ✅ Cuentas y tarjetas (crear con saldo, billetes, intereses, monedas y día de pago; ordenar; papelera), la billetera de cada cuenta (bolsillos, pasar plata, billetes), Cuadrar saldos y contar monedas en Ajustes. Probado contra una base local.
-5. Cobros, préstamos y abonos.
+5. Cobros, préstamos y abonos. ✅ Cobros (listas, grupos, personas con servicios y día, marcar pagado uno o varios meses en un solo movimiento, con billetes si es efectivo; quitar el pago borra su movimiento; marcar solo; dar de baja; papelera de listas) y Préstamos (prestar desde banco, efectivo, tarjeta a cuotas o sin mover plata; abono, pagó todo, regalar lo que falta; quitar un pago o borrar el préstamo NO borra movimientos; personas). Comparado con la web y probado contra una base local.
 6. Datos y gráficas, Excel, notificaciones locales.
 7. Tutoriales, ayuda, Business.
 8. Extras nativos (widgets, Atajos de Siri…) y la presentación del repo con las 3 versiones.

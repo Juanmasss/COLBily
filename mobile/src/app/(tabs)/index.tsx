@@ -84,7 +84,7 @@ function Contenido({ d }: { d: Datos }) {
       )}
 
       {totDeben > 0 && (
-        <Tarjeta>
+        <Tarjeta onPress={() => router.push('/prestamos')}>
           <Fila icono="🤝" color="#F472B6" etiqueta="Te deben" valor={money(totDeben)}
             det={deben.slice(0, 4).map((x) => `${x.nombre} ${money(x.saldo)}`).join(' · ') + (deben.length > 4 ? ' · …' : '')} />
         </Tarjeta>

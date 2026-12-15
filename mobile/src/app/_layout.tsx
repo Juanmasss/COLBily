@@ -46,6 +46,15 @@ function Raiz() {
           <Stack.Screen name="bolsillo/[id]" options={{ headerShown: true, title: 'Bolsillo', presentation: hoja }} />
           <Stack.Screen name="pasar" options={{ headerShown: true, title: 'Pasar plata', presentation: hoja }} />
           <Stack.Screen name="cuadrar" options={{ headerShown: true, title: 'Cuadrar saldos' }} />
+          <Stack.Screen name="cobros" options={{ headerShown: true, title: 'Cobros' }} />
+          <Stack.Screen name="cobro/pagar" options={{ headerShown: true, title: 'Marcar pagado', presentation: hoja }} />
+          <Stack.Screen name="cobro/persona" options={{ headerShown: true, title: 'Persona', presentation: hoja }} />
+          <Stack.Screen name="cobro/grupo" options={{ headerShown: true, title: 'Grupo', presentation: hoja }} />
+          <Stack.Screen name="cobro/lista" options={{ headerShown: true, title: 'Lista', presentation: hoja }} />
+          <Stack.Screen name="prestamos" options={{ headerShown: true, title: 'Préstamos' }} />
+          <Stack.Screen name="prestamo/nuevo" options={{ headerShown: true, title: 'Prestar plata', presentation: hoja }} />
+          <Stack.Screen name="prestamo/pago" options={{ headerShown: true, title: 'Te pagó', presentation: hoja }} />
+          <Stack.Screen name="prestamo/[id]" options={{ headerShown: true, title: 'Préstamo' }} />
         </Stack.Protected>
         <Stack.Protected guard={!adentro}>
           <Stack.Screen name="entrar" />
