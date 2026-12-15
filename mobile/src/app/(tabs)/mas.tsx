@@ -1,28 +1,60 @@
+import { useEffect, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp, useTema } from '@/estado/app';
 import { deudores, plataAct, tarjAct } from '@/core/cuentas';
-import { money } from '@/core/pesos';
+import { cap, finMes, iniMes, MESES_N } from '@/core/fechas';
+import { money, moneyK } from '@/core/pesos';
+import { datosDe } from '@/data/datos';
+import { encendidas } from '@/lib/notificaciones';
 import { Boton, Encabezado, Icono, Pagina, Tarjeta, Texto, hexA } from '@/ui/base';
+
+/** lo que dice Datos en Más (pintarNavDatos de la web): lo que llevas gastado este mes */
+function useResumenDatos() {
+  const { sb, datos: d } = useApp();
+  const [txt, setTxt] = useState('');
+  const ver = String(d?.cargadoEn ?? '');
+  useEffect(() => {
+    if (!sb) return;
+    const h = new Date(), y = h.getFullYear(), m = h.getMonth(), nm = MESES_N[m];
+    datosDe(sb, `m${y}-${m}`, iniMes(y, m), finMes(y, m), ver).then((r) => {
+      const g = Number(r.resumen.gastos), top = r.gasto_categorias[0];
+      setTxt(g ? `${cap(nm)}: gastaste ${moneyK(g)}${top ? ` · más en ${top.categoria}` : ''}` : `Gráficas de ${nm} y en el tiempo`);
+    }).catch(() => {});
+  }, [sb, ver]);
+  return txt || 'Gráficas del mes y en el tiempo';
+}
+
+/** "Activados en este teléfono" o "Apagados" (como nav-avisos de la web) */
+function useAvisosTxt() {
+  const { datos: d } = useApp();
+  const [on, setOn] = useState<boolean | null>(null);
+  const ver = d?.cargadoEn;
+  useEffect(() => { encendidas().then(setOn); }, [ver]);
+  return on == null ? 'Recordatorios y avisos al teléfono' : `${on ? 'Activados' : 'Apagados'} en este teléfono · recordatorios y avisos`;
+}
 
 /** Más: lo que ya está en la app y lo que todavía se hace en la web mientras migramos. */
 export default function Mas() {
   const { datos: d, salir, conexion, tema: t } = useApp();
   const deben = d?.prestamos ? deudores(d) : [];
   const tot = deben.reduce((a, x) => a + x.saldo, 0);
+  const resumen = useResumenDatos();
+  const avisosTxt = useAvisosTxt();
   return (
     <Pagina>
       <Encabezado titulo="Más" sub="Datos, cobros, préstamos, categorías, cuentas y cuadrar" />
-      <Item ico="paintpalette.fill" md="palette" color="#EC4899" titulo="Ajustes" sub={`Colores: ${t.nombre} · monedas`} onPress={() => router.push('/ajustes')} />
+      <Item ico="chart.pie.fill" md="pie_chart" color="#8B5CF6" titulo="Datos" sub={resumen} onPress={() => router.push('/datos')} />
+      <Item ico="paintpalette.fill" md="palette" color="#EC4899" titulo="Ajustes" sub={`Colores: ${t.nombre} · monedas · Excel`} onPress={() => router.push('/ajustes')} />
       <Item ico="creditcard.fill" md="credit_card" color="#22D3EE" titulo="Cuentas y tarjetas"
         sub={d ? `${plataAct(d).length} cuenta${plataAct(d).length === 1 ? '' : 's'} · ${tarjAct(d).length} tarjeta${tarjAct(d).length === 1 ? '' : 's'}${d.cuentas.some((k) => k.borrada) ? ` · ${d.cuentas.filter((k) => k.borrada).length} en la papelera` : ''}` : 'Crear, renombrar y papelera'}
         onPress={() => router.push('/cuentas')} />
       <Item ico="dollarsign.circle.fill" md="payments" color="#34D399" titulo="Cobros" sub="Lo que te pagan y lo que pagas cada mes" onPress={() => router.push('/cobros')} />
       <Item ico="person.2.fill" md="handshake" color="#F472B6" titulo="Préstamos" onPress={() => router.push('/prestamos')}
         sub={!d?.prestamos ? 'Tu base necesita ponerse al día' : tot > 0 ? `Te deben ${money(tot)} · ${deben.length} ${deben.length === 1 ? 'persona' : 'personas'}` : 'Nadie te debe · prestar y cobrar'} />
+      <Item ico="bell.fill" md="notifications" color="#FB923C" titulo="Avisos" sub={avisosTxt} onPress={() => router.push('/avisos')} />
       <Item ico="scalemass.fill" md="balance" color="#A3E635" titulo="Cuadrar saldos" sub="Cuando lo que dice el banco o lo que tienes en la mano no da" onPress={() => router.push('/cuadrar')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>TODAVÍA EN LA WEB (VIENEN EN LOS PRÓXIMOS PASOS)</Texto>
-      <Item ico="chart.pie.fill" md="pie_chart" color="#8B5CF6" titulo="Datos" sub="Gráficas del mes y en el tiempo" />
       <Item ico="tag.fill" md="sell" color="#FBBF24" titulo="Categorías" sub="Crear, editar y borrar" />
       <Boton tipo="tonal" texto="Abrir colbily.com" onPress={() => Linking.openURL('https://colbily.com')} />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>PRUEBAS DE LA FASE 1</Texto>

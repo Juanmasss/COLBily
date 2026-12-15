@@ -37,6 +37,8 @@ export type Datos = {
   recordatorios: Recordatorio[];
   mes: MovMes | null;
   version: number | null;
+  /** colbily_info: cuántos movimientos hay y desde cuándo (para desbloquear el Excel) */
+  info: { movimientos: number; primer: string | null };
   /** cuenta → cuándo se contaron sus billetes (ms); lo de antes ya no cuenta en la billetera */
   anclas: Record<string, number>;
   cargadoEn: number;

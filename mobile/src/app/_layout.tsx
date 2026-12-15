@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { AppProvider, useApp } from '@/estado/app';
+import { reprogramar } from '@/lib/notificaciones';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 /* lo que se edita se abre como hoja en iPhone; en Android, como pantalla */
@@ -14,9 +16,31 @@ const hoja = Platform.OS === 'ios' ? 'modal' : 'card';
  * La raíz: sin sesión con los 2 pasos solo existe la pantalla de entrar (igual que la web).
  * Con sesión: las pestañas (Cartera, Anotar, Movimientos, Más) y las pantallas que se abren encima.
  */
+/** los avisos del teléfono: se vuelven a programar cuando cambian los datos, y tocar uno abre lo que toca */
+function useAvisos(adentro: boolean) {
+  const { sb, datos: d } = useApp();
+  const ver = d?.cargadoEn;
+  useEffect(() => {
+    if (!adentro || !sb || !d) return;
+    const tm = setTimeout(() => { reprogramar(sb, d); }, 3000);
+    return () => clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llegan datos nuevos
+  }, [adentro, sb, ver]);
+  const resp = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!adentro || !resp) return;
+    const x = resp.notification.request.content.data as { colbily?: string; tipo?: string; aviso_id?: string; clave?: string; titulo?: string; cuerpo?: string };
+    if (x?.colbily !== 'aviso' || !x.tipo) return;
+    Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+    /* como en la web: se abre el aviso (con Listo y el botón para ir a donde toca) */
+    router.push({ pathname: '/aviso/ver', params: { aviso: x.aviso_id, clave: x.clave, titulo: x.titulo, cuerpo: x.cuerpo } });
+  }, [adentro, resp]);
+}
+
 function Raiz() {
   const { fase, tema: t } = useApp();
   const adentro = fase === 'adentro';
+  useAvisos(adentro);
 
   useEffect(() => {
     if (fase !== 'iniciando') SplashScreen.hideAsync().catch(() => {});
@@ -55,6 +79,12 @@ function Raiz() {
           <Stack.Screen name="prestamo/nuevo" options={{ headerShown: true, title: 'Prestar plata', presentation: hoja }} />
           <Stack.Screen name="prestamo/pago" options={{ headerShown: true, title: 'Te pagó', presentation: hoja }} />
           <Stack.Screen name="prestamo/[id]" options={{ headerShown: true, title: 'Préstamo' }} />
+          <Stack.Screen name="datos" options={{ headerShown: true, title: 'Datos' }} />
+          <Stack.Screen name="excel" options={{ headerShown: true, title: 'Descargar en Excel', presentation: hoja }} />
+          <Stack.Screen name="avisos" options={{ headerShown: true, title: 'Avisos' }} />
+          <Stack.Screen name="aviso/[id]" options={{ headerShown: true, title: 'Recordatorio', presentation: hoja }} />
+          <Stack.Screen name="aviso/ver" options={{ headerShown: true, title: 'Recordatorio', presentation: hoja }} />
+          <Stack.Screen name="buscar" options={{ headerShown: true, title: 'Movimientos', presentation: hoja }} />
         </Stack.Protected>
         <Stack.Protected guard={!adentro}>
           <Stack.Screen name="entrar" />

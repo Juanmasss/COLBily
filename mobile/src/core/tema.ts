@@ -31,6 +31,11 @@ export const contraste = (a: string, b: string) => {
   const x = lum(a), y = lum(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
+/** legible() de la web: el color, corrido hacia `hacia` hasta que se lea sobre `fondo` */
+export function legible(c: string, fondo: string, min: number, hacia: string) {
+  for (let t = 0; t <= 1.0001; t += 0.04) { const m = mezcla(c, hacia, t); if (contraste(m, fondo) >= min) return m; }
+  return hacia;
+}
 /** como legible() de la web, pero tiene que leerse sobre todas las superficies */
 function legibleEn(c: string, fondos: string[], min: number, hacia: string) {
   for (let t = 0; t <= 1.0001; t += 0.04) {

@@ -27,6 +27,11 @@ import * as KD from '../../src/data/cobros';
 import * as P from '../../src/core/prestamos';
 import * as PD from '../../src/data/prestamos';
 import * as AD from '../../src/data/admin';
+import * as X from '../../src/core/datos';
+import * as XD from '../../src/data/datos';
+import * as AV from '../../src/core/avisos';
+import * as AVD from '../../src/data/avisos';
+import * as DX from '../../src/core/descarga';
 import { buscarMovs, borrarMov, guardarEdicion, partesPago, traerMov } from '../../src/data/movimientos';
 
 const ANON = fs.readFileSync('/home/claude/stack/anon.key', 'utf8').trim();
@@ -552,4 +557,56 @@ test('préstamos: prestar (banco, efectivo con billetes y deuda sin plata), abon
   d = await cargarDatos(sb);
   expect(d.prestamos!.some((p) => p.id === pr.id)).toBe(false);
   expect((await sb.from('movimientos').select('id').eq('id', mvP!.id)).data).toHaveLength(1);
+});
+
+/* ---------------- Datos, Excel y avisos ---------------- */
+test('datos: el mes y en el tiempo salen de la base y se arman sin errores', async () => {
+  const d = await cargarDatos(sb);
+  const h = new Date(), P: X.Periodo = { modo: 'mes', y: h.getFullYear(), m: h.getMonth() };
+  const [a, b] = X.rango(P);
+  const r = await XD.datosDe(sb, X.claveP(P), a, b, 'v1');
+  const K = X.kpis(d, r, P, hoyISO());
+  expect(K[0].k).toBe('Entró');
+  expect(Number(r.resumen.movimientos)).toBeGreaterThan(0);
+  expect(X.donaGasto(d, r, ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666'], '#999999').reduce((s2, x) => s2 + x.total, 0)).toBe(Number(r.resumen.gastos) || X.donaGasto(d, r, ['#1'], '#9').reduce((s2, x) => s2 + x.total, 0));
+  const E = await XD.cargarEvo(sb);
+  const S = X.serieEvo(E, 'mes');
+  expect(Array.isArray(E.meses) && Array.isArray(E.cats) && Array.isArray(E.ctas)).toBe(true);
+  if (S.length) expect(X.tablaEvo(S)!.filas[0].largo).toMatch(/ de \d{4}$/); else expect(X.tablaEvo(S)).toBeNull();
+  expect(await XD.primerAnio(sb)).toBeLessThanOrEqual(h.getFullYear());
+});
+
+test('excel: los movimientos de la base se pasan a filas del archivo (los divididos, una fila por categoría)', async () => {
+  const d = await cargarDatos(sb);
+  const r = await buscarMovs(sb, paramsDe(filtroVacio()), null, 0);
+  const G = DX.gruposDe(d, r.filas);
+  const con = r.filas.flatMap((x) => DX.planoExcel(d, x, true, G)), sin = r.filas.flatMap((x) => DX.planoExcel(d, x, false, G));
+  expect(sin.length).toBe(r.filas.length);
+  expect(con.length).toBeGreaterThan(sin.length);            // hay un dividido
+  expect(con.every((f) => typeof f.cuenta === 'string' && !String(f.cuenta).startsWith('c_'))).toBe(true);
+});
+
+test('avisos: crear, prender y apagar, marcar listo (también para la web) y borrar sin tocar movimientos', async () => {
+  const antes = (await sb.from('movimientos').select('id', { count: 'exact', head: true })).count;
+  await AVD.guardarAviso(sb, null, { titulo: 'Pagar la moto', nota: 'Link: https://x', cada: 'mes', dia: 31, hora: '20:00', repetir_min: 60 }, 50);
+  let { avisos } = await AVD.cargarAvisos(sb);
+  const r = avisos.find((a) => a.titulo === 'Pagar la moto')!;
+  expect(r).toMatchObject({ tipo: 'recordatorio', activo: true, dia: 31, repetir_min: 60 });
+  expect(AV.subAviso(r, await cargarDatos(sb))).toBe('El último día de cada mes, 8:00 p. m. · se repite cada hora · con nota');
+  await AVD.prender(sb, r.id, false);
+  ({ avisos } = await AVD.cargarAvisos(sb));
+  expect(avisos.find((a) => a.id === r.id)!.activo).toBe(false);
+  /* listo desde el teléfono: queda en aviso_envios con su clave, así la web tampoco lo manda */
+  await AVD.marcarListo(sb, { aviso_id: r.id, clave: '2026-12-31', titulo: 'Pagar la moto', cuerpo: 'Link: https://x' });
+  expect((await AVD.listos(sb)).has(`${r.id}|2026-12-31`)).toBe(true);
+  await AVD.marcarListo(sb, { aviso_id: r.id, clave: '2026-12-31', titulo: 'Pagar la moto', cuerpo: null });   // dos veces no falla
+  await AVD.borrarAviso(sb, r.id);
+  ({ avisos } = await AVD.cargarAvisos(sb));
+  expect(avisos.some((a) => a.id === r.id)).toBe(false);
+  expect((await sb.from('movimientos').select('id', { count: 'exact', head: true })).count).toBe(antes);
+  /* el plan con los avisos de la app que trae la base */
+  const d = await cargarDatos(sb);
+  const P = AV.planear(d, avisos, { C: await KD.cargarCobros(sb), anotadoHoy: await AVD.anotadoHoy(sb), listos: new Set() });
+  expect(P.length).toBeLessThanOrEqual(60);
+  expect(P.every((x) => x.cuando > new Date())).toBe(true);
 });

@@ -107,6 +107,7 @@ export async function cargarDatos(sb: SupabaseClient, logoPrevio?: { v: string |
     recordatorios,
     mes: m ? { total: Number(m.total) || 0, ultimo: m.filas?.[0] ?? null } : null,
     version: !info.error ? Number((info.data as { version?: number })?.version) || null : null,
+    info: { movimientos: !info.error ? Number((info.data as { movimientos?: number })?.movimientos) || 0 : 0, primer: !info.error ? (info.data as { primer_movimiento?: string })?.primer_movimiento ?? null : null },
     anclas: anclasDe(bi.error ? [] : bi.data ?? []),
     cargadoEn: Date.now(),
   };

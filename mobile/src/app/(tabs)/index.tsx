@@ -91,8 +91,8 @@ function Contenido({ d }: { d: Datos }) {
       )}
 
       {d.recordatorios.map((r) => (
-        <Tarjeta key={r.id}>
-          <Fila icono="🔔" color="#FB923C" etiqueta="Recordatorio" valor={r.titulo} chico det="Ábrelo desde la notificación o en la web para marcarlo listo" />
+        <Tarjeta key={r.id} onPress={() => router.push({ pathname: '/aviso/ver', params: { envio: r.id } })}>
+          <Fila icono="🔔" color="#FB923C" etiqueta="Recordatorio" valor={r.titulo} chico det="Toca para verlo y marcarlo listo" />
         </Tarjeta>
       ))}
 
