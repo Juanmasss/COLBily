@@ -4,9 +4,39 @@ La app de COLBily para **iPhone y Android**, hecha con **React Native + Expo** (
 No es una WebView: es una app nativa que se conecta al **mismo Supabase** que la web,
 así que lo que anotas en un lado aparece en los otros.
 
-> Estado: **fase 1**. Es una app mínima para comprobar que todo el camino funciona
-> (compilar → instalar → ver cambios en vivo → versión que funciona sola). La migración de
-> COLBily completa viene después.
+> **Versión 1.0.0.** COLBily completa en el teléfono, igual a la web en lo que hace y muestra:
+> Cartera, Anotar (efectivo con billetes y monedas, dividir, pagar con varias carteras), Movimientos
+> (buscador, detalle, editar), cuentas, bolsillos y tarjetas, Cobros, Préstamos, Datos y gráficas,
+> Excel, recordatorios, Categorías, Cómo funciona la app, el tutorial y COLBily Business.
+> Usa las paletas de la web con aspecto nativo: Liquid Glass en iPhone y Material en Android.
+
+## Instalar
+
+Los archivos están en **GitHub › Releases** (`COLBily-Android-v1.0.0.apk` y `COLBily-iOS-v1.0.0-unsigned.ipa`).
+Al abrir la app conectas **tu propio Supabase** (el mismo de la web) y entras con tu cuenta y 2 pasos.
+
+### Android
+1. Descarga el `.apk` en el teléfono y ábrelo.
+2. Si pide permiso para instalar apps de esa fuente (Chrome o Archivos), dalo y toca **Instalar**.
+3. Para actualizar, instala el `.apk` nuevo **encima**. No desinstales: se conservan la sesión y los ajustes.
+
+### iPhone (sin App Store)
+El `.ipa` va **sin firma**: no se instala tocándolo. Lo firma tu cuenta de Apple (gratis) con una de estas dos:
+
+**Con Sideloadly (en el computador, Windows o Mac):**
+1. Instala **Sideloadly** (sideloadly.io). En Windows también **iTunes e iCloud desde la página de Apple**
+   (no los de Microsoft Store).
+2. Conecta el iPhone por cable la primera vez y toca **Confiar** en el iPhone.
+3. Para instalar por Wi-Fi las siguientes veces: en iTunes › el iPhone › Resumen › Opciones, activa
+   **"Sincronizar con este iPhone por Wi-Fi"** (en Mac: Finder › el iPhone › General › "Mostrar este iPhone en Wi-Fi").
+4. En Sideloadly escribe tu Apple ID, arrastra el `.ipa` y toca **Start** (la contraseña va solo a Apple).
+5. En el iPhone: Ajustes › Privacidad y seguridad › **Modo de desarrollador** (actívalo y reinicia), y en
+   Ajustes › General › VPN y gestión de dispositivos, toca tu Apple ID › **Confiar**.
+
+**Con SideStore (en el mismo iPhone):** abre el `.ipa` con SideStore y toca instalar.
+
+Con la cuenta gratis la app dura **7 días**: vuelve a instalar el mismo `.ipa` con la misma cuenta (Sideloadly)
+o toca **Refresh All** (SideStore). **No borres la app antes**: instalar encima conserva los datos.
 
 ## Cómo está armado
 

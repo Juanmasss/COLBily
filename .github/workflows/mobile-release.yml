@@ -47,4 +47,4 @@ jobs:
           test -f "archivos/COLBily-iOS-v$V-unsigned.ipa" || { echo "::error::Falta el IPA"; exit 1; }
           gh release create "mobile-v$V" archivos/COLBily-Android-v$V.apk archivos/COLBily-iOS-v$V-unsigned.ipa \
             --draft --target "$GITHUB_SHA" --title "COLBily Mobile v$V" \
-            --notes "COLBily para Android e iPhone v$V. El IPA va SIN FIRMA: instálalo con SideStore (mira mobile/README.md)."
+            --notes "COLBily para Android e iPhone v$V. El IPA va SIN FIRMA: no se instala tocándolo; fírmalo con tu Apple ID usando Sideloadly o SideStore (pasos en mobile/README.md)."

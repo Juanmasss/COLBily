@@ -66,8 +66,6 @@ export default function Mas() {
       <View ref={objetivo('mas-cuadrar')} collapsable={false}>
       <Item ico="scalemass.fill" md="balance" color="#A3E635" titulo="Cuadrar saldos" sub="Cuando lo que dice el banco o lo que tienes en la mano no da" onPress={() => router.push('/cuadrar')} />
       </View>
-      <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>PRUEBAS DE LA FASE 1</Texto>
-      <Item ico="hammer.fill" md="build" color="#60A5FA" titulo="Pruebas" sub="Vibración, Face ID, notificación, Excel y gráfica" onPress={() => router.push('/pruebas/bienvenida')} />
       <View style={{ height: 8 }} />
       <Boton tipo="tonal" texto="Abrir colbily.com" onPress={() => Linking.openURL('https://colbily.com')} />
       <Boton tipo="peligro" texto="Cerrar sesión" onPress={salir} />
