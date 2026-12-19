@@ -9,7 +9,7 @@ import { iniMes, finMes, MESES_N } from '../src/core/fechas';
 import type { Datos } from '../src/data/tipos';
 import type { Mov } from '../src/core/movs';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const entre = (a: string, b: string) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw new Error(a); return html.slice(i, j); };
 const CTAS = [{ id: 'efe', nombre: 'Efectivo' }, { id: 'ban', nombre: 'Bancolombia' }, { id: 'tc', nombre: 'TC' }];
 const BOLS = [{ id: 'b1', nombre: 'Moto' }, { id: 'b2', nombre: 'Ahorro' }];

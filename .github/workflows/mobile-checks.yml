@@ -1,5 +1,5 @@
 # COLBily Mobile · Revisión del código (tipos, lint y pruebas).
-# Corre solo cuando cambia algo de la app móvil (o index.html, porque las pruebas
+# Corre solo cuando cambia algo de la app móvil (o app.html, porque las pruebas
 # comparan la lógica de pesos de la app con la de la web).
 name: "Móvil · Revisión"
 
@@ -8,13 +8,13 @@ on:
     paths:
       - "mobile/**"
       - "excel.js"
-      - "index.html"
+      - "app.html"
       - ".github/workflows/mobile-*.yml"
   pull_request:
     paths:
       - "mobile/**"
       - "excel.js"
-      - "index.html"
+      - "app.html"
       - ".github/workflows/mobile-*.yml"
   workflow_dispatch:
   workflow_call:

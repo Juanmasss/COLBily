@@ -2,7 +2,7 @@ import { AYUDA_WEB, type Articulo } from './ayuda-datos';
 import { sinT } from './categorias';
 
 /**
- * Ayuda ("Cómo funciona la app"): los mismos artículos de la web (ayuda-datos.ts se copia de index.html),
+ * Ayuda ("Cómo funciona la app"): los mismos artículos de la web (ayuda-datos.ts se copia de app.html),
  * con los pocos cambios que pide la app del teléfono, y el mismo buscador (sin tildes ni mayúsculas).
  */
 const QUITAR = ['Ponerla en el iPhone como una app', 'Cambiar el estilo de la interfaz'];

@@ -5,7 +5,7 @@ import { fechaD } from './fechas';
 import { money } from './pesos';
 
 /**
- * Préstamos: lo mismo que la web (index.html: pTotal, pSaldo, deudores, filaPrestamo, pintarPrestamos,
+ * Préstamos: lo mismo que la web (app.html: pTotal, pSaldo, deudores, filaPrestamo, pintarPrestamos,
  * pr-ok / guardarPrestamo, abrirPPago / pp-ok / guardarPPago, abrirPDet). tests/prestamos.test.ts lo compara.
  * Borrar un préstamo, un pago o una persona NUNCA borra movimientos.
  */

@@ -1,4 +1,4 @@
-/* Generado por scripts/ayuda-desde-web.js desde index.html (la web). No editar a mano. */
+/* Generado por scripts/ayuda-desde-web.js desde app.html (la web). No editar a mano. */
 export type Articulo = { tema: string; ico: string; t: string; k: string; h: string };
 export const AYUDA_WEB: Articulo[] = [
  {

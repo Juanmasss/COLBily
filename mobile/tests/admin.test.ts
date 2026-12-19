@@ -5,7 +5,7 @@ import path from 'path';
 import * as A from '../src/core/admin';
 import type { Datos } from '../src/data/tipos';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const entre = (a: string, b: string) => { const i = html.indexOf(a), j = html.indexOf(b, i); return html.slice(i, j); };
 const web = new Function(`${entre('function tasaDia(k){', '/* ---------- monedas')} return { tasaDia };`)();
 

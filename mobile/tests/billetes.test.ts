@@ -2,7 +2,7 @@
 /// <reference types="node" />
 /**
  * El contador de billetes y monedas de la app debe hacer EXACTAMENTE lo mismo que el de la web:
- * se corre el código de index.html (con un "document" de mentira) y el de la app con los mismos
+ * se corre el código de app.html (con un "document" de mentira) y el de la app con los mismos
  * toques, y se compara qué deja guardar, cuánto queda en monedas y qué billetes se guardan.
  */
 import fs from 'fs';
@@ -11,7 +11,7 @@ import * as B from '../src/core/billetes';
 import { money } from '../src/core/pesos';
 import type { Datos } from '../src/data/tipos';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const ini = html.indexOf('const DEN=[');
 const fin = html.indexOf('/* ---------- billetera de cada cuenta', ini);
 const codigo = html.slice(ini, fin);

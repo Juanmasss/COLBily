@@ -277,7 +277,8 @@ desde dónde la abras: los datos son los mismos.
 
 ### Opción 1 · Usarla en colbily.com
 
-Abre **[colbily.com](https://colbily.com)**, conecta tu base (paso 5) y listo. Es la forma
+Abre **[colbily.com](https://colbily.com)** y toca **Entrar a COLBily web** (la app está en
+[colbily.com/app](https://colbily.com/app); si ya la usas en ese navegador, entras directo). Conecta tu base (paso 5) y listo. Es la forma
 más fácil: siempre tienes la última versión. Tu llave pública queda **solo en tu aparato**;
 el sitio no la recibe ni la guarda.
 
@@ -323,10 +324,10 @@ Lo que lo hace funcionar está en la raíz del repositorio:
 | Archivo | Qué hace |
 |---|---|
 | `wrangler.jsonc` | Le dice a Cloudflare que publique esta carpeta como página estática. |
-| `.assetsignore` | Lo que **no** se publica (como un `.gitignore`): `README.md`, `docs/`, `herramientas/`, `cloudflare/`, `sql/fuente/`, `.git`… Se publican `index.html`, `excel.js`, `emojis.json`, `vendor/`, `icons/`, el manifiesto y los tres SQL de `sql/`. |
+| `.assetsignore` | Lo que **no** se publica (como un `.gitignore`): `README.md`, `docs/`, `herramientas/`, `cloudflare/`, `sql/fuente/`, `.git`… Se publican `index.html` (la página de inicio), `inicio.js`, `entrar.js`, `app.html` (la app), `excel.js`, `emojis.json`, `vendor/`, `icons/`, el manifiesto y los tres SQL de `sql/`. |
 | `_headers` | Los encabezados de seguridad (lo escribe `empacar.py`). |
 
-> Recuerda: si cambias `index.html`, corre `python herramientas/empacar.py` **antes** del `git push`.
+> Recuerda: si cambias `app.html`, corre `python herramientas/empacar.py` **antes** del `git push`.
 
 **D · Cualquier otro servidor** (Nginx, Apache, Netlify, GitHub Pages, tu hosting…)
 
@@ -340,7 +341,7 @@ encabezados de `cloudflare/sitio/_headers`. Ejemplos en
 
 ### Si cambias algo de la app
 
-1. Edita `index.html` (o `excel.js`).
+1. Edita `app.html` (o `excel.js`). La página de inicio es `index.html` con su código en `inicio.js`.
 2. Corre **`python herramientas/empacar.py`**: vuelve a calcular las huellas de seguridad de
    la página (sin esto el navegador no corre lo que cambiaste) y arma `cloudflare/sitio`,
    `sitio.zip` y `worker.js`.
@@ -596,7 +597,9 @@ que entre solo con la llave pública deja de funcionar (eso es lo que la hace se
 
 ```
 COLBily/
-├── index.html              # la app completa (un solo archivo)
+├── index.html              # la página de inicio de colbily.com (descargas y "Entrar a COLBily web")
+├── inicio.js / entrar.js   # su código; entrar.js lleva directo a la app a quien ya la usa
+├── app.html                # la app completa (un solo archivo), en colbily.com/app
 ├── sw.js                   # recibe las notificaciones y abre la app al tocarlas
 ├── excel.js                # arma el Excel de "Descargar en Excel" (se baja solo al pedirlo)
 ├── emojis.json             # todos los emojis con nombres en español (se baja solo al pedirlo)

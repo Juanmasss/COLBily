@@ -2,7 +2,7 @@
 import { armar, datosDivision, variasAplica, type Formulario } from '../src/data/anotar';
 import type { Datos } from '../src/data/tipos';
 
-/* Las filas que arma la app = las que arma el clic de "Guardar movimiento" de la web (index.html). */
+/* Las filas que arma la app = las que arma el clic de "Guardar movimiento" de la web (app.html). */
 const k = (id: string, tipo: 'efectivo' | 'virtual' | 'tarjeta') => ({
   id, nombre: id[0].toUpperCase() + id.slice(1), tipo, color: '#000', orden: 1, borrada: false, dia_corte: tipo === 'tarjeta' ? 15 : null,
   saldo: 0, saldo_inicial: 0, corte_anterior: 0, corte_actual: 0, total_pagar: 0, cuotas_futuras: 0,

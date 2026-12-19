@@ -6,7 +6,7 @@ import { hoyISO, MESES_N } from './fechas';
 import { money } from './pesos';
 
 /**
- * Cuentas y tarjetas, bolsillos y cuadrar saldos: lo mismo que la web (index.html: abrirCta, mk-guardar,
+ * Cuentas y tarjetas, bolsillos y cuadrar saldos: lo mismo que la web (app.html: abrirCta, mk-guardar,
  * pintarIntHint, abrirBol, bk-guardar, abrirPasar, bp-ok, btn-ajustes). tests/admin.test.ts lo compara.
  */
 export const COLORES_CTA = ['#34D399', '#3B9EFF', '#E5257A', '#8B5CF6', '#F59E0B', '#C084FC', '#F97316', '#EF4444', '#A3E635', '#EC4899', '#14B8A6', '#94A3B8'];

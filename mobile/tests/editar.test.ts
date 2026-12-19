@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 /// <reference types="node" />
 /**
- * Editar y buscar: las funciones de la app contra las de la web (sacadas de index.html tal cual).
+ * Editar y buscar: las funciones de la app contra las de la web (sacadas de app.html tal cual).
  */
 import fs from 'fs';
 import path from 'path';
@@ -11,7 +11,7 @@ import { iniMes, finMes, fechaD, MESES_N } from '../src/core/fechas';
 import type { Mov } from '../src/core/movs';
 import type { Datos } from '../src/data/tipos';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const entre = (a: string, b: string) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw new Error(a); return html.slice(i, j); };
 
 const k = (id: string, tipo: 'efectivo' | 'virtual' | 'tarjeta', extra: object = {}) => ({ id, nombre: id[0].toUpperCase() + id.slice(1), tipo, borrada: false, guarda_monedas: false, dia_corte: 15, ...extra });

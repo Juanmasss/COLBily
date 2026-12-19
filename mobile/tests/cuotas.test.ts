@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import * as movil from '../src/core/cuotas';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const entre = (a: string, b: string) => {
   const i = html.indexOf(a), j = html.indexOf(b, i);
   if (i < 0 || j < 0) throw new Error('No encontré ' + a);

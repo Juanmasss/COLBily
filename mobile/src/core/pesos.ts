@@ -1,7 +1,7 @@
 /**
- * Pesos colombianos: la misma lógica de la web (index.html: money, moneyK, pesoTexto, pesoLimpio).
+ * Pesos colombianos: la misma lógica de la web (app.html: money, moneyK, pesoTexto, pesoLimpio).
  * No usa toLocaleString para que dé lo mismo en cualquier teléfono (Hermes, iOS o Android).
- * tests/pesos.test.ts compara estas funciones contra las de index.html para que nunca se separen.
+ * tests/pesos.test.ts compara estas funciones contra las de app.html para que nunca se separen.
  */
 
 /** "1019916" → "1.019.916" (quita ceros a la izquierda) */

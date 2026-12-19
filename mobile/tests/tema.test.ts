@@ -8,10 +8,10 @@ import path from 'path';
 import { PALETAS } from '../src/core/paletas';
 import { varsDe } from '../src/core/tema';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 const i = html.indexOf('const PALETAS=[');
 const j = html.indexOf('var TV={}', i);
-if (i < 0 || j < 0) throw new Error('No encontré PALETAS/temaDe en index.html');
+if (i < 0 || j < 0) throw new Error('No encontré PALETAS/temaDe en app.html');
 const web = new Function('window', `${html.slice(i, j)}; return { PALETAS, temaDe, ESTILOS };`)({});
 
 test('las 21 paletas son las mismas de la web', () => {

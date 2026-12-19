@@ -5,7 +5,7 @@ import { money } from './pesos';
 
 /**
  * Cobros: listas de lo que te pagan (o de lo que pagas) cada mes. Lo mismo que la web
- * (index.html: svcEn, precioEn, pagoDe, personasEn, pintarCobros, toggleCobro, abrirMulti, abrirCobro,
+ * (app.html: svcEn, precioEn, pagoDe, personasEn, pintarCobros, toggleCobro, abrirMulti, abrirCobro,
  * guardarCobro, pintarHistorial, pintarAdmin, abrirPersona, m-guardar, abrirGrupo, abrirLista).
  */
 export type Lista = { id: string; nombre: string; tipo: 'ingreso' | 'gasto'; categoria: string | null; icono: string; orden: number; borrada_en?: string | null };

@@ -1,5 +1,5 @@
 /**
- * Colores de COLBily: los mismos de la paleta "COLBily" de la web (index.html, :root).
+ * Colores de COLBily: los mismos de la paleta "COLBily" de la web (app.html, :root).
  * Más adelante aquí vivirán todas las paletas y estilos de Ajustes.
  */
 export const C = {

@@ -7,7 +7,7 @@ import { textoError } from '@/core/movs';
 import type { Datos } from './tipos';
 
 /**
- * Anotar un movimiento: arma las MISMAS filas que la web (el clic de "Guardar movimiento" en index.html,
+ * Anotar un movimiento: arma las MISMAS filas que la web (el clic de "Guardar movimiento" en app.html,
  * con dividir en categorías, pagar con varias carteras y los billetes del efectivo) y las guarda igual.
  * Tests: tests/anotar.test.ts y la prueba contra una base local (tests/integracion).
  */

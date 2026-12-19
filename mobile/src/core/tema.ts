@@ -1,7 +1,7 @@
 import { PALETAS, type Paleta } from './paletas';
 
 /**
- * Colores de COLBily a partir de una paleta: la MISMA cuenta que hace la web (temaDe en index.html)
+ * Colores de COLBily a partir de una paleta: la MISMA cuenta que hace la web (temaDe en app.html)
  * con el estilo "Original". Los estilos de la web no se migran: en el teléfono el aspecto es el
  * nativo (Liquid Glass en iPhone, Material en Android) y solo cambian los colores.
  * tests/tema.test.ts compara el resultado con el de la web para las 21 paletas.

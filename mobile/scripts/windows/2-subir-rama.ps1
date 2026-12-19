@@ -1,6 +1,7 @@
 # COLBily Mobile - Paso 2: crear la rama feature/colbily-mobile y subirla a GitHub.
 # - NO toca la rama main: agrega mobile/, .github/workflows, .assetsignore y, si cambiaron, la web ya sellada
-#   (index.html, _headers y cloudflare/, que arma herramientas/empacar.py). La web publica solo cambia cuando eso llega a main.
+#   (index.html = la pagina de inicio, inicio.js, entrar.js, app.html = la app web, sw.js, manifest, _headers y cloudflare/,
+#   que arma herramientas/empacar.py). La web publica solo cambia cuando eso llega a main.
 # - Si encuentra otros cambios sin guardar, se detiene sin subir nada.
 # - Al subir, GitHub Actions empieza a compilar el APK y el IPA solo.
 $ErrorActionPreference = 'Continue'
@@ -14,7 +15,8 @@ $otros = git status --porcelain | Where-Object {
   $_ -notmatch '^\?\? mobile/' -and $_ -notmatch '^(\?\?|A |M | M|AM) mobile/' -and
   $_ -notmatch '^\?\? \.github/' -and $_ -notmatch '^(\?\?|A |M | M|AM) \.github/workflows/mobile-' -and
   $_ -notmatch '^( M|M |MM) \.assetsignore$' -and
-  $_ -notmatch '^( M|M |MM) (index\.html|_headers|cloudflare/.+)$' -and $_ -notmatch '__pycache__'
+  $_ -notmatch '^(\?\?|A |M | M|MM|R |D | D) (index\.html|app\.html|inicio\.js|entrar\.js|sw\.js|manifest\.webmanifest|_headers|cloudflare/.+|herramientas/empacar\.py|README\.md|docs/.+|index\.html -> app\.html)$' -and
+  $_ -notmatch '__pycache__'
 }
 if ($otros) {
   Write-Host "Hay cambios que no son de la app movil. No subo nada:" -ForegroundColor Yellow
@@ -32,7 +34,7 @@ if ($actual -eq 'main') {
 }
 if ((git branch --show-current) -ne $rama) { Write-Host "No pude cambiar a la rama $rama" -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
 
-git add -- mobile .github/workflows .assetsignore index.html _headers cloudflare
+git add -A -- mobile .github/workflows .assetsignore index.html app.html inicio.js entrar.js sw.js manifest.webmanifest _headers cloudflare herramientas/empacar.py README.md docs
 Write-Host "`nLo que se va a guardar:" -ForegroundColor Cyan
 git status --short
 git diff --cached --quiet

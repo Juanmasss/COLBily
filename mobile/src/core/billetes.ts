@@ -3,7 +3,7 @@ import { guardaMon } from './cuentas';
 import { money } from './pesos';
 
 /**
- * Billetes y monedas del efectivo: la MISMA lógica de la web (index.html: minBilletes, pagarCon,
+ * Billetes y monedas del efectivo: la MISMA lógica de la web (app.html: minBilletes, pagarCon,
  * formasDe, autoLlenar, autoVuelta, pintarBM y "mb-ok"). tests/billetes.test.ts la compara con la web.
  */
 export const DEN = [2000, 5000, 10000, 20000, 50000, 100000];

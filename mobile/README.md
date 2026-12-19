@@ -51,7 +51,7 @@ mobile/
 │   ├── estado/           ← sesión con 2 pasos, datos y paleta de toda la app
 │   ├── lib/              ← conexión a Supabase y sesión cifrada
 │   └── ui/               ← piezas de interfaz nativas (Liquid Glass en iPhone, Material en Android)
-├── tests/                ← pruebas (comparan la lógica con la de index.html)
+├── tests/                ← pruebas (comparan la lógica con la de app.html)
 │   └── integracion/      ← la app contra una base COLBily local (npx jest -c jest.integracion.config.js)
 └── scripts/windows/      ← scripts de doble clic para tu PC
 ```
@@ -86,7 +86,7 @@ npm test               # pruebas
 
 | Workflow | Qué hace | Cuándo corre |
 |---|---|---|
-| **Móvil · Revisión** | TypeScript, lint y pruebas | Al cambiar `mobile/` o `index.html` |
+| **Móvil · Revisión** | TypeScript, lint y pruebas | Al cambiar `mobile/` o `app.html` |
 | **Móvil · Android** | APK Dev y APK release | Al cambiar `mobile/`, o a mano |
 | **Móvil · iPhone** | IPA Dev y IPA release **sin firma** | Al cambiar `mobile/`, o a mano |
 | **Móvil · Publicar versión** | Borrador de GitHub Release con APK + IPA | Solo a mano (escribiendo PUBLICAR) |

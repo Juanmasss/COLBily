@@ -1,6 +1,6 @@
 /**
  * Compras a cuotas con la tarjeta: lo mismo que la web (cuotaDe, tasaDe, tasaEA, numTasa).
- * tests/cuotas.test.ts compara con index.html.
+ * tests/cuotas.test.ts compara con app.html.
  */
 export function cuotaDe(P: number, n: number, tasa: number) {
   const i = tasa / 100;

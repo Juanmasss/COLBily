@@ -10,7 +10,7 @@
 
 ## Decisiones de diseño (de Juanma)
 - **Igual a la web en lo que hace y muestra** (mismas pantallas, textos, cálculos y datos).
-- **Se migran las PALETAS** de Ajustes (las 21 de `PALETAS` en index.html), no los estilos.
+- **Se migran las PALETAS** de Ajustes (las 21 de `PALETAS` en app.html), no los estilos.
 - **Los ESTILOS de la web no se migran** (Gradient Classic, Bento, Aurora, Neo-brutalism…).
   En su lugar, cada plataforma usa su aspecto nativo con los colores de la paleta:
   - **iPhone:** Liquid Glass nativo (expo-glass-effect, pie/tabs nativos de iOS, SF Symbols, hojas).
@@ -22,7 +22,7 @@
 Estado: 1 y 2 hechos (14 dic 2026), sin compilar nada nuevo (todo llega por Metro a COLBily Dev 0.2.0).
 Anotar completo: efectivo con billetes y monedas (hoja nativa con el motor de la web, `src/core/billetes.ts`, comparado con la web en 120 casos al azar), dividir en varias categorías (`guardar_partes`, y si falla no queda nada a medias) y pagar con varias carteras (`pago_grupo`, los billetes de cada parte en efectivo una tras otra). Probado contra una base local.
 
-1. Base: lógica compartida (fechas, cálculos, saldos) con pruebas contra index.html; conexión
+1. Base: lógica compartida (fechas, cálculos, saldos) con pruebas contra app.html; conexión
    Supabase (+2 pasos); paletas.
 2. Cartera y Anotar.
 3. Movimientos (incluye divididos y pagos con varias carteras). ✅ Este mes, buscador (los mismos filtros de la web), detalle (cuotas, billetes, carteras, cobro, préstamo), eliminar y editar (vuelve a preguntar los billetes con la billetera sin ese movimiento; si las partes fallan, todo vuelve a como estaba). Probado contra la web y una base local.

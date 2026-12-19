@@ -6,7 +6,7 @@ import { money } from './pesos';
 import { NOMT, partesDe, type Mov, type TipoMov } from './movs';
 
 /**
- * Editar un movimiento: lo mismo que la web (index.html: cajaDe, efectos, baseSin, estadoOriginal,
+ * Editar un movimiento: lo mismo que la web (app.html: cajaDe, efectos, baseSin, estadoOriginal,
  * pintarEditar, filaEditada, avisoEditar y el botón "Guardar cambios"). tests/editar.test.ts lo compara.
  */
 export type Op = [string, string];                     // [id, nombre]

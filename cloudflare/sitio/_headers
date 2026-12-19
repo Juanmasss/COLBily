@@ -11,6 +11,14 @@
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/app
+  Cache-Control: no-cache
+/app.html
+  Cache-Control: no-cache
+/inicio.js
+  Cache-Control: no-cache
+/entrar.js
+  Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
 /vendor/*

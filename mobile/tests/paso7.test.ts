@@ -11,7 +11,7 @@ import type { Datos } from '../src/data/tipos';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { ayudaDeLaWeb } = require('../scripts/ayuda-desde-web.js');
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 
 test('la Ayuda de la app es la misma de la web (si la web cambia, correr scripts/ayuda-desde-web.js)', () => {
   expect(AYUDA_WEB).toEqual(ayudaDeLaWeb(html));

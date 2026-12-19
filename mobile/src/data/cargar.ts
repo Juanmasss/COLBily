@@ -3,7 +3,7 @@ import { hoyISO, finMes, iniMes } from '@/core/fechas';
 import type { Apariencia, Bolsillo, Categoria, Cuenta, Datos, MovMes, Prestamo, PrestamoPago, PrestamoPersona, Recordatorio } from './tipos';
 
 /**
- * Carga lo que muestran Cartera y Anotar, con las MISMAS consultas de la web (cargar() en index.html).
+ * Carga lo que muestran Cartera y Anotar, con las MISMAS consultas de la web (cargar() en app.html).
  * Los saldos los calcula tu base (saldos_cuentas): la app no los recalcula.
  */
 const NUM = ['saldo', 'saldo_inicial', 'corte_anterior', 'corte_actual', 'total_pagar', 'cuotas_futuras'] as const;

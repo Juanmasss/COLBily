@@ -2,22 +2,22 @@
 /// <reference types="node" />
 /**
  * La lógica de pesos de la app móvil debe dar EXACTAMENTE lo mismo que la web.
- * Esta prueba saca las funciones originales de ../index.html y compara con src/core/pesos.ts.
+ * Esta prueba saca las funciones originales de ../app.html y compara con src/core/pesos.ts.
  */
 import fs from 'fs';
 import path from 'path';
 import * as movil from '../src/core/pesos';
 
-const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app.html'), 'utf8');
 
 function entre(desde: string, hasta: string): string {
   const i = html.indexOf(desde);
   const j = html.indexOf(hasta, i);
-  if (i < 0 || j < 0) throw new Error(`No encontré ${desde} en index.html`);
+  if (i < 0 || j < 0) throw new Error(`No encontré ${desde} en app.html`);
   return html.slice(i, j);
 }
 
-// Las funciones de la web, tal cual están en index.html
+// Las funciones de la web, tal cual están en app.html
 const codigo = [
   entre('const money=', '/* $1,2M'),
   entre('const pesoMiles=', '/* un número'),

@@ -1,5 +1,5 @@
 /**
- * Las 21 paletas de COLBily: las mismas de Ajustes en la web (PALETAS en index.html).
+ * Las 21 paletas de COLBily: las mismas de Ajustes en la web (PALETAS en app.html).
  * c = [fondo, tarjeta, borde, texto, acento 1, acento 2]; up/down = colores de subir/bajar (opcionales).
  * tests/tema.test.ts revisa que sean idénticas a las de la web.
  */

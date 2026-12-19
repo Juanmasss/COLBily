@@ -14,7 +14,7 @@ function base64Url(s: string): string {
   return globalThis.atob ? globalThis.atob(s) : '';
 }
 
-/** Igual que llaveSecreta() en index.html: devuelve el tipo si la llave NO es pública. */
+/** Igual que llaveSecreta() en app.html: devuelve el tipo si la llave NO es pública. */
 export function llaveSecreta(k: string): string | null {
   k = String(k || '').trim();
   if (/^sb_secret_/i.test(k)) return 'secret';
