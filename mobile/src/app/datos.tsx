@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { filtroVacio, type Filtro } from '@/core/buscar';
 import {
@@ -85,7 +86,7 @@ export default function DatosPag() {
 
       {error && !listo ? <Mensaje tono="mal" texto="No se pudieron cargar los datos. Revisa la conexión." />
         : !listo ? <Tarjeta><Texto tono="suave">Cargando…</Texto></Tarjeta>
-          : <VistaPeriodo d={d} dp={listo} P={P} buscar={buscarDesde} />}
+          : <View ref={objetivo('datos')} collapsable={false} style={{ gap: 10 }}><VistaPeriodo d={d} dp={listo} P={P} buscar={buscarDesde} /></View>}
 
       <Seccion titulo="En el tiempo" />
       {!E ? (

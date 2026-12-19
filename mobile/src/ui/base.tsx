@@ -9,6 +9,8 @@ import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import * as Haptics from 'expo-haptics';
 import { useIsFocused } from 'expo-router';
+import { registrarPagina } from '@/estado/objetivos';
+import { useReservaTuto } from '@/estado/tutorial';
 import { useApp, useTema } from '@/estado/app';
 
 /**
@@ -44,17 +46,27 @@ export function Pagina({ children, onRefrescar, refrescando = false, estilo, con
   const ref = useRef<ScrollViewInstance>(null);
   const y = useRef(0);
   const [teclado, setTeclado] = useState(0);
+  const reserva = useReservaTuto();
+  /* el recorrido del tutorial puede correr esta página para mostrar lo que señala */
+  useEffect(() => {
+    if (!enfocada) return;
+    return registrarPagina({
+      mover: (dy) => ref.current?.scrollTo({ y: Math.max(0, y.current + dy), animated: true }),
+      /* el nodo nativo de la página: para saber si lo que se señala está en ella o en otra pantalla de abajo */
+      nodo: () => ref.current?.getNativeScrollRef?.() ?? ref.current,
+    });
+  }, [enfocada]);
 
   useEffect(() => {
     if (IOS) return;
     const mostrar = Keyboard.addListener('keyboardDidShow', (e) => {
       const alto = e.endCoordinates.height;
       setTeclado(alto);
-      // el campo que tiene el foco: si quedó tapado, se sube hasta 24 px por encima del teclado
+      // el campo que tiene el foco: si quedó tapado, se sube hasta quedar encima del botón de bajar el teclado
       const campo = TextInput.State.currentlyFocusedInput?.();
       if (!campo) return;
       setTimeout(() => campo.measureInWindow((_x, cy, _w, ch) => {
-        const tapa = cy + ch + 24 - (altoVentana - alto);
+        const tapa = cy + ch + 64 - (altoVentana - alto);
         if (tapa > 0) ref.current?.scrollTo({ y: y.current + tapa, animated: true });
       }), 60);
     });
@@ -88,13 +100,14 @@ export function Pagina({ children, onRefrescar, refrescando = false, estilo, con
       automaticallyAdjustKeyboardInsets
       onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
       scrollEventThrottle={32}
-      contentContainerStyle={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: (IOS ? 24 : 32) + teclado, gap: 12 }, estilo]}
+      contentContainerStyle={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: (IOS ? 24 : 32) + (teclado ? teclado + 52 : 0), gap: 12 }, estilo]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={IOS ? 'interactive' : 'on-drag'}
       refreshControl={onRefrescar ? <RefreshControl refreshing={refrescando} onRefresh={onRefrescar} tintColor={t.a1} colors={[t.a1]} progressBackgroundColor={t.tarjeta} /> : undefined}
     >
       {/* al tocar ",00" la página se vuelve a pintar entera: todos los montos cambian a la vez */}
       <Fragment key={clave ? 'sin' : 'con'}>{children}</Fragment>
+      {reserva > 0 && <View style={{ height: reserva }} />}
       {raiz && barra}
     </ScrollView>
   );

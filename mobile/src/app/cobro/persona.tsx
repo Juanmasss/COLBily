@@ -3,6 +3,7 @@ import { Alert, ScrollView, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/estado/app';
+import { tutorialEvento } from '@/estado/tutorial';
 import { recargarCobros, useCobros } from '@/estado/cobros';
 import { abrirPersona, bajaDe, listaActual, listaDe, mesKey, nuevoSvc, planPersona, vistaPersona, type FormPersona } from '@/core/cobros';
 import { DIAS_PAGO } from '@/core/admin';
@@ -43,6 +44,7 @@ function Formulario({ f0 }: { f0: FormPersona }) {
     setOcupado('g');
     try {
       await guardarPersona(sb, f.id, plan.rpc, plan.cambios, plan.auto);
+      tutorialEvento('cobro');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       await Promise.all([recargarCobros(sb), recargar()]);
       router.back();

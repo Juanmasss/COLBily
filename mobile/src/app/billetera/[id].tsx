@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { billetera } from '@/core/admin';
 import { DEN, MON } from '@/core/billetes';
@@ -76,7 +77,7 @@ export default function Billetera() {
         </Tarjeta>
       ) : <Texto tono="suave" tam={13}>{w.vacioBols}</Texto>}
       {w.avisoBols && <Mensaje tono="normal" texto={w.avisoBols} />}
-      <Boton tipo="tonal" texto="+ Nuevo bolsillo" onPress={() => router.push({ pathname: '/bolsillo/[id]', params: { id: 'nuevo', cuenta: id } })} />
+      <View ref={objetivo('bol-nuevo')} collapsable={false}><Boton tipo="tonal" texto="+ Nuevo bolsillo" onPress={() => router.push({ pathname: '/bolsillo/[id]', params: { id: 'nuevo', cuenta: id } })} /></View>
       {w.papelera.length > 0 && (
         <Tarjeta estilo={{ gap: 6 }}>
           <Pressable onPress={() => setVerPap((v) => !v)}><Texto peso="600">🗑 Papelera ({w.papelera.length}) {verPap ? '▴' : '▾'}</Texto></Pressable>

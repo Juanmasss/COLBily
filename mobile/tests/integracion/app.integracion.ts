@@ -32,6 +32,9 @@ import * as XD from '../../src/data/datos';
 import * as AV from '../../src/core/avisos';
 import * as AVD from '../../src/data/avisos';
 import * as DX from '../../src/core/descarga';
+import * as CT from '../../src/core/categorias';
+import * as CTD from '../../src/data/categorias';
+import * as APD from '../../src/data/apariencia';
 import { buscarMovs, borrarMov, guardarEdicion, partesPago, traerMov } from '../../src/data/movimientos';
 
 const ANON = fs.readFileSync('/home/claude/stack/anon.key', 'utf8').trim();
@@ -609,4 +612,55 @@ test('avisos: crear, prender y apagar, marcar listo (también para la web) y bor
   const P = AV.planear(d, avisos, { C: await KD.cargarCobros(sb), anotadoHoy: await AVD.anotadoHoy(sb), listos: new Set() });
   expect(P.length).toBeLessThanOrEqual(60);
   expect(P.every((x) => x.cuando > new Date())).toBe(true);
+});
+
+/* ---------------- Paso 7: categorías y ajustes ---------------- */
+test('categorías: crear, renombrar (sus movimientos cambian de nombre), ordenar, papelera y recuperar sin tocar movimientos', async () => {
+  const cuenta = async () => (await sb.from('movimientos').select('id', { count: 'exact', head: true })).count;
+  const n0 = await cuenta();
+  let L = await CTD.cargarCatsUso(sb, new Set());
+  const merc = L.find((c) => c.nombre === 'Mercado')!;
+  expect(merc.usos).toBeGreaterThan(0);
+  await CTD.guardarCat(sb, null, 'Mascotas de prueba', 'gasto', '🐶');
+  L = await CTD.cargarCatsUso(sb, new Set());
+  const masc = L.find((c) => c.nombre === 'Mascotas de prueba')!;
+  expect(masc).toMatchObject({ tipo: 'gasto', icono: '🐶', usos: 0, borrada: false });
+  /* renombrar Mercado: sus movimientos pasan a llamarse Súper */
+  await CTD.guardarCat(sb, merc.id, 'Súper', 'gasto', '🛒');
+  const filasMerc = (await sb.from('movimientos').select('id').eq('categoria', 'Súper')).data!.length;
+  expect(filasMerc).toBeGreaterThan(0);
+  expect((await CTD.cargarCatsUso(sb, new Set())).find((c) => c.id === merc.id)).toMatchObject({ nombre: 'Súper', usos: merc.usos });
+  expect((await sb.from('movimientos').select('id').eq('categoria', 'Mercado')).data).toEqual([]);
+  /* subir Mascotas al primer puesto */
+  let ids = CT.listaTipo(L, 'gasto').map((c) => c.id);
+  ids = [masc.id, ...ids.filter((x) => x !== masc.id)];
+  await CTD.ordenarCats(sb, ids);
+  L = await CTD.cargarCatsUso(sb, new Set());
+  expect(CT.listaTipo(L, 'gasto')[0].id).toBe(masc.id);
+  /* papelera: Súper sigue en sus movimientos */
+  await CTD.borrarCat(sb, merc.id);
+  L = await CTD.cargarCatsUso(sb, new Set());
+  expect(L.find((c) => c.id === merc.id)!.borrada).toBe(true);
+  expect((await sb.from('movimientos').select('id').eq('categoria', 'Súper')).data!.length).toBe(filasMerc);
+  await CTD.restaurarCat(sb, merc.id);
+  L = await CTD.cargarCatsUso(sb, new Set());
+  expect(L.find((c) => c.id === merc.id)!.borrada).toBe(false);
+  expect(await cuenta()).toBe(n0);
+  await CTD.guardarCat(sb, merc.id, 'Mercado', 'gasto', '🛒');      // se deja como estaba
+});
+
+test('ajustes: tu nombre, Business y el primer uso se guardan en config (como la web)', async () => {
+  await APD.guardarConfig(sb, { usuario_nombre: 'Juanma' });
+  expect((await cargarDatos(sb)).apariencia.usuario_nombre).toBe('Juanma');
+  await APD.guardarConfig(sb, { edicion: 'business', app_nombre: 'Mi Empresa' });
+  let d = await cargarDatos(sb);
+  expect([d.apariencia.edicion, d.apariencia.app_nombre]).toEqual(['business', 'Mi Empresa']);
+  await APD.guardarConfig(sb, { edicion: 'personal' });
+  d = await cargarDatos(sb);
+  expect([d.apariencia.edicion, d.apariencia.app_nombre]).toEqual(['personal', 'Mi Empresa']);   // el nombre queda guardado
+  const ob = await APD.leerOnboarding(sb);
+  expect(ob).not.toBeNull();
+  await APD.guardarOnboarding(sb, { ...ob, setup: 'tour', tour: 3, hechos: ['cuenta'] });
+  expect(await APD.leerOnboarding(sb)).toMatchObject({ setup: 'tour', tour: 3, hechos: ['cuenta'] });
+  await APD.guardarOnboarding(sb, { ...ob });
 });

@@ -10,6 +10,7 @@ import {
 import { FOTO_BILLETE, FOTO_MONEDA } from '@/core/billetes-img';
 import { ctaNom } from '@/core/cuentas';
 import { money } from '@/core/pesos';
+import { useHojaTuto } from '@/estado/tutorial';
 import { useTema } from '@/estado/app';
 import type { Datos } from '@/data/tipos';
 import { Boton, IOS, Tarjeta, Texto, hexA } from './base';
@@ -25,6 +26,7 @@ export function HojaBilletes({ d, pedido, onListo, onCancelar }: {
   d: Datos; pedido: Pedido | null; onListo: (r: ResultadoB) => void; onCancelar: () => void;
 }) {
   const t = useTema();
+  useHojaTuto(!!pedido);
   return (
     <Modal visible={!!pedido} animationType="slide" presentationStyle={IOS ? 'pageSheet' : 'fullScreen'}
       onRequestClose={onCancelar} statusBarTranslucent navigationBarTranslucent>

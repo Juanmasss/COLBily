@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
+import { tutorialEvento } from '@/estado/tutorial';
 import { alternar, cuantosFiltros, describir, filtroVacio, paramsDe, type Filtro, type FModo } from '@/core/buscar';
 import { catsAct, plataAct, tarjAct } from '@/core/cuentas';
 import { cap, hoyISO, MESES_N } from '@/core/fechas';
@@ -51,7 +53,7 @@ export function Buscador({ d, inicial, auto, arriba }: { d: Datos; inicial?: Fil
     } catch { if (yo === pide.current) setError('No se pudo buscar'); }
     finally { if (yo === pide.current) setOcupado(''); }
   };
-  const buscar = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); pedir(paramsDe(F), describir(d, F), 5, true, 'buscar', []); };
+  const buscar = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); tutorialEvento('buscar'); pedir(paramsDe(F), describir(d, F), 5, true, 'buscar', []); };
   /* al volver de editar o borrar, los resultados se refrescan (refrescarBusqueda) */
   const ultimo = useRef(d.cargadoEn);
   useEffect(() => {
@@ -75,7 +77,7 @@ export function Buscador({ d, inicial, auto, arriba }: { d: Datos; inicial?: Fil
   const nB = B ? nPagos(B.filas) : 0, falta = B ? B.total - nB : 0;
 
   const resultados = (
-    <>
+    <View ref={objetivo('resultados')} collapsable={false} style={{ gap: 10 }}>
       {error && <Mensaje tono="mal" texto={error} />}
       {B && (
         <>
@@ -96,12 +98,13 @@ export function Buscador({ d, inicial, auto, arriba }: { d: Datos; inicial?: Fil
           </Tarjeta>
         </>
       )}
-    </>
+    </View>
   );
   return (
     <>
       {arriba && resultados}
       <Seccion titulo={arriba ? 'Cambiar la búsqueda' : 'Buscar movimientos'} />
+      <View ref={objetivo('buscador')} collapsable={false}>
       <Tarjeta estilo={{ gap: 4 }}>
         <CamposFiltro d={d} F={F} pon={pon} anios={anios} onBuscar={buscar} />
         <Texto tono="suave" tam={12} estilo={{ marginTop: 10 }}>Nada es obligatorio: lo que dejes vacío no filtra. En tipo y cuenta puedes marcar varios.</Texto>
@@ -110,6 +113,7 @@ export function Buscador({ d, inicial, auto, arriba }: { d: Datos; inicial?: Fil
           <Boton texto={n ? `Buscar (${n})` : 'Buscar todo'} estilo={{ flex: 1.4 }} ocupado={ocupado === 'buscar'} onPress={buscar} />
         </View>
       </Tarjeta>
+      </View>
 
       {!arriba && resultados}
     </>

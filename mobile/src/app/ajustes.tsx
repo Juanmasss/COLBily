@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { PALETAS } from '@/core/paletas';
 import { temaDe } from '@/core/tema';
@@ -11,6 +12,7 @@ import { guardaMon, plataAct } from '@/core/cuentas';
 import { contarMonedas } from '@/data/admin';
 import { EXCEL_MIN, progresoExcel, textoBloqueo } from '@/core/descarga';
 import { TextoB } from '@/ui/graficas';
+import { Apariencia, TuBase } from '@/ui/apariencia';
 import { Etiqueta, Ficha, Fichas, Icono, IOS, Mensaje, Tarjeta, Texto } from '@/ui/base';
 
 /**
@@ -24,8 +26,9 @@ export default function Ajustes() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.fondo }} contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 40 }}>
-      <DescargarExcel />
+      <View ref={objetivo('excel')} collapsable={false} style={{ gap: 10 }}><DescargarExcel /></View>
       <Monedas />
+      <Apariencia />
       <Texto tono="suave2" tam={13} peso="700" estilo={{ marginTop: 8 }}>COLORES</Texto>
       <Texto tono="suave">Colores de COLBily. Se guarda en tu base: la web también cambia.</Texto>
       {msg && <Mensaje tono="mal" texto={msg} />}
@@ -58,6 +61,7 @@ export default function Ajustes() {
           );
         })}
       </View>
+      <TuBase />
     </ScrollView>
   );
 }

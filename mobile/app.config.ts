@@ -61,6 +61,8 @@ const config: ExpoConfig = {
     ],
     // Guardado cifrado; excluye sus llaves de las copias de seguridad de Android (si se restauran, no se pueden descifrar).
     ['expo-secure-store', { configureAndroidBackup: true }],
+    // COLBily Business: escoger el logo de las fotos (sin cámara ni micrófono).
+    ['expo-image-picker', { photosPermission: 'COLBily usa tus fotos solo para que escojas el logo de tu app.', cameraPermission: false, microphonePermission: false }],
     // Notificaciones LOCALES (las programa la app). Sin push remoto: la cuenta Apple gratis no lo permite.
     // (va ANTES de expo-notifications: los cambios nativos se aplican en orden inverso)
     './plugins/with-sin-push',

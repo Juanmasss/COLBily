@@ -12,11 +12,11 @@ import { hexA } from '@/ui/base';
  */
 
 /** un texto con **negritas** (las notas de la web traen <b>) */
-export function TextoB({ txt, tam = 12.5, color }: { txt: string; tam?: number; color?: string }) {
+export function TextoB({ txt, tam = 12.5, color, maxEscala, lineas }: { txt: string; tam?: number; color?: string; maxEscala?: number; lineas?: number }) {
   const { tema: t } = useApp();
   const partes = txt.split('**');
   return (
-    <Text style={{ color: color ?? t.suave, fontSize: tam, lineHeight: tam * 1.45 }}>
+    <Text maxFontSizeMultiplier={maxEscala} numberOfLines={lineas} style={{ color: color ?? t.suave, fontSize: tam, lineHeight: tam * 1.45 }}>
       {partes.map((p, i) => (i % 2 ? <Text key={i} style={{ color: t.texto, fontWeight: '700' }}>{p}</Text> : p))}
     </Text>
   );

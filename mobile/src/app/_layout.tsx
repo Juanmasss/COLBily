@@ -7,6 +7,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { AppProvider, useApp } from '@/estado/app';
 import { reprogramar } from '@/lib/notificaciones';
+import { empezarTutorial } from '@/estado/tutorial';
+import { PASOS, SETUP } from '@/core/tutorial';
+import { leerOnboarding } from '@/data/apariencia';
+import { Tutorial } from '@/ui/tutorial';
+import { BotonTeclado } from '@/ui/teclado';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 /* lo que se edita se abre como hoja en iPhone; en Android, como pantalla */
@@ -37,10 +42,28 @@ function useAvisos(adentro: boolean) {
   }, [adentro, resp]);
 }
 
+/** el primer uso (como retomar() de la web): si la base dice que no has terminado, sigue donde ibas */
+function usePrimerUso(adentro: boolean) {
+  const { sb, datos: d } = useApp();
+  const listo = !!d;
+  useEffect(() => {
+    if (!adentro || !sb || !listo) return;
+    let vivo = true;
+    leerOnboarding(sb).then((ob) => {
+      if (!vivo || !ob || ob.terminado) return;
+      const s = ob.setup ?? '';
+      if (s === 'tour' || s === 'listo') empezarTutorial({ repaso: false, i: Math.min(ob.tour ?? 0, PASOS.length - 1) });
+      else router.push({ pathname: '/bienvenida', params: { paso: s === 'estilo' ? 'color' : (SETUP as readonly string[]).includes(s) ? s : 'bienvenida' } });
+    });
+    return () => { vivo = false; };
+  }, [adentro, sb, listo]);
+}
+
 function Raiz() {
   const { fase, tema: t } = useApp();
   const adentro = fase === 'adentro';
   useAvisos(adentro);
+  usePrimerUso(adentro);
 
   useEffect(() => {
     if (fase !== 'iniciando') SplashScreen.hideAsync().catch(() => {});
@@ -84,12 +107,18 @@ function Raiz() {
           <Stack.Screen name="avisos" options={{ headerShown: true, title: 'Avisos' }} />
           <Stack.Screen name="aviso/[id]" options={{ headerShown: true, title: 'Recordatorio', presentation: hoja }} />
           <Stack.Screen name="aviso/ver" options={{ headerShown: true, title: 'Recordatorio', presentation: hoja }} />
+          <Stack.Screen name="categorias" options={{ headerShown: true, title: 'Categorías' }} />
+          <Stack.Screen name="categoria/[id]" options={{ headerShown: true, title: 'Categoría', presentation: hoja }} />
+          <Stack.Screen name="ayuda" options={{ headerShown: true, title: 'Cómo funciona la app' }} />
+          <Stack.Screen name="bienvenida" options={{ headerShown: false, presentation: Platform.OS === 'ios' ? 'fullScreenModal' : 'card', gestureEnabled: false }} />
           <Stack.Screen name="buscar" options={{ headerShown: true, title: 'Movimientos', presentation: hoja }} />
         </Stack.Protected>
         <Stack.Protected guard={!adentro}>
           <Stack.Screen name="entrar" />
         </Stack.Protected>
       </Stack>
+      {adentro && <Tutorial />}
+      <BotonTeclado />
     </>
   );
 }

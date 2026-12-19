@@ -1,5 +1,6 @@
 # COLBily Mobile - Paso 2: crear la rama feature/colbily-mobile y subirla a GitHub.
-# - NO toca la rama main ni la web: solo agrega mobile/, .github/workflows y una linea en .assetsignore.
+# - NO toca la rama main: agrega mobile/, .github/workflows, .assetsignore y, si cambiaron, la web ya sellada
+#   (index.html, _headers y cloudflare/, que arma herramientas/empacar.py). La web publica solo cambia cuando eso llega a main.
 # - Si encuentra otros cambios sin guardar, se detiene sin subir nada.
 # - Al subir, GitHub Actions empieza a compilar el APK y el IPA solo.
 $ErrorActionPreference = 'Continue'
@@ -12,7 +13,8 @@ $rama = 'feature/colbily-mobile'
 $otros = git status --porcelain | Where-Object {
   $_ -notmatch '^\?\? mobile/' -and $_ -notmatch '^(\?\?|A |M | M|AM) mobile/' -and
   $_ -notmatch '^\?\? \.github/' -and $_ -notmatch '^(\?\?|A |M | M|AM) \.github/workflows/mobile-' -and
-  $_ -notmatch '^( M|M |MM) \.assetsignore$'
+  $_ -notmatch '^( M|M |MM) \.assetsignore$' -and
+  $_ -notmatch '^( M|M |MM) (index\.html|_headers|cloudflare/.+)$' -and $_ -notmatch '__pycache__'
 }
 if ($otros) {
   Write-Host "Hay cambios que no son de la app movil. No subo nada:" -ForegroundColor Yellow
@@ -30,7 +32,7 @@ if ($actual -eq 'main') {
 }
 if ((git branch --show-current) -ne $rama) { Write-Host "No pude cambiar a la rama $rama" -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
 
-git add -- mobile .github/workflows .assetsignore
+git add -- mobile .github/workflows .assetsignore index.html _headers cloudflare
 Write-Host "`nLo que se va a guardar:" -ForegroundColor Cyan
 git status --short
 git diff --cached --quiet

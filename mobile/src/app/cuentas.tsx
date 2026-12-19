@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { icoCta } from '@/core/admin';
 import { plataAct, tarjAct } from '@/core/cuentas';
@@ -47,10 +48,10 @@ export default function Cuentas() {
       <Texto tono="suave">Crea, renombra, ordena y manda a la papelera</Texto>
       <Seccion titulo="Cuentas y billeteras" />
       {lista(pl, 'pl', 'No hay cuentas')}
-      <Boton tipo="tonal" texto="+ Nueva cuenta o billetera" onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: 'nueva', tipo: 'virtual' } })} />
+      <View ref={objetivo('cta-nueva')} collapsable={false}><Boton tipo="tonal" texto="+ Nueva cuenta o billetera" onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: 'nueva', tipo: 'virtual' } })} /></View>
       <Seccion titulo="Tarjetas de crédito" />
       {lista(tcs, 'tc', 'No hay tarjetas')}
-      <Boton tipo="tonal" texto="+ Nueva tarjeta" onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: 'nueva', tipo: 'tarjeta' } })} />
+      <View ref={objetivo('tc-nueva')} collapsable={false}><Boton tipo="tonal" texto="+ Nueva tarjeta" onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: 'nueva', tipo: 'tarjeta' } })} /></View>
       <Seccion titulo="🗑 Papelera" cuenta={P.length ? String(P.length) : undefined} />
       <Tarjeta estilo={{ paddingVertical: 4 }}>
         {P.length ? P.map((k, i) => (

@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { moverMes, recargarCobros, useCobros, verLista } from '@/estado/cobros';
 import { administrar, avisoQuitar, historial, listaActual, listasAct, mesKey, mesesMulti, papeleraListas, vistaCobros, type FilaCobro } from '@/core/cobros';
@@ -94,7 +95,7 @@ export default function Cobros() {
           </View>
         ))}
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-          <Boton tipo="tonal" texto={v.T.nuevo} estilo={{ flex: 1 }} desactivado={!l} onPress={() => l && router.push({ pathname: '/cobro/persona', params: { id: 'nueva', lista: l.id } })} />
+          <View ref={objetivo('cobro-nueva')} collapsable={false} style={{ flex: 1 }}><Boton tipo="tonal" texto={v.T.nuevo} estilo={{ flex: 1 }} desactivado={!l} onPress={() => l && router.push({ pathname: '/cobro/persona', params: { id: 'nueva', lista: l.id } })} /></View>
           <Boton tipo="tonal" texto="+ Nuevo grupo" estilo={{ flex: 1 }} desactivado={!l} onPress={() => router.push({ pathname: '/cobro/grupo', params: { id: 'nuevo' } })} />
         </View>
       </Tarjeta>

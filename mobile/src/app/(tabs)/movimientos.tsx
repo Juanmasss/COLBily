@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { cap, finMes, iniMes, MESES_N } from '@/core/fechas';
 import { agrupar } from '@/core/movs';
@@ -48,6 +49,7 @@ export default function Movimientos() {
       <Encabezado titulo="Movimientos" sub="Toca uno para ver el detalle o editarlo" />
       <Seccion titulo={`${cap(nm)} ${new Date().getFullYear()}`} cuenta={mes?.total ? `${mes.total} movimiento${mes.total === 1 ? '' : 's'}` : undefined} />
       {errMes && <Mensaje tono="mal" texto={errMes} />}
+      <View ref={objetivo('mes-lista')} collapsable={false}>
       <Tarjeta estilo={{ paddingVertical: 4, paddingHorizontal: 0 }}>
         <Pildoras sumas={mes?.sumas} />
         {!mes ? <Texto tono="suave" estilo={{ padding: 16 }}>Cargando…</Texto>
@@ -58,6 +60,7 @@ export default function Movimientos() {
             onPress={() => setTodos((v) => !v)} />
         )}
       </Tarjeta>
+      </View>
       <Buscador d={d} />
     </Pagina>
   );

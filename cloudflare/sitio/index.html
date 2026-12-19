@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- Seguridad: qué puede cargar y a dónde puede conectarse esta página. Los sha256 son los de los
      scripts escritos en este archivo: herramientas/empacar.py los recalcula (córrelo después de editar). -->
-<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-k6+ByRm953XjdEcgW7tRj7KwSy51aQYvT8r427cUQB8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" id="csp" content="default-src 'self'; script-src 'self' 'sha256-5EQRkpPCqiuK+k8J1A6jtHaI7CZ7PzpClfWW/2tRorA=' 'sha256-+rcjbhcW4WkY/tQT8/58M3oSTPBcl48SVouF4Q2goZU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A211D" id="meta-color">
@@ -1836,6 +1836,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom));}
   color:var(--text);padding:12px 13px;box-shadow:var(--in-sh);}
 .ini textarea:focus{outline:none;border-color:var(--foco-bd);box-shadow:var(--foco);}
 .ini a.cta{display:block;text-align:center;text-decoration:none;}
+/* el botón para bajar el teclado (celulares y tabletas): justo encima del teclado, a la derecha */
+#btn-teclado{position:fixed;right:10px;top:0;z-index:2147483000;width:52px;height:40px;padding:0;border-radius:20px;
+  display:none;align-items:center;justify-content:center;color:var(--text);background:var(--sheet);border:1px solid var(--line);
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+#btn-teclado.ver{display:flex;}
+#btn-teclado svg{width:23px;height:23px;}
+#btn-teclado:active{transform:scale(.94);opacity:.8;}
 </style>
 <script>
 /* la apariencia guardada (colores, nombre y logo) se pone antes de pintar, para que no parpadee */
@@ -9774,6 +9782,34 @@ else{
   try{ const t=JSON.parse(localStorage.getItem('colbily.ini')||'{}').setup; if(['guia','conectar'].includes(t)) paso=t; }catch(e){}
   INI.mostrar(paso);
 }
+
+/* ================= BAJAR EL TECLADO =================
+   En celulares y tabletas, mientras el teclado está abierto sale un botón justo encima de él, a la derecha,
+   para cerrarlo (el teclado de números del iPhone no trae tecla para eso). Se sabe que está abierto porque
+   hay un campo de texto con el foco y la parte visible de la pantalla se achicó. */
+(()=>{
+  if(!window.visualViewport||!matchMedia('(pointer: coarse)').matches) return;
+  const vv=window.visualViewport, b=document.createElement('button');
+  b.type='button'; b.id='btn-teclado'; b.setAttribute('aria-label','Bajar el teclado');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<rect x="2.5" y="3" width="19" height="11.5" rx="2.2"/><path d="M6 6.8h.01M9 6.8h.01M12 6.8h.01M15 6.8h.01M18 6.8h.01M6 10.2h.01M18 10.2h.01M9 10.2h6"/><path d="M8.5 18l3.5 3.2 3.5-3.2"/></svg>';
+  document.body.appendChild(b);
+  const SIN=/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden|date|month|week|time|datetime-local)$/i;
+  const escribe=el=>!!el&&!el.readOnly&&!el.disabled&&(el.isContentEditable||el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!SIN.test(el.type)));
+  let alto=vv.height;   // la altura visible sin teclado
+  const pintar=()=>{
+    const el=document.activeElement;
+    if(!escribe(el)) alto=Math.max(alto,vv.height);
+    const abierto=escribe(el)&&vv.height<alto-120;
+    b.classList.toggle('ver',abierto);
+    if(abierto) b.style.top=Math.round(vv.offsetTop+vv.height-b.offsetHeight-10)+'px';
+  };
+  vv.addEventListener('resize',pintar); vv.addEventListener('scroll',pintar);
+  document.addEventListener('focusin',pintar); document.addEventListener('focusout',()=>setTimeout(pintar,60));
+  addEventListener('orientationchange',()=>{ alto=0; setTimeout(()=>{ alto=vv.height; pintar(); },400); });
+  b.addEventListener('pointerdown',e=>e.preventDefault());   // que tocarlo no le quite el foco a otro lado
+  b.addEventListener('click',()=>{ const el=document.activeElement; if(el&&el.blur) el.blur(); b.classList.remove('ver'); });
+})();
 </script>
 </body>
 </html>

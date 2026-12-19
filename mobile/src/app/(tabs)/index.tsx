@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { objetivo } from '@/estado/objetivos';
 import { useApp } from '@/estado/app';
 import { deudores, guardaMon, plataAct, sumaB, tarjAct } from '@/core/cuentas';
 import { fcorte, fechaLarga, MESES_N, saludo } from '@/core/fechas';
@@ -98,11 +99,13 @@ function Contenido({ d }: { d: Datos }) {
 
       {/* las cuentas, de a dos; si quedan impares, la última ocupa la fila */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {pl.map((k, i) => <CuentaCard key={k.id} k={k} d={d} ancho={pl.length % 2 === 1 && i === pl.length - 1} />)}
+        {pl.map((k, i) => <CuentaCard key={k.id} k={k} d={d} primera={i === 0} ancho={pl.length % 2 === 1 && i === pl.length - 1} />)}
       </View>
 
       {tcs.map((k) => <TarjetaCredito key={k.id} k={k} />)}
-      <Boton tipo="texto" texto="＋ Cuentas y tarjetas ›" estilo={{ alignSelf: 'flex-end', minHeight: 36, paddingHorizontal: 4 }} onPress={() => router.push('/cuentas')} />
+      <View ref={objetivo('cartera-cuentas')} collapsable={false} style={{ alignSelf: 'flex-end' }}>
+        <Boton tipo="texto" texto="＋ Cuentas y tarjetas ›" estilo={{ minHeight: 36, paddingHorizontal: 4 }} onPress={() => router.push('/cuentas')} />
+      </View>
 
       <Tarjeta onPress={() => router.navigate('/movimientos')}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -148,11 +151,11 @@ function Fila({ icono, color, etiqueta, valor, det, chico }: { icono: string; co
   );
 }
 
-function CuentaCard({ k, d, ancho }: { k: Cuenta; d: Datos; ancho: boolean }) {
+function CuentaCard({ k, d, ancho, primera }: { k: Cuenta; d: Datos; ancho: boolean; primera?: boolean }) {
   const t = useApp().tema;
   const nb = d.bolsillos.filter((b) => b.cuenta === k.id && !b.borrada).length;
   return (
-    <View style={{ width: ancho ? '100%' : '47.5%', flexGrow: 1 }}>
+    <View ref={primera ? objetivo('cartera-cuenta') : undefined} collapsable={false} style={{ width: ancho ? '100%' : '47.5%', flexGrow: 1 }}>
       <Tarjeta estilo={{ minHeight: 96 }} onPress={() => router.push({ pathname: '/billetera/[id]', params: { id: k.id } })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k.color || t.a1 }} />

@@ -9,6 +9,7 @@ import { bolsDe, catsAct, ctaNom, cuenta, dispBol, esCaja, plataAct, tarjAct } f
 import type { Cuotas } from '@/core/cuotas';
 import { hoyISO } from '@/core/fechas';
 import { money } from '@/core/pesos';
+import { tutorialEvento } from '@/estado/tutorial';
 import { armar, guardarPlan, restoVarias, sumaPartes, variasAplica, type Formulario, type Otra, type Parte, type TipoMov } from '@/data/anotar';
 import type { Datos } from '@/data/tipos';
 import { Boton, Encabezado, Etiqueta, Ficha, Fichas, IOS, Mensaje, Pagina, Tarjeta, Texto } from '@/ui/base';
@@ -121,6 +122,7 @@ function Formul({ d }: { d: Datos }) {
     try {
       const texto = await guardarPlan(sb, filas, plan.partes);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      tutorialEvento('movimiento', f.nota.trim());
       setMsg({ t: texto, tono: 'bien' });
       setF((v) => ({ ...v, monto: '', nota: '', cuotas: SIN_CUOTAS, dividir: null, varias: null }));
       recargar();
