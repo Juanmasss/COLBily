@@ -4,7 +4,7 @@ Esta guía es para quien va a cambiar o publicar COLBily. Para instalarla y usar
 [README](../README.md).
 
 - [1. Cómo está armado](#1-cómo-está-armado)
-- [2. Lo que se configura en index.html](#2-lo-que-se-configura-en-indexhtml)
+- [2. Lo que se configura en app.html](#2-lo-que-se-configura-en-apphtml)
 - [3. Después de cada cambio: empacar.py](#3-después-de-cada-cambio-empacarpy)
 - [4. La seguridad de la página (CSP, SRI, encabezados)](#4-la-seguridad-de-la-página-csp-sri-encabezados)
 - [5. La base de datos](#5-la-base-de-datos)
@@ -26,12 +26,13 @@ habla directo con el Supabase de cada persona.
 navegador ──(llave pública + sesión de la cuenta)──▶ Supabase de la persona
    │                                                   ├── Auth: correo, contraseña, código de 2 pasos
    │                                                   └── Base: tablas con RLS "solo el dueño con 2 pasos"
-   └── la página (index.html + excel.js + vendor/) sale de colbily.com, Cloudflare o tu servidor
+   └── la página (app.html + excel.js + vendor/) sale de colbily.com/app, Cloudflare o tu servidor
 ```
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Toda la app: estilos (`<style>`), la pantalla y la lógica (dos `<script>` escritos en el archivo). |
+| `app.html` | Toda la app: estilos (`<style>`), la pantalla y la lógica (dos `<script>` escritos en el archivo). Se abre en `/app`. |
+| `index.html` | La página de inicio (descargas y "Entrar a COLBily web"), con su código en `inicio.js` y `entrar.js`. No tiene scripts escritos adentro. |
 | `excel.js` | Arma el `.xlsx` (tablas, fórmulas y gráficas nativas) sin librerías. Se baja solo cuando se pide un Excel. |
 | `vendor/supabase-X.js` | El cliente de Supabase (supabase-js), con su versión en el nombre. |
 | `vendor/chart-X.umd.min.js` | Chart.js para las gráficas de *Datos*. Se baja solo al abrir *Datos*. |
@@ -39,7 +40,7 @@ navegador ──(llave pública + sesión de la cuenta)──▶ Supabase de la 
 | `sql/fuente/*.sql` | Las piezas de la base. `herramientas/armar_sql.py` las junta en los tres SQL de `sql/`. |
 | `herramientas/empacar.py` | Sella la página (CSP y SRI) y arma lo que se publica en `cloudflare/`. |
 
-Dentro de `index.html` el código está por bloques, cada uno con un título así:
+Dentro de `app.html` el código está por bloques, cada uno con un título así:
 `/* ================= NOMBRE ================= */`. Los más importantes:
 
 | Bloque | Qué hace |
@@ -56,7 +57,7 @@ Dentro de `index.html` el código está por bloques, cada uno con un título as�
 | `intereses` / `monedas` | `liquidarSiToca()`, `tasaDia()`, `guardaMon()`, `monDe()`, `pintarMonAjustes()`; en el modal de billetes, `BM.gm` y `MW()`. |
 | `ARRANQUE` (al final) | Sin base: la bienvenida. Con base: primero `INI.sesion()`; cuando hay sesión de 2 pasos, `cargar()`. |
 
-## 2. Lo que se configura en index.html
+## 2. Lo que se configura en app.html
 
 | Qué | Dónde | Para qué |
 |---|---|---|
@@ -77,7 +78,7 @@ Dentro de `index.html` el código está por bloques, cada uno con un título as�
 python herramientas/empacar.py
 ```
 
-1. **Sella `index.html`:** calcula la huella SRI de `vendor/supabase-*.js` (en su
+1. **Sella `app.html`:** calcula la huella SRI de `vendor/supabase-*.js` (en su
    `<script integrity="…">`), las de Chart.js y `excel.js` (en `const SRI={…}`) y el
    `sha256` de cada `<script>` escrito en la página (en la `<meta>` de
    *Content-Security-Policy*).
@@ -85,7 +86,7 @@ python herramientas/empacar.py
    se va a publicar. Si encuentra una, se detiene sin empacar nada.
 3. **Arma** `cloudflare/sitio/` (con `_headers`), `cloudflare/sitio.zip` y `cloudflare/worker.js`.
 
-> ⚠️ Si editas `index.html` y **no** corres `empacar.py`, el navegador no corre el script
+> ⚠️ Si editas `app.html` y **no** corres `empacar.py`, el navegador no corre el script
 > que cambiaste: la consola dice *Refused to execute inline script because it violates
 > the following Content Security Policy directive*. Es la CSP haciendo su trabajo.
 
@@ -332,6 +333,7 @@ location / {
   add_header Strict-Transport-Security "max-age=31536000" always;
 }
 location = /index.html { add_header Cache-Control "no-cache"; }
+location = /app { try_files /app.html =404; add_header Cache-Control "no-cache"; }   # la app, sin / al final
 ```
 
 **Netlify:** el archivo `_headers` funciona tal cual. **GitHub Pages** no permite
@@ -356,7 +358,7 @@ En tu servidor activa MFA TOTP (`GOTRUE_MFA_TOTP_ENROLL_ENABLED=true`,
    `npm pack chart.js@4.x.y`) y saca `dist/umd/supabase.js` y `dist/chart.umd.min.js`.
 2. Guárdalas en `vendor/` con la versión en el nombre (`supabase-2.x.y.js`,
    `chart-4.x.y.umd.min.js`) y borra las viejas (en `vendor/` tiene que quedar una de cada una).
-3. Cambia el nombre en `index.html` (`<script src="vendor/supabase-…">`); el de Chart.js lo
+3. Cambia el nombre en `app.html` (`<script src="vendor/supabase-…">`); el de Chart.js lo
    pone `empacar.py`.
 4. Corre `python herramientas/empacar.py` y prueba entrar, anotar y abrir *Datos*.
 
